@@ -42,7 +42,7 @@ A named theme from configuration, used with `theme: "acme"`:
   "plugins": [
     [
       "github:we-the-rebel-alliance/charts-plugin#v0.0.0",
-      { "themes": { "acme": { "extends": "light", "colors": { "accent": "#0b5fff" } } } }
+      { "themes": { "acme": { "extends": "light", "colors": { "highlight": "#0b5fff" } } } }
     ]
   ]
 }

@@ -15,8 +15,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  ci:
-    name: ci
+  check:
+    name: check
     runs-on: boxd-public
     timeout-minutes: 30
     steps:
@@ -42,7 +42,7 @@ jobs:
           curl -sSfLO "${base}/actionlint_${version}_checksums.txt"
           grep " actionlint_${version}_linux_amd64.tar.gz$" "actionlint_${version}_checksums.txt" | sha256sum -c -
           tar xzf "actionlint_${version}_linux_amd64.tar.gz" actionlint
-          ./actionlint -color .github/workflows/ci.yml .github/workflows/release.yml
+          ./actionlint -color .github/workflows/ci.yml .github/workflows/docs.yml .github/workflows/release.yml
       - name: Fetch the contract over HTTPS
         # The contract is a public repository, and npm records its GitHub dependency over ssh. A runner has no key.
         run: git config --global url."https://github.com/".insteadOf "ssh://git@github.com/"
@@ -93,3 +93,34 @@ jobs:
           git diff --exit-code -- dist
           git diff --exit-code
           test -z "$(git status --porcelain -- dist THIRD_PARTY_NOTICES.md licenses)"
+
+  docs:
+    name: docs
+    runs-on: boxd-public
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the documentation toolchain
+        run: python3 -m venv .venv && .venv/bin/pip install -r docs/requirements.txt
+      - name: Build the documentation site
+        run: .venv/bin/mkdocs build --strict
+
+  ci:
+    name: ci
+    needs: [check, docs]
+    if: always()
+    runs-on: boxd-public
+    timeout-minutes: 5
+    steps:
+      - name: Every job passed
+        env:
+          CHECK: ${{ needs.check.result }}
+          DOCS: ${{ needs.docs.result }}
+        run: |
+          set -euo pipefail
+          if [ "$CHECK" != "success" ] || [ "$DOCS" != "success" ]; then
+            echo "::error::ci: check=$CHECK docs=$DOCS"
+            exit 1
+          fi

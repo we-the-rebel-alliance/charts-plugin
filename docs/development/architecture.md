@@ -1,5 +1,25 @@
 # Architecture
 
+```mermaid
+flowchart LR
+  session[OpenCode session] --> index[src/index.ts<br/>assertHost and register]
+  index --> handlers[src/handlers<br/>one per method]
+  handlers --> renderer[src/renderer.ts<br/>loaded on first use]
+  renderer --> vegaLite[Vega-Lite]
+  renderer --> vega[Vega]
+  renderer --> echarts[ECharts]
+  renderer --> plot[Observable Plot]
+  renderer --> table[Table]
+  renderer --> diagram[Diagram]
+  renderer --> shared[document and themes]
+  vegaLite --> output[(workspace outputs/charts)]
+  vega --> output
+  echarts --> output
+  plot --> output
+  table --> output
+  diagram --> output
+```
+
 ## Layers
 
 ```
@@ -59,4 +79,4 @@ No private OpenCode module is imported, and no per-request hook is installed.
 
 Same spec, same data, same seed, same bytes: temporal scales and time units are forced to UTC, ids are renumbered under
 a content hash, fonts are bundled bytes and no timestamp reaches a file. The exact-promise and its platform tolerance
-are described in `docs/security.md`.
+are described in [Security](../reference/security.md).

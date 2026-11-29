@@ -1,5 +1,5 @@
 // Writes skills/charts-cookbook/SKILL.md from the catalogue and the recipe registry, and the generated recipe table in
-// docs/documents.md, so what the agent and the reader see is exactly the set of examples the tests render.
+// docs/guides/documents.md, so what the agent and the reader see is exactly the set of examples the tests render.
 // Usage: bun scripts/cookbook.ts (test/generated.test.ts fails when either file is stale).
 import { readFileSync, writeFileSync } from "node:fs"
 import { CATALOGUE, exampleCall } from "../src/catalogue.ts"
@@ -106,7 +106,7 @@ Pass \`{"document": …}\` to \`tools.charts.quick\`. Unknown fields fail with t
 ${entries.join("\n\n")}`
 }
 
-/** The recipe table of docs/documents.md, between its generated markers. */
+/** The recipe table of docs/guides/documents.md, between its generated markers. */
 export function recipeTable(): string {
   const rows = RECIPE_IDS.map(id => {
     const c = recipeContract(id)
@@ -120,10 +120,10 @@ export function recipeTable(): string {
 export const TABLE_START = "<!-- generated:recipes -->"
 export const TABLE_END = "<!-- /generated:recipes -->"
 
-/** docs/documents.md with its recipe table regenerated. */
+/** docs/guides/documents.md with its recipe table regenerated. */
 export function documentsDoc(current: string): string {
   const start = current.indexOf(TABLE_START), end = current.indexOf(TABLE_END)
-  if (start < 0 || end < start) throw new Error("docs/documents.md has no generated recipe table markers")
+  if (start < 0 || end < start) throw new Error("docs/guides/documents.md has no generated recipe table markers")
   return `${current.slice(0, start + TABLE_START.length)}\n${recipeTable()}\n${current.slice(end)}`
 }
 
@@ -184,6 +184,6 @@ ${boardSection}
 
 if (import.meta.main) {
   writeFileSync(new URL("../skills/charts-cookbook/SKILL.md", import.meta.url), cookbook())
-  const docs = new URL("../docs/documents.md", import.meta.url)
+  const docs = new URL("../docs/guides/documents.md", import.meta.url)
   writeFileSync(docs, documentsDoc(readFileSync(docs, "utf8")))
 }

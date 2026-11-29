@@ -1,74 +1,75 @@
 # Charts
 
-Publication-grade charts, maps, tables and diagrams from your data and workspace files: deterministic SVG, PNG, GIF
-and offline HTML, with no network at runtime.
+[![ci](https://github.com/we-the-rebel-alliance/charts-plugin/actions/workflows/ci.yml/badge.svg)](https://github.com/we-the-rebel-alliance/charts-plugin/actions/workflows/ci.yml)
+[![docs](https://img.shields.io/badge/docs-charts--plugin-blue.svg)](docs/index.md)
+[![release](https://img.shields.io/github/v/release/we-the-rebel-alliance/charts-plugin?label=release&logo=github)](https://github.com/we-the-rebel-alliance/charts-plugin/releases/latest)
+[![licence: MIT](https://img.shields.io/badge/licence-MIT-yellow.svg)](LICENSE)
 
-Charts draws 79 chart types across six engines from a spec or a chart document: Vega-Lite for statistical charts, Vega for
-treemaps and networks, ECharts for Sankey, chord and gauge, Observable Plot for the Plot recipes, plus publication
-tables, Mermaid or structured diagrams, and a board document that becomes a self-contained dashboard. Every chart is
-validated and linted before anything is written, and every file is written under `outputs/charts/` unless a call names
-another folder.
+Charts draws publication-grade charts, maps, tables, diagrams and dashboards for OpenCode agents from a spec, a chart
+document or workspace files. Every picture is deterministic SVG, PNG, GIF or offline HTML, and nothing touches the
+network.
 
-## Install
+## What it does
 
-Install from a release tag:
-
-```sh
-opencode plugin add github:we-the-rebel-alliance/charts-plugin#v0.0.0
-```
-
-`v0.0.0` is the first release of this rebuild on plugin-contract. The package is
-`@we-the-rebel-alliance/charts-plugin`; it exports its server entry and its terminal UI, and it has no runtime
-dependencies.
-
-## Sign in
-
-Nothing to sign in to. Charts has no provider, no integration and no credentials; its `capabilities` manifest declares
-no `accounts`. The only data it reads is a workspace file a call names, with your host's `read` rule asserted for that
-file.
-
-## Access
-
-`access` decides how much the plugin's methods may do:
-
-| Level | Reads | Writes |
-|---|---|---|
-| `all` (default) | run | run |
-| `ask-changes` | run | ask first |
-| `read-only` | run | are off |
-
-A read is `validate`, `recommend`, `capabilities`, `catalogue`, `themes`, `status`, `state`, `theme_get` and the nine
-`plan_*` methods. The nine commits (`render`, `quick`, `update`, `board`, `table`, `diagram`, `theme_save`,
-`theme_sync`, `theme_clear`) are writes. Every commit takes only the `planId` its plan answered, so a person confirms
-the files and changes before anything is written; the three theme commits ask even under `all`, because they change
-what every later render in the session uses.
-
-An agent's own rules still narrow the plugin's level, and a per-tool rule wins for that one tool for that account. The
-rules the plugin generates are durable defaults; an agent that already lacks them is named in `status`, and nothing
-patches it behind the person's back.
-
-## What it draws
-
-- **Charts**: bars, lines, areas, scatters, bubbles, pie and donut, histograms, box plots, heatmaps, maps, sankey, chord,
-  gauge, funnel, calendar, candlestick, radar, parallel coordinates, treemaps, networks and word clouds.
-- **Tables**: publication data-graphic tables with inline nanoplots, spanners, row groups, summary rows and a
-  sortable, accessible HTML version.
-- **Diagrams**: Mermaid flowcharts, sequence, state, class and ER diagrams; mindmaps, org charts, fishbones and
-  architecture sketches; every diagram also answers a Unicode outline for a terminal.
+- **Charts**: 79 chart types across six engines, from bars, lines and scatters to maps, Sankey, chord, radar,
+  treemaps, networks and word clouds.
+- **Tables**: publication data-graphic tables with inline nanoplots, spanners, row groups, summary rows and a sortable,
+  accessible HTML version.
+- **Diagrams**: Mermaid flowcharts, sequence, state, class and ER diagrams, plus mindmaps, org charts, fishbones and
+  architecture sketches, each with a Unicode outline for a terminal.
 - **Boards**: a dashboard document with datasets, filters, KPI cards and chart or table panels, published as a retina
-  PNG, its poster SVG, an offline `.board.html` and the `.board.json` it was built from.
+  PNG, its poster SVG, an offline page and the board JSON it was built from.
 - **Chart documents**: a typed recipe or an engine chart, validated with a JSON path for each problem, saved as an
   editable `<name>.chart.json` and replayable or updatable without changing its data.
+- **Advice and checks**: a catalogue of working calls, a recommendation for a question, and a linter that refuses a
+  misleading chart before anything is written.
 
-Nothing is fetched: the bundled fonts, atlases and locales are the only runtime data, and an interactive page carries
-its own scripts and fonts.
+## Highlights
 
-## Tools
+- **Offline by construction.** Nothing is fetched: the bundled fonts, atlases and locales are the only runtime data,
+  and an interactive page carries its own scripts and fonts.
+- **Deterministic.** The same spec, data, theme and seed give the same bytes on the same platform.
+- **Six engines behind one surface.** Vega-Lite, Vega, ECharts, Observable Plot, a table engine and a diagram engine,
+  all themed from one token set.
+- **Every write is plan, then commit.** The nine plans preview the files and changes; the nine commits write exactly
+  what the plan showed.
+- **Strict validation and layout.** Field names with did-you-mean, explicit aggregation, misleading axes, contrast,
+  overlapping labels and an exact canvas size, with a JSON path and one next step for each problem.
+- **Nine built-in themes, saved themes and a host bridge.** A call, a saved theme, a host or the plugin's configuration
+  can pick the look.
+- **No accounts and no credentials.** The manifest declares no provider; the only input is a workspace file a call
+  names.
+- **Everything stays in the workspace.** Outputs go under `outputs/charts/` and a path outside the workspace is
+  refused.
 
-Every method is a tool in Code Mode and an RPC method under the one id `charts`; the manifest's table below is the
-authority. The nine writes are plan/commit pairs, and nothing is pinned.
+## 30-second start
 
-## Capabilities
+```sh
+# 1. Install from the release tag.
+opencode plugin add github:we-the-rebel-alliance/charts-plugin#v0.0.0
+
+# 2. Optional: set the theme and output folder in opencode.json.
+#    ["github:we-the-rebel-alliance/charts-plugin#v0.0.0", { "theme": "light", "outDir": "outputs/charts" }]
+
+# 3. In a session, ask:
+#    Draw a line chart of data/revenue.csv: month against revenue_eur, coloured by region.
+```
+
+Nothing to sign in to. `access` is `all` by default; set it to `ask-changes` or `read-only` to make every write ask
+first or to turn writes off.
+
+## Documentation
+
+- **Getting started**: [installation](docs/getting-started/installation.md) and a [quick start](docs/getting-started/quickstart.md).
+- **Guides**: [charts](docs/guides/charts.md), [chart documents](docs/guides/documents.md), [tables](docs/guides/tables.md),
+  [diagrams](docs/guides/diagrams.md), [boards](docs/guides/boards.md), [themes](docs/guides/themes.md) and
+  [automations](docs/automations.md).
+- **Reference**: [capabilities](docs/capabilities.md), [configuration](docs/configuration.md), [accounts](docs/accounts.md),
+  [errors](docs/reference/errors.md) and [security](docs/reference/security.md).
+- **Development**: [architecture](docs/development/architecture.md), [testing](docs/development/testing.md),
+  [CI](docs/development/ci.md) and [release](docs/development/release.md).
+
+### Capabilities
 
 Every method, its class and its operations come from the installed manifest.
 
@@ -119,7 +120,7 @@ None.
 `rpc.charts.changed`
 <!-- /generated:capabilities -->
 
-## Errors
+### Errors
 
 <!-- generated:errors -->
 | Code | Meaning |
@@ -148,30 +149,45 @@ None.
 <!-- /generated:errors -->
 
 A chart problem also carries its own code in the sentence, such as `SPEC_UNSAFE` or `DATA_EMPTY`, with the path it is
-at and one next step.
+at and one next step. [Errors](docs/reference/errors.md) lists them.
 
-## Troubleshooting
+### Troubleshooting
 
-- **`status` reports `error` or `nextStep` names the agent list.** An agent's rules could not be read; check the
+- **`status` reports `error`, or its `nextStep` names the agent list.** An agent's rules could not be read; check the
   OpenCode server log and reload the plugin.
 - **A call is refused with `PERMISSION_DENIED`.** The person's `access` level or an agent rule denies it. Reads always
   run; `ask-changes` asks for the writes, and `read-only` turns them off. `theme_save`, `theme_sync` and `theme_clear`
   ask even under `all`.
 - **No files appear.** A render writes under `outputs/charts/` (or the configured `outDir`) in the session's workspace.
   Charts refuses an output folder outside the workspace; keep `outDir` inside it.
-- **A PNG or HTML file is missing.** The PNG rasteriser and the browser runtimes ship in `dist/`; reinstall the
-  release if `capabilities` says one is unavailable.
+- **A PNG or HTML file is missing.** The PNG rasteriser and the browser runtimes ship in `dist/`; reinstall the release
+  if `capabilities` says one is unavailable.
 - **A saved chart will not update.** `update` needs the `revision` the call that wrote it returned; a stale revision is
   `DOCUMENT_REVISION_MISMATCH` before anything is drawn. A change of data or meaning is a new document.
 - **A theme is not used.** A host's synced theme applies to that session only; a call's own `theme` wins, then the
   session's synced theme, then the plugin's configured default.
 
-## Docs
+## Development
 
-- [plugin-contract](https://github.com/we-the-rebel-alliance/plugin-contract): the standard, the contract and the kit.
-- [Capabilities](docs/capabilities.md): every method, source, action and bus event, and the class convention.
-- [Configuration](docs/configuration.md): the options and their defaults.
-- [Accounts](docs/accounts.md): why there are none.
-- [Automations](docs/automations.md): refreshing a chart on a schedule.
-- [Architecture](docs/architecture.md): the layers, the renderer and what is cached.
-- [Security](docs/security.md): what leaves the machine, redaction and the plan/commit flow.
+Charts is TypeScript, built with esbuild and tested with Bun. Node 24 and Bun 1.4.4 are what CI uses.
+
+```sh
+npm ci
+npx playwright-core install --only-shell chromium   # once; on Linux add --with-deps
+npm run check
+```
+
+`npm run check` runs the full gate: bundle, typecheck, `plugin-kit check`, the recorded fixture, unit, browser, evals,
+host and pack. [CONTRIBUTING.md](CONTRIBUTING.md) describes the stages, and [Testing](docs/development/testing.md)
+describes the browser and host suites.
+
+## Release
+
+A release is the tag `v<version>` on a `master` commit whose check passed. The release workflow repeats the check,
+then publishes the GitHub Release with the packed tarball, `conformance.json` and `SHA256SUMS`. Consumers install from
+the tag; the repository commits `dist/`, so a Git install needs no build. Releases are not published to npm.
+[Release](docs/development/release.md) has the detail.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
