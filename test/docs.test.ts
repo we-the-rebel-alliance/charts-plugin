@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test"
 import { hostInRange } from "@we-the-rebel-alliance/plugin-contract/manifest"
+import { spawnSync } from "node:child_process"
 import { existsSync, readFileSync } from "node:fs"
 import { join, resolve } from "node:path"
+import { parse } from "yaml"
 import { manifest, version } from "../src/manifest.js"
 import { HOST_RANGE, TESTED_HOSTS } from "../src/status.ts"
 import { ROOT } from "./helpers.ts"
@@ -62,11 +64,36 @@ describe("the docs set", () => {
     for (const line of requirements) expect(line).toMatch(/^[A-Za-z][\w.-]*==\S+$/)
   })
 
-  test("CI builds the site on boxd-public and the ci check needs it", () => {
-    const workflow = read(".github/workflows/ci.yml")
-    expect(workflow).toMatch(/^  docs:\n(?:.*\n)*?    runs-on: boxd-public$/m)
-    expect(workflow).toContain("mkdocs build --strict")
-    expect(workflow).toMatch(/^  ci:\n(?:.*\n)*?    needs: \[check, docs\]$/m)
+  test("CI builds the site on boxd-public, and the required ci check fails closed", () => {
+    interface Job {
+      readonly if?: string
+      readonly needs?: readonly string[]
+      readonly "runs-on"?: string
+      readonly steps?: readonly { readonly name?: string; readonly run?: string; readonly env?: Record<string, string> }[]
+    }
+    const workflow = parse(read(".github/workflows/ci.yml")) as { jobs: Record<string, Job> }
+
+    const docs = workflow.jobs.docs!
+    expect(docs["runs-on"]).toBe("boxd-public")
+    expect(docs.steps?.some(step => step.run?.includes("mkdocs build --strict"))).toBe(true)
+
+    // A skipped required check counts as passing, so ci runs even when a job it needs has failed.
+    const ci = workflow.jobs.ci!
+    expect(ci.needs?.slice().sort()).toEqual(["check", "docs"])
+    expect(ci.if?.trim()).toBe("always()")
+
+    // The step fails unless both jobs succeeded, and it does so for every result that is not success.
+    const step = ci.steps?.find(candidate => candidate.run !== undefined)
+    expect(step).toBeDefined()
+    expect(step!.env).toEqual({ CHECK: "${{ needs.check.result }}", DOCS: "${{ needs.docs.result }}" })
+    const status = (check: string, docsResult: string) =>
+      spawnSync("bash", ["-c", step!.run!], { env: { ...process.env, CHECK: check, DOCS: docsResult } }).status
+    expect(status("success", "success")).toBe(0)
+    const results: ReadonlyArray<readonly [string, string]> = [["failure", "success"], ["success", "failure"], ["cancelled", "success"], ["success", "skipped"]]
+    for (const [check, docsResult] of results) {
+      expect({ check, docs: docsResult, status: status(check, docsResult) }).toEqual({ check, docs: docsResult, status: 1 })
+    }
+
     expect(existsSync(join(ROOT, ".github/workflows/docs.yml"))).toBe(true)
   })
 
