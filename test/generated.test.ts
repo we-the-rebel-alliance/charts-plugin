@@ -7,7 +7,7 @@ import { ROOT } from "./helpers.ts"
 
 /**
  * The generated files are what their generator writes from the catalogue and the recipe registry today: the cookbook
- * skill and the recipe table in docs/documents.md. A stale file fails here; `bun scripts/cookbook.ts` regenerates both.
+ * skill and the recipe table in docs/guides/documents.md. A stale file fails here; `bun scripts/cookbook.ts` regenerates both.
  */
 
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8")
@@ -17,8 +17,8 @@ describe("generated documentation", () => {
     expect(read("skills/charts-cookbook/SKILL.md")).toBe(cookbook())
   })
 
-  test("docs/documents.md carries the generated recipe table", () => {
-    const doc = read("docs/documents.md")
+  test("docs/guides/documents.md carries the generated recipe table", () => {
+    const doc = read("docs/guides/documents.md")
     expect(doc).toBe(documentsDoc(doc))
     for (const id of RECIPE_IDS) expect(doc).toContain(`| \`${id}\` |`)
   })

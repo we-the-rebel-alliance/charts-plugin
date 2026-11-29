@@ -29,7 +29,7 @@ never touches the network; every file it writes stays inside the workspace.
 | `npm run check` | the repository's full gate: bundle, typecheck, `plugin-kit check`, unit, browser, evals, host, pack |
 | `npx plugin-kit check` | the contract gate: conformance T0/T1, docs, forbidden text, no bundled kit |
 | `npx plugin-kit docs` | regenerates the generated doc sections from the manifest |
-| `bun scripts/cookbook.ts` | regenerates `skills/charts-cookbook/SKILL.md` and the recipe table in `docs/documents.md` |
+| `bun scripts/cookbook.ts` | regenerates `skills/charts-cookbook/SKILL.md` and the recipe table in `docs/guides/documents.md` |
 | `node scripts/data.mjs` | regenerates the bundled locales and atlases |
 | `npm run bundle` | writes `dist/`: the entry, the lazy renderer, the worker, the TUI and the browser runtimes |
 

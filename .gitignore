@@ -4,6 +4,10 @@ node_modules/
 *.log
 spike/
 
+# Documentation build
+site/
+.venv/
+
 # Scratch
 .tmp/
 
