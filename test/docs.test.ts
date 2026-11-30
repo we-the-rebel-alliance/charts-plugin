@@ -97,6 +97,26 @@ describe("the docs set", () => {
     expect(existsSync(join(ROOT, ".github/workflows/docs.yml"))).toBe(true)
   })
 
+  test("the Pages deploy is held to a push to master by the deploying job's own condition", () => {
+    interface Job {
+      readonly if?: string
+      readonly "runs-on"?: string
+      readonly steps?: readonly { readonly uses?: string }[]
+    }
+    const workflow = parse(read(".github/workflows/docs.yml")) as { jobs: Record<string, Job> }
+
+    // The build runs on every trigger, including a manual run from another branch.
+    expect(workflow.jobs.build!.if).toBeUndefined()
+    expect(workflow.jobs.build!["runs-on"]).toBe("boxd-public")
+
+    // The condition sits on the deploying job itself, not on another job or a step: a manual run from another branch
+    // builds and stops.
+    const deploy = workflow.jobs.deploy!
+    expect(deploy["runs-on"]).toBe("boxd-public")
+    expect(deploy.steps?.some(step => step.uses?.startsWith("actions/deploy-pages@"))).toBe(true)
+    expect(deploy.if?.trim()).toBe("github.event_name == 'push' && github.ref == 'refs/heads/master'")
+  })
+
   test("README installs from a release tag, never from an untagged branch", () => {
     const readme = read("README.md")
     expect(readme).toContain(`github:we-the-rebel-alliance/charts-plugin#v${version}`)
