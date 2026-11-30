@@ -68,7 +68,15 @@ describe("the docs set", () => {
     expect(page).toContain(manifest.plugin.host.opencode)
     expect(page).toContain(pinned!)
     for (const artefact of ["conformance.json", "SHA256SUMS"]) expect(page).toContain(artefact)
-    expect(page).not.toMatch(/`deploy` runs it/)
+    // The hosted pin is the old release until it moves to this repository's 0.0.0 line (app#8745).
+    const runBy = read("README.md").match(/^- \*\*Run by:\*\* (.+)$/m)?.[1] ?? ""
+    for (const document of [page, runBy]) {
+      expect(document).toContain("`deploy` pins")
+      expect(document).toContain("v0.0.8")
+    }
+    expect(page).toContain("envs/prod.yaml")
+    expect(page).toContain("envs/staging.yaml")
+    expect(page).toContain("app#8745")
   })
 
   test("every relative link in the README resolves", () => {

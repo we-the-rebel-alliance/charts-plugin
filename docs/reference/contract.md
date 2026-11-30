@@ -46,5 +46,6 @@ server, and nothing is fetched at runtime.
 
 ## Run by
 
-Charts reaches people through the OpenCode hosts that install it from a release tag: a product host, which pins the
-release by tag, commit and SHA-256, and a person's own OpenCode, which installs the tag. `deploy` does not run it.
+Charts reaches people two ways. A person installs it in their own OpenCode from a release tag. The managed host runs
+it at the release `deploy` pins: `v0.0.8`, in `envs/prod.yaml` and `envs/staging.yaml`, through the product's curated
+pin. The pin stays on `v0.0.8` until it moves to this repository's 0.0.0 line (app#8745).

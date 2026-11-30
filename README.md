@@ -30,7 +30,7 @@ network.
 - **Not for:** publishing, hosting or sharing what it draws, or the plugin contract itself. `artifacts` publishes and shares a page, dashboard or app, and `plugin-contract` holds the manifest, permissions and conformance kit Charts implements. Charts reads no network service and holds no account.
 - **Publishes:** the GitHub Release `v0.0.0`, with the packed `@we-the-rebel-alliance/charts-plugin` 0.0.0 tarball whose `capabilities` manifest is schema version 1 and supports OpenCode `>=2.4.1 <2.5.0`, `conformance.json` from `plugin-kit check --json`, and `SHA256SUMS` over the other two. Nothing is published to npm.
 - **Consumes:** `plugin-contract` `v0.0.0`, pinned by the lockfile to commit `6611e646e4fa7972b955cb3ffe309c8585a2772c` as a development dependency; the OpenCode host API 2.4.1 (`@opencode/plugin` and `@opencode/sdk`, exact and locked); and its chart engines at the exact versions in `package.json`, bundled into `dist/` and recorded in `NOTICE`. It reaches no vendor API or MCP server, and downloads nothing at runtime.
-- **Run by:** the OpenCode hosts that install it from a release tag: a product host, which pins the release by tag, commit and SHA-256, and a person's own OpenCode, which installs the tag. `deploy` does not run it.
+- **Run by:** a person's own OpenCode, from a release tag; and the managed host, at the release `deploy` pins (`v0.0.8`, through the product's curated pin in `envs/prod.yaml` and `envs/staging.yaml`), until the pin moves to this repository's 0.0.0 line (app#8745).
 
 ## Highlights
 
