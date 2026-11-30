@@ -109,7 +109,7 @@ describe("the docs set", () => {
     expect(workflow.jobs.build!.if).toBeUndefined()
     expect(workflow.jobs.build!["runs-on"]).toBe("boxd-public")
 
-    // The condition sits on the deploying job itself, not on another job or a step: a manual run from another branch
+    // The condition sits on the deploying job itself, not on another job or a step: a manual run, from any branch,
     // builds and stops.
     const deploy = workflow.jobs.deploy!
     expect(deploy["runs-on"]).toBe("boxd-public")

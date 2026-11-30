@@ -1,7 +1,8 @@
 name: Docs
 
-# A push to master builds the MkDocs site and publishes it to GitHub Pages. A manual run builds the site and deploys
-# only when it runs on master. Pull requests build the site in the ci workflow's docs job and publish nothing.
+# A push to master builds the MkDocs site and publishes it to GitHub Pages. A manual run builds the site and stops
+# before the deploy: only a push to master publishes. Pull requests build the site in the ci workflow's docs job and
+# publish nothing.
 
 on:
   push:
@@ -36,7 +37,7 @@ jobs:
   deploy:
     name: deploy
     needs: build
-    # The condition belongs to this job, so a manual run from another branch builds and stops.
+    # The condition belongs to this job, so a manual run, from any branch, builds and stops.
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     runs-on: boxd-public
     timeout-minutes: 10
