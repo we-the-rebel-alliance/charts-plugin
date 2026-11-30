@@ -21,7 +21,8 @@ Actions are pinned by commit, and the workflows are linted with `actionlint` bef
 ## The documentation site
 
 A push to `master` runs `.github/workflows/docs.yml`, which builds the site with the same pinned requirements and
-publishes it to GitHub Pages. Pull requests build the site in the `docs` job but publish nothing.
+publishes it to GitHub Pages. A manual run builds the site and never deploys: only a push to `master` publishes. Pull
+requests build the site in the `docs` job but publish nothing.
 
 The site is at <https://we-the-rebel-alliance.github.io/charts-plugin/>. `mkdocs.yml` names the site, the Material
 theme, the plugins, the Markdown extensions and the navigation; `docs/requirements.txt` pins every requirement with
