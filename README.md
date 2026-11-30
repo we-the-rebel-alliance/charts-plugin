@@ -24,6 +24,14 @@ network.
 - **Advice and checks**: a catalogue of working calls, a recommendation for a question, and a linter that refuses a
   misleading chart before anything is written.
 
+## Contract
+
+- **For:** OpenCode agents and the people who work with them, drawing publication-grade charts, maps, tables, diagrams and dashboards from a spec, a chart document or workspace files, as deterministic SVG, PNG, GIF or offline HTML.
+- **Not for:** publishing, hosting or sharing what it draws, or the plugin contract itself. `artifacts` publishes and shares a page, dashboard or app, and `plugin-contract` holds the manifest, permissions and conformance kit Charts implements. Charts reads no network service and holds no account.
+- **Publishes:** the GitHub Release `v0.0.0`, with the packed `@we-the-rebel-alliance/charts-plugin` 0.0.0 tarball whose `capabilities` manifest is schema version 1 and supports OpenCode `>=2.4.1 <2.5.0`, `conformance.json` from `plugin-kit check --json`, and `SHA256SUMS` over the other two. Nothing is published to npm.
+- **Consumes:** `plugin-contract` `v0.0.0`, pinned by the lockfile to commit `6611e646e4fa7972b955cb3ffe309c8585a2772c` as a development dependency; the OpenCode host API 2.4.1 (`@opencode/plugin` and `@opencode/sdk`, exact and locked); and its chart engines at the exact versions in `package.json`, bundled into `dist/` and recorded in `NOTICE`. It reaches no vendor API or MCP server, and downloads nothing at runtime.
+- **Run by:** the OpenCode hosts that install it from a release tag: a product host, which pins the release by tag, commit and SHA-256, and a person's own OpenCode, which installs the tag. `deploy` does not run it.
+
 ## Highlights
 
 - **Offline by construction.** Nothing is fetched: the bundled fonts, atlases and locales are the only runtime data,
@@ -64,8 +72,9 @@ first or to turn writes off.
 - **Guides**: [charts](docs/guides/charts.md), [chart documents](docs/guides/documents.md), [tables](docs/guides/tables.md),
   [diagrams](docs/guides/diagrams.md), [boards](docs/guides/boards.md), [themes](docs/guides/themes.md) and
   [automations](docs/automations.md).
-- **Reference**: [capabilities](docs/capabilities.md), [configuration](docs/configuration.md), [accounts](docs/accounts.md),
-  [errors](docs/reference/errors.md) and [security](docs/reference/security.md).
+- **Reference**: [contract](docs/reference/contract.md), [capabilities](docs/capabilities.md),
+  [configuration](docs/configuration.md), [accounts](docs/accounts.md), [errors](docs/reference/errors.md) and
+  [security](docs/reference/security.md).
 - **Development**: [architecture](docs/development/architecture.md), [testing](docs/development/testing.md),
   [CI](docs/development/ci.md) and [release](docs/development/release.md).
 

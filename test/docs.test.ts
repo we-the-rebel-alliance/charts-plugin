@@ -18,14 +18,17 @@ const DOCS = [
   "docs/guides/charts.md", "docs/guides/documents.md", "docs/guides/tables.md", "docs/guides/diagrams.md",
   "docs/guides/boards.md", "docs/guides/themes.md",
   "docs/capabilities.md", "docs/accounts.md", "docs/configuration.md", "docs/automations.md",
-  "docs/reference/errors.md", "docs/reference/security.md",
+  "docs/reference/contract.md", "docs/reference/errors.md", "docs/reference/security.md",
   "docs/development/architecture.md", "docs/development/testing.md", "docs/development/ci.md",
   "docs/development/release.md",
   "docs/stylesheets/extra.css", "docs/javascripts/mermaid-init.js",
 ]
 
-/** The repository style's README sections, in their order. A section with nothing to say is left out. */
-const SECTIONS = ["What it does", "Highlights", "30-second start", "Documentation", "Development", "Release", "Licence"]
+/** The repository style's README sections, in their order. The contract is always present. */
+const SECTIONS = ["What it does", "Contract", "Highlights", "30-second start", "Documentation", "Development", "Release", "Licence"]
+
+/** The five lines of the contract, in their order. */
+const CONTRACT = ["For", "Not for", "Publishes", "Consumes", "Run by"]
 
 const prose = (text: string) => text.replace(/```[\s\S]*?```/g, "").replace(/`[^`\n]*`/g, "")
 
@@ -38,6 +41,34 @@ describe("the docs set", () => {
     expect(read("README.md").split("\n")[0]).toBe("# Charts")
     const heads = [...prose(read("README.md")).matchAll(/^##\s+(.+)$/gm)].map(match => match[1]!.trim())
     expect(heads.filter(head => SECTIONS.some(section => head.toLowerCase().startsWith(section.toLowerCase())))).toEqual(SECTIONS)
+  })
+
+  test("the README's contract has its five lines, each saying something", () => {
+    const section = read("README.md").match(/^## Contract\s*$([\s\S]*?)(?=^##\s)/m)?.[1] ?? ""
+    const lines = [...section.matchAll(/^- \*\*(.+?):\*\* (.+)$/gm)].map(match => [match[1]!, match[2]!.trim()] as const)
+    expect(lines.map(([label]) => label)).toEqual(CONTRACT)
+    for (const [label, text] of lines) expect({ label, empty: text.length === 0 }).toEqual({ label, empty: false })
+  })
+
+  test("the docs page says the contract in full, under Reference", () => {
+    const page = read("docs/reference/contract.md")
+    const heads = [...page.matchAll(/^##\s+(.+)$/gm)].map(match => match[1]!.trim())
+    expect(heads).toEqual(CONTRACT)
+    const nav = (parse(read("mkdocs.yml")) as { nav: Array<Record<string, unknown>> }).nav
+    const reference = nav.find(entry => "Reference" in entry)?.["Reference"] as Array<Record<string, string>> | undefined
+    expect(reference?.some(entry => entry["Contract"] === "reference/contract.md")).toBe(true)
+  })
+
+  test("the contract names the release and its pins as the workflow and the lockfile have them", () => {
+    const page = read("docs/reference/contract.md")
+    const lock = JSON.parse(read("package-lock.json")) as { packages: Record<string, { resolved?: string }> }
+    const pinned = lock.packages["node_modules/@we-the-rebel-alliance/plugin-contract"]?.resolved?.split("#")[1]
+    expect(pinned).toMatch(/^[0-9a-f]{40}$/)
+    expect(page).toContain(`v${version}`)
+    expect(page).toContain(manifest.plugin.host.opencode)
+    expect(page).toContain(pinned!)
+    for (const artefact of ["conformance.json", "SHA256SUMS"]) expect(page).toContain(artefact)
+    expect(page).not.toMatch(/`deploy` runs it/)
   })
 
   test("every relative link in the README resolves", () => {
