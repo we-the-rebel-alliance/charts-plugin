@@ -108,6 +108,7 @@ nav:
       - Themes: guides/themes.md
       - Automations: automations.md
   - Reference:
+      - Contract: reference/contract.md
       - Capabilities: capabilities.md
       - Configuration: configuration.md
       - Accounts: accounts.md
