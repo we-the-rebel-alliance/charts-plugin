@@ -10,12 +10,13 @@ before anything is published.
 
 ## What the release carries
 
-`.github/workflows/release.yml` repeats the full check on the tagged commit, then creates the GitHub Release with
-exactly three files:
+`.github/workflows/release.yml` repeats the full check on the tagged commit, checks the files against `SHA256SUMS`,
+then creates the GitHub Release with exactly three files:
 
 - the packed tarball from `npm pack`;
 - `conformance.json`, from `plugin-kit check --json`;
-- `SHA256SUMS`, over the other two.
+- `SHA256SUMS`, over the other two, each named by its bare file name so `sha256sum -c SHA256SUMS` passes in the folder
+  a person downloads.
 
 A consumer installs from the tag:
 

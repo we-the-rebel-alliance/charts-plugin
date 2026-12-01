@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import { hostInRange } from "@we-the-rebel-alliance/plugin-contract/manifest"
 import { spawnSync } from "node:child_process"
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import { parse } from "yaml"
@@ -32,6 +32,20 @@ const SECTIONS = ["What it does", "Contract", "Highlights", "30-second start", "
 const CONTRACT = ["For", "Not for", "Publishes", "Consumes", "Run by"]
 
 const prose = (text: string) => text.replace(/```[\s\S]*?```/g, "").replace(/`[^`\n]*`/g, "")
+
+/** The `run` scripts of a workflow's steps, in order across its jobs. */
+function stepScripts(path: string): string[] {
+  const workflow = parse(read(path)) as { jobs: Record<string, { steps?: readonly { readonly run?: string }[] }> }
+  return Object.values(workflow.jobs).flatMap(job => (job.steps ?? []).map(step => step.run ?? ""))
+}
+
+/** The first step script and trimmed line that match the pattern, with the script's place in the workflow. */
+function findLine(path: string, pattern: RegExp): { readonly at: number; readonly line: string } | undefined {
+  for (const [at, script] of stepScripts(path).entries()) {
+    for (const line of script.split("\n")) if (pattern.test(line.trim())) return { at, line: line.trim() }
+  }
+  return undefined
+}
 
 describe("the docs set", () => {
   test("has every file the standard names", () => {
@@ -169,6 +183,38 @@ describe("the docs set", () => {
       expect(asked("self-hosted")).toBe("--no-install playwright-core install --only-shell chromium")
     } finally {
       rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  test("the Release's SHA256SUMS names bare files, so sha256sum -c passes on a download", () => {
+    const write = findLine(".github/workflows/release.yml", /sha256sum\b.*> .*SHA256SUMS\)?$/)
+    expect({ sums: write?.line }).toEqual({ sums: "(cd release && sha256sum ./*.tgz ./conformance.json > SHA256SUMS)" })
+    const check = findLine(".github/workflows/release.yml", /sha256sum -c SHA256SUMS\)?$/)
+    expect({ check: check?.line }).toEqual({ check: "(cd release && sha256sum -c SHA256SUMS)" })
+    expect({ after: check!.at > write!.at }).toEqual({ after: true })
+
+    // The two lines as the workflow runs them, on stand-in release files, then the check a person runs on a download.
+    const directory = mkdtempSync(join(tmpdir(), "charts-release-sums-"))
+    const download = mkdtempSync(join(tmpdir(), "charts-release-download-"))
+    try {
+      const files = ["we-the-rebel-alliance-charts-plugin-0.0.0.tgz", "conformance.json"]
+      mkdirSync(join(directory, "release"))
+      writeFileSync(join(directory, "release", files[0]!), "the tarball")
+      writeFileSync(join(directory, "release", files[1]!), "{}\n")
+      const wrote = spawnSync("bash", ["-c", `set -euo pipefail\n${write!.line}\n${check!.line}`], { cwd: directory, encoding: "utf8" })
+      expect({ status: wrote.status, stderr: wrote.stderr }).toEqual({ status: 0, stderr: "" })
+      const sums = readFileSync(join(directory, "release", "SHA256SUMS"), "utf8").trim().split("\n")
+      expect({ named: sums.length }).toEqual({ named: files.length })
+      for (const line of sums) {
+        const name = line.split(/\s+/).slice(1).join(" ")
+        expect({ line, beside: /^\.\/[^/]+$/.test(name) }).toEqual({ line, beside: true })
+      }
+      for (const file of [...files, "SHA256SUMS"]) copyFileSync(join(directory, "release", file), join(download, file))
+      const verified = spawnSync("sha256sum", ["-c", "SHA256SUMS"], { cwd: download, encoding: "utf8" })
+      expect({ status: verified.status, stderr: verified.stderr }).toEqual({ status: 0, stderr: "" })
+    } finally {
+      rmSync(directory, { recursive: true, force: true })
+      rmSync(download, { recursive: true, force: true })
     }
   })
 
