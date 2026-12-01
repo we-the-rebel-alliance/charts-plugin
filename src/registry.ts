@@ -442,7 +442,8 @@ export const DECLARED: readonly DeclaredTool[] = [
     name: "theme_save", class: "write", readOnly: false, stability: "stable", docsAnchor: "README.md#tools",
     description: `Save a custom theme (a brand) by name in the workspace (${THEME_DIR}/<name>.json), so every chart can use it with theme: "<name>". Checks the tokens and their contrast first.`,
     input: z.strictObject({
-      name: z.string().regex(/^[a-z0-9][a-z0-9-]{0,47}$/).describe("Lowercase name, such as acme-brand."),
+      // The name rule is the handler's (store.ts), so a refused name is a method failure with its event, not a schema refusal.
+      name: z.string().describe("Lowercase letters, digits and dashes, starting with a letter or digit, at most 48 characters (^[a-z0-9][a-z0-9-]{0,47}$), such as acme-brand."),
       // The typed projection of the canonical tokens: every token optional, strict at every depth, arrays whole.
       theme: ThemeDefinitionOverridesSchema,
     }),
