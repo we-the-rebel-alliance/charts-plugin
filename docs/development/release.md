@@ -20,7 +20,7 @@ exactly three files:
 A consumer installs from the tag:
 
 ```sh
-opencode plugin add github:we-the-rebel-alliance/charts-plugin#v0.0.0
+opencode plugin add github:we-the-rebel-alliance/charts-plugin#v0.0.1
 ```
 
 The repository commits `dist/`, so a Git install needs no build and no lifecycle script. Releases are not published to
