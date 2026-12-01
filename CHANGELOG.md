@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.0.2 (2026-12-01)
+
+The release job installs the browser as CI does, so a tag publishes the GitHub Release.
+
+- **The release installs headless Chromium the way CI does**: `--with-deps` only on a GitHub-hosted runner, and the
+  browser alone on the self-hosted public runner, which has the system libraries and no passwordless sudo.
+- **`v0.0.1` has no Release**: its run failed at that step, so install from this one. The code it was cut from is
+  unchanged here.
+
 ## 0.0.1 (2026-12-01)
 
 Documentation only: the code, the tools and their behaviour are unchanged.

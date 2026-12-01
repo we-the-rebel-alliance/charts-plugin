@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test"
 import { hostInRange } from "@we-the-rebel-alliance/plugin-contract/manifest"
 import { spawnSync } from "node:child_process"
-import { existsSync, readFileSync } from "node:fs"
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import { parse } from "yaml"
 import { manifest, version } from "../src/manifest.js"
@@ -134,6 +135,41 @@ describe("the docs set", () => {
     }
 
     expect(existsSync(join(ROOT, ".github/workflows/docs.yml"))).toBe(true)
+  })
+
+  test("the release installs the browser as CI does, on either runner", () => {
+    interface Step {
+      readonly name?: string
+      readonly run?: string
+    }
+    const step = (file: string, name: string): Step => {
+      const workflow = parse(read(file)) as { jobs: Record<string, { steps?: readonly Step[] }> }
+      const found = Object.values(workflow.jobs).flatMap(job => job.steps ?? []).find(candidate => candidate.name === name)
+      expect({ file, name, found: found !== undefined }).toEqual({ file, name, found: true })
+      return found!
+    }
+    const ci = step(".github/workflows/ci.yml", "Headless Chromium for the browser stage")
+    const release = step(".github/workflows/release.yml", "The browser stage's headless Chromium")
+    // One script for both: a release that installs differently is a release that fails on the public runner.
+    expect(release.run).toBe(ci.run)
+
+    // A stub npx records what the step asks for, so both runner kinds are proven without installing anything.
+    const dir = mkdtempSync(join(tmpdir(), "charts-browser-step-"))
+    try {
+      writeFileSync(join(dir, "npx"), "#!/bin/sh\nprintf '%s' \"$*\" > \"$CAPTURE\"\n", { mode: 0o755 })
+      const asked = (environment: string) => {
+        const capture = join(dir, "asked")
+        rmSync(capture, { force: true })
+        const result = spawnSync("bash", ["-c", release.run!], { env: { ...process.env, PATH: `${dir}:${process.env.PATH ?? ""}`, RUNNER_ENVIRONMENT: environment, CAPTURE: capture } })
+        expect({ environment, status: result.status }).toEqual({ environment, status: 0 })
+        return readFileSync(capture, "utf8")
+      }
+      // A GitHub-hosted runner has no system libraries; ours has them and no passwordless sudo.
+      expect(asked("github-hosted")).toBe("--no-install playwright-core install --with-deps --only-shell chromium")
+      expect(asked("self-hosted")).toBe("--no-install playwright-core install --only-shell chromium")
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
   })
 
   test("the Pages deploy is held to a push to master by the deploying job's own condition", () => {
