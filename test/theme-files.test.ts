@@ -53,6 +53,22 @@ describe("a folder where a saved theme's file goes", () => {
   })
 })
 
+describe("a theme name that is not a theme name", () => {
+  test("is THEME_NAME_INVALID before any file rule is asserted", async () => {
+    const ws = workspace()
+    spaces.push(ws)
+    const asserted: string[][] = []
+    const env = { ...ws.env, assertFiles: async (_action: string, resources: string[]) => { asserted.push([...resources]) } }
+    // The six shapes the ruling names: parent traversal, a separator, a Windows separator, empty, upper case and too long.
+    for (const name of ["..", "/", "\\", "", "Acme Brand", "a".repeat(49)]) {
+      const outcome: unknown = await runTool(env as never, "theme_save", { name, theme: { extends: "light" } }).catch((error: unknown) => error)
+      expect(outcome).toBeInstanceOf(ChartsError)
+      expect((outcome as ChartsError).code).toBe("THEME_NAME_INVALID")
+    }
+    expect(asserted).toEqual([])
+  })
+})
+
 describe("extends: null in a theme object", () => {
   test("means no parent: the tokens apply over light, inline and when saved", async () => {
     const t = setup()

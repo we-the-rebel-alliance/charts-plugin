@@ -34,6 +34,11 @@ export interface ThemeSources {
 export const MAX_THEME_CHAIN = 4
 export const THEME_NAME = NAME
 
+/** Refuses a name that cannot be a saved theme's file name, before any path is built from it. */
+export function assertThemeName(name: string): void {
+  if (!NAME.test(name)) throw new ChartsError("THEME_NAME_INVALID", `"${name}" is not a theme name.`, "Use lowercase letters, digits and dashes, such as acme-brand.")
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // The host-friendly theme shapes: a seed the plugin derives tokens from, and a paired light + dark definition.
 
@@ -325,7 +330,7 @@ function validate(tokens: ThemeTokens): ThemeTokens {
 /** Saves tokens (or a seed or a pair) as a named workspace theme, after checking that they resolve. */
 export function saveTheme(sources: ThemeSources, name: string, overrides: ThemeDefinition, plan?: { theme(relative: string, bytes: string): string }) {
   const BUILTIN_THEMES = builtinThemes()
-  if (!NAME.test(name)) throw new ChartsError("THEME_NAME_INVALID", `"${name}" is not a theme name.`, "Use lowercase letters, digits and dashes, such as acme-brand.")
+  assertThemeName(name)
   if (BUILTIN_THEMES[name]) throw new ChartsError("THEME_NAME_TAKEN", `"${name}" is a built-in theme.`, "Pick another name, and set extends to it to start from it.")
   const resolved = resolveTheme(sources, { ...overrides, name })
   const file = savedFile(sources, name)
