@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.0.1 (2026-12-01)
+
+Documentation only: the code, the tools and their behaviour are unchanged.
+
+- **A README in the repository's style**: what Charts does, its highlights, a 30-second start, and links to the guides,
+  reference and development pages, installed from the release tag.
+- **The contract, stated**: what Charts is for and not for, what it publishes and consumes, and how it is run, in the
+  README and on the documentation site.
+
 ## 0.0.0 (2026-11-25)
 
 The first release of Charts on plugin-contract v0, installable from

@@ -165,6 +165,11 @@ describe("the docs set", () => {
     for (const level of ["`all`", "`ask-changes`", "`read-only`"]) expect(readme).toContain(level)
   })
 
+  test("the changelog opens with the package version", () => {
+    const headings = [...read("CHANGELOG.md").matchAll(/^##\s+(\S+)/gm)].map(match => match[1]!)
+    expect(headings[0]).toBe(version)
+  })
+
   test("accounts says there are none, and architecture says there is no provider client", () => {
     expect(read("docs/accounts.md")).toContain("signs in to nothing")
     expect(read("docs/development/architecture.md")).toContain("There is no provider client")
