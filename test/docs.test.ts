@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import { hostInRange } from "@we-the-rebel-alliance/plugin-contract/manifest"
 import { spawnSync } from "node:child_process"
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import { parse } from "yaml"
@@ -149,6 +149,20 @@ describe("the docs set", () => {
     }
 
     expect(existsSync(join(ROOT, ".github/workflows/docs.yml"))).toBe(true)
+  })
+
+  test("every actionlint download retries a transient failure", () => {
+    const downloads = readdirSync(join(ROOT, ".github/workflows"))
+      .filter(name => name.endsWith(".yml"))
+      .flatMap(name => read(`.github/workflows/${name}`).split("\n")
+        .map((line, index) => ({ at: `${name}:${index + 1}`, line: line.trim() }))
+        .filter(({ line }) => /^curl\b.*actionlint/.test(line)))
+    expect(downloads.length).toBeGreaterThanOrEqual(2)
+    for (const download of downloads) {
+      for (const flag of ["--retry 5", "--retry-delay 5", "--retry-all-errors", "--connect-timeout 20"]) {
+        expect({ at: download.at, flag, present: download.line.includes(flag) }).toEqual({ at: download.at, flag, present: true })
+      }
+    }
   })
 
   test("the release installs the browser as CI does, on either runner", () => {
