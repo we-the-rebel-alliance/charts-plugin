@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.0.3 (2026-12-01)
+
+The release carries the event envelope, and its checksums name the files a person downloads.
+
+- **Every account and every refusal writes its event** in plugin-contract v0.1.1's envelope: the status path records
+  each account's state, and a refused plan leaves its `plugin.refused` event. `theme_save`'s name rule is checked in the
+  handler before any path is built, and the schema's description names it (#52, #55).
+- **`SHA256SUMS` names each file without the `release/` folder**, and the release checks the files against it before
+  it publishes, so `sha256sum -c SHA256SUMS` passes in the folder a person downloads (#54, #56).
+- **`cross-spawn` is 7.1.2**, past GHSA-ghv9-86vm-4v8m (#58).
+
 ## 0.0.2 (2026-12-01)
 
 The release job installs the browser as CI does, so a tag publishes the GitHub Release.
