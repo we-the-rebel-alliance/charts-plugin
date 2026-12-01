@@ -57,8 +57,16 @@ jobs:
           mkdir -p "$dir"
           (cd "$dir" && npm init -y >/dev/null && npm install "@opencode/cli@2.4.1" "@opencode/cli-$platform@2.4.1" --omit=optional --ignore-scripts --no-audit --no-fund)
           echo "OPENCODE_BIN_2_4_1=$dir/node_modules/@opencode/cli-$platform/bin/opencode" >> "$GITHUB_ENV"
+      # The browser stage's headless Chromium: the build that playwright-core's exact version in package-lock.json pins.
+      # A GitHub-hosted runner needs --with-deps for the system libraries; the self-hosted public runner already has
+      # them and has no passwordless sudo, so it installs only the browser.
       - name: The browser stage's headless Chromium
-        run: npx --no-install playwright-core install --with-deps --only-shell chromium
+        run: |
+          if [ "$RUNNER_ENVIRONMENT" = "github-hosted" ]; then
+            npx --no-install playwright-core install --with-deps --only-shell chromium
+          else
+            npx --no-install playwright-core install --only-shell chromium
+          fi
       - run: npm run check
       - name: dist/ is current
         run: |
