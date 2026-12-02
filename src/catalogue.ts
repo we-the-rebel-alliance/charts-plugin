@@ -213,7 +213,7 @@ function cartogramLegend(x: number, top: number, height: number, min: number, ma
   const step = height / CART_RAMP.length
   const marks: Json[] = CART_RAMP.map((fill, index) => ({ type: "rect", data: [{ x1: x, x2: x + 20, y1: top - (index + 1) * step, y2: top - index * step }], x1: "x1", x2: "x2", y1: "y1", y2: "y2", fill, stroke: "theme:background", strokeWidth: 0.5 }))
   const ticks = [max, (min + max) / 2, min], at = [top, top - height / 2, top - height]
-  ticks.forEach((tick, index) => marks.push({ type: "text", data: [{ x: x + 26, y: at[index], text: compactNumber(tick) }], x: "x", y: "y", text: "text", textAnchor: "start", fill: "theme:muted", fontSize }))
+  ticks.forEach((tick, index) => { marks.push({ type: "text", data: [{ x: x + 26, y: at[index], text: compactNumber(tick) }], x: "x", y: "y", text: "text", textAnchor: "start", fill: "theme:muted", fontSize }) })
   marks.push({ type: "text", data: [{ x, y: top + 16, text: title }], x: "x", y: "y", text: "text", textAnchor: "start", fill: "theme:text", fontSize: fontSize + 1, fontWeight: 600 })
   return marks
 }
@@ -394,7 +394,7 @@ function matrixOption(rows: readonly Row[], rowField: string, metrics: readonly 
   const regions = rows.map(row => String(row[rowField] ?? ""))
   const headers = metrics.map(metricLabel)
   const grid: Json[] = [], xAxis: Json[] = [], yAxis: Json[] = [], series: Json[] = []
-  rows.forEach((row, rowIndex) => metrics.forEach((metric, metricIndex) => {
+  rows.forEach((row, rowIndex) => { metrics.forEach((metric, metricIndex) => {
     const id = `spark-${rowIndex}-${metricIndex}`
     const value = row[metric]
     const base = typeof value === "number" && Number.isFinite(value) ? value : 1
@@ -416,7 +416,7 @@ function matrixOption(rows: readonly Row[], rowField: string, metrics: readonly 
       areaStyle: { color: "theme:categorical.0", opacity: 0.14 },
       data: trend,
     })
-  }))
+  }) })
   return {
     title: { text: "Regional KPIs", left: "center", textStyle: { fontSize: 16, fontWeight: 600, color: "theme:text" } },
     aria: { enabled: true, label: { description: `Regional KPIs: ${regions.length} regions across ${headers.length} metrics, each cell a small trend of its own.` } },

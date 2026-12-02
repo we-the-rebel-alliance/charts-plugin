@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import { hostInRange } from "@we-the-rebel-alliance/plugin-contract/manifest"
 import { spawnSync } from "node:child_process"
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import { parse } from "yaml"
@@ -13,7 +13,7 @@ import { TESTED_HOST } from "./host/harness.ts"
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8")
 
 const DOCS = [
-  "README.md", "AGENTS.md", "CONTRIBUTING.md", "SECURITY.md", "CHANGELOG.md",
+  "README.md", "AGENTS.md", "CONTRIBUTING.md", "CHANGELOG.md",
   "mkdocs.yml", "docs/index.md", "docs/requirements.txt",
   "docs/getting-started/installation.md", "docs/getting-started/quickstart.md",
   "docs/guides/charts.md", "docs/guides/documents.md", "docs/guides/tables.md", "docs/guides/diagrams.md",
@@ -31,20 +31,16 @@ const SECTIONS = ["What it does", "Contract", "Highlights", "30-second start", "
 /** The five lines of the contract, in their order. */
 const CONTRACT = ["For", "Not for", "Publishes", "Consumes", "Run by"]
 
+/** The organisation's reusable workflows, and the commit reviewed for this repository. */
+const REUSABLE = "we-the-rebel-alliance/.github/.github/workflows"
+const REUSABLE_COMMIT = "494b0603415be54b4028b4c33e4f64b1a3d98266"
+
 const prose = (text: string) => text.replace(/```[\s\S]*?```/g, "").replace(/`[^`\n]*`/g, "")
 
 /** The `run` scripts of a workflow's steps, in order across its jobs. */
 function stepScripts(path: string): string[] {
   const workflow = parse(read(path)) as { jobs: Record<string, { steps?: readonly { readonly run?: string }[] }> }
   return Object.values(workflow.jobs).flatMap(job => (job.steps ?? []).map(step => step.run ?? ""))
-}
-
-/** The first step script and trimmed line that match the pattern, with the script's place in the workflow. */
-function findLine(path: string, pattern: RegExp): { readonly at: number; readonly line: string } | undefined {
-  for (const [at, script] of stepScripts(path).entries()) {
-    for (const line of script.split("\n")) if (pattern.test(line.trim())) return { at, line: line.trim() }
-  }
-  return undefined
 }
 
 describe("the docs set", () => {
@@ -103,9 +99,10 @@ describe("the docs set", () => {
     }
   })
 
-  test("every page in the mkdocs navigation exists, and the site is Material", () => {
+  test("every page in the mkdocs navigation exists, and the site is Material and strict", () => {
     const config = read("mkdocs.yml")
     expect(config).toContain("name: material")
+    expect(config).toContain("strict: true")
     for (const match of config.matchAll(/^\s+[\w -]+:\s+([\w/-]+\.md)$/gm)) {
       const page = `docs/${match[1]!}`
       expect({ page, exists: existsSync(join(ROOT, page)) }).toEqual({ page, exists: true })
@@ -118,68 +115,71 @@ describe("the docs set", () => {
     for (const line of requirements) expect(line).toMatch(/^[A-Za-z][\w.-]*==\S+$/)
   })
 
-  test("CI builds the site on boxd-public, and the required ci check fails closed", () => {
+  test("CI calls the reusable plugin check on boxd-public, and the required ci check fails closed", () => {
     interface Job {
       readonly if?: string
       readonly needs?: readonly string[]
+      readonly uses?: string
+      readonly with?: Record<string, unknown>
       readonly "runs-on"?: string
       readonly steps?: readonly { readonly name?: string; readonly run?: string; readonly env?: Record<string, string> }[]
     }
-    const workflow = parse(read(".github/workflows/ci.yml")) as { jobs: Record<string, Job> }
+    const text = read(".github/workflows/ci.yml")
+    const workflow = parse(text) as { jobs: Record<string, Job> }
 
-    const docs = workflow.jobs.docs!
-    expect(docs["runs-on"]).toBe("boxd-public")
-    expect(docs.steps?.some(step => step.run?.includes("mkdocs build --strict"))).toBe(true)
+    // The canonical check and the suites it does not run. A called workflow's checks report as `<caller> / <callee>`,
+    // so the calling job is `plugin` and the required `ci` is a top-level job of this workflow.
+    const plugin = workflow.jobs.plugin!
+    expect(plugin.uses).toBe(`${REUSABLE}/reusable-plugin-ci.yml@${REUSABLE_COMMIT}`)
+    expect(plugin.with).toEqual({ runner: "boxd-public", install: true })
+    expect(workflow.jobs.suites!["runs-on"]).toBe("boxd-public")
+    expect(workflow.jobs.generated!["runs-on"]).toBe("boxd-public")
+    expect(workflow.jobs.ci!.uses).toBeUndefined()
+
+    // Every trigger the branch rule needs, including the merge queue.
+    expect(text).toContain("pull_request:")
+    expect(text).toMatch(/push:\s*\n\s*branches:\s*\n\s*- master/)
+    expect(text).toContain("merge_group:")
+    expect(text).toContain("group: ci-${{ github.workflow }}-${{ github.ref }}")
+    expect(text).toContain("cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}")
 
     // A skipped required check counts as passing, so ci runs even when a job it needs has failed.
     const ci = workflow.jobs.ci!
-    expect(ci.needs?.slice().sort()).toEqual(["check", "docs"])
+    expect(ci.needs?.slice().sort()).toEqual(["generated", "plugin", "suites"])
     expect(ci.if?.trim()).toBe("always()")
 
-    // The step fails unless both jobs succeeded, and it does so for every result that is not success.
+    // The step fails unless every needed job succeeded, and it does so for every result that is not success.
     const step = ci.steps?.find(candidate => candidate.run !== undefined)
     expect(step).toBeDefined()
-    expect(step!.env).toEqual({ CHECK: "${{ needs.check.result }}", DOCS: "${{ needs.docs.result }}" })
-    const status = (check: string, docsResult: string) =>
-      spawnSync("bash", ["-c", step!.run!], { env: { ...process.env, CHECK: check, DOCS: docsResult } }).status
-    expect(status("success", "success")).toBe(0)
-    const results: ReadonlyArray<readonly [string, string]> = [["failure", "success"], ["success", "failure"], ["cancelled", "success"], ["success", "skipped"]]
-    for (const [check, docsResult] of results) {
-      expect({ check, docs: docsResult, status: status(check, docsResult) }).toEqual({ check, docs: docsResult, status: 1 })
-    }
-
-    expect(existsSync(join(ROOT, ".github/workflows/docs.yml"))).toBe(true)
-  })
-
-  test("every actionlint download retries a transient failure", () => {
-    const downloads = readdirSync(join(ROOT, ".github/workflows"))
-      .filter(name => name.endsWith(".yml"))
-      .flatMap(name => read(`.github/workflows/${name}`).split("\n")
-        .map((line, index) => ({ at: `${name}:${index + 1}`, line: line.trim() }))
-        .filter(({ line }) => /^curl\b.*actionlint/.test(line)))
-    expect(downloads.length).toBeGreaterThanOrEqual(2)
-    for (const download of downloads) {
-      for (const flag of ["--retry 5", "--retry-delay 5", "--retry-all-errors", "--connect-timeout 20"]) {
-        expect({ at: download.at, flag, present: download.line.includes(flag) }).toEqual({ at: download.at, flag, present: true })
-      }
+    expect(step!.env).toEqual({ RESULTS: "${{ join(needs.*.result, ' ') }}" })
+    const status = (results: string) => spawnSync("bash", ["-c", step!.run!], { env: { ...process.env, RESULTS: results } }).status
+    expect(status("success success success")).toBe(0)
+    for (const results of ["failure success success", "success failure success", "success success cancelled", "success skipped success"]) {
+      expect({ results, status: status(results) }).toEqual({ results, status: 1 })
     }
   })
 
-  test("the release installs the browser as CI does, on either runner", () => {
+  test("every organisation workflow is pinned, and no workflow rewrites the contract's URL", () => {
+    const files = readdirSync(join(ROOT, ".github/workflows")).filter(name => name.endsWith(".yml"))
+    const calls = files.flatMap(name => [...read(`.github/workflows/${name}`).matchAll(/^\s+uses:\s*(\S+\.ya?ml@\S+)$/gm)]
+      .map(match => ({ file: name, uses: match[1]! })))
+      .filter(call => call.uses.startsWith("we-the-rebel-alliance/.github/"))
+    expect(calls.length).toBe(3)
+    for (const call of calls) expect({ call, pinned: call.uses.endsWith(`@${REUSABLE_COMMIT}`) }).toEqual({ call, pinned: true })
+    expect(calls.map(call => call.uses.split("/").pop()!.split("@")[0]).sort())
+      .toEqual(["reusable-docs-publish.yml", "reusable-plugin-ci.yml", "reusable-plugin-release.yml"])
+    for (const name of files) expect({ file: name, insteadOf: read(`.github/workflows/${name}`).includes("insteadOf") }).toEqual({ file: name, insteadOf: false })
+  })
+
+  test("the browser stage installs Chromium as either runner needs it", () => {
     interface Step {
       readonly name?: string
       readonly run?: string
     }
-    const step = (file: string, name: string): Step => {
-      const workflow = parse(read(file)) as { jobs: Record<string, { steps?: readonly Step[] }> }
-      const found = Object.values(workflow.jobs).flatMap(job => job.steps ?? []).find(candidate => candidate.name === name)
-      expect({ file, name, found: found !== undefined }).toEqual({ file, name, found: true })
-      return found!
-    }
-    const ci = step(".github/workflows/ci.yml", "Headless Chromium for the browser stage")
-    const release = step(".github/workflows/release.yml", "The browser stage's headless Chromium")
-    // One script for both: a release that installs differently is a release that fails on the public runner.
-    expect(release.run).toBe(ci.run)
+    const workflow = parse(read(".github/workflows/ci.yml")) as { jobs: Record<string, { steps?: readonly Step[] }> }
+    const found = Object.values(workflow.jobs).flatMap(job => job.steps ?? []).find(candidate => candidate.name === "Headless Chromium for the browser stage")
+    expect({ name: "Headless Chromium for the browser stage", found: found !== undefined }).toEqual({ name: "Headless Chromium for the browser stage", found: true })
+    const install = found!
 
     // A stub npx records what the step asks for, so both runner kinds are proven without installing anything.
     const dir = mkdtempSync(join(tmpdir(), "charts-browser-step-"))
@@ -188,7 +188,7 @@ describe("the docs set", () => {
       const asked = (environment: string) => {
         const capture = join(dir, "asked")
         rmSync(capture, { force: true })
-        const result = spawnSync("bash", ["-c", release.run!], { env: { ...process.env, PATH: `${dir}:${process.env.PATH ?? ""}`, RUNNER_ENVIRONMENT: environment, CAPTURE: capture } })
+        const result = spawnSync("bash", ["-c", install.run!], { env: { ...process.env, PATH: `${dir}:${process.env.PATH ?? ""}`, RUNNER_ENVIRONMENT: environment, CAPTURE: capture } })
         expect({ environment, status: result.status }).toEqual({ environment, status: 0 })
         return readFileSync(capture, "utf8")
       }
@@ -200,56 +200,40 @@ describe("the docs set", () => {
     }
   })
 
-  test("the Release's SHA256SUMS names bare files, so sha256sum -c passes on a download", () => {
-    const write = findLine(".github/workflows/release.yml", /sha256sum\b.*> .*SHA256SUMS\)?$/)
-    expect({ sums: write?.line }).toEqual({ sums: "(cd release && sha256sum ./*.tgz ./conformance.json > SHA256SUMS)" })
-    const check = findLine(".github/workflows/release.yml", /sha256sum -c SHA256SUMS\)?$/)
-    expect({ check: check?.line }).toEqual({ check: "(cd release && sha256sum -c SHA256SUMS)" })
-    expect({ after: check!.at > write!.at }).toEqual({ after: true })
-
-    // The two lines as the workflow runs them, on stand-in release files, then the check a person runs on a download.
-    const directory = mkdtempSync(join(tmpdir(), "charts-release-sums-"))
-    const download = mkdtempSync(join(tmpdir(), "charts-release-download-"))
-    try {
-      const files = ["we-the-rebel-alliance-charts-plugin-0.0.0.tgz", "conformance.json"]
-      mkdirSync(join(directory, "release"))
-      writeFileSync(join(directory, "release", files[0]!), "the tarball")
-      writeFileSync(join(directory, "release", files[1]!), "{}\n")
-      const wrote = spawnSync("bash", ["-c", `set -euo pipefail\n${write!.line}\n${check!.line}`], { cwd: directory, encoding: "utf8" })
-      expect({ status: wrote.status, stderr: wrote.stderr }).toEqual({ status: 0, stderr: "" })
-      const sums = readFileSync(join(directory, "release", "SHA256SUMS"), "utf8").trim().split("\n")
-      expect({ named: sums.length }).toEqual({ named: files.length })
-      for (const line of sums) {
-        const name = line.split(/\s+/).slice(1).join(" ")
-        expect({ line, beside: /^\.\/[^/]+$/.test(name) }).toEqual({ line, beside: true })
-      }
-      for (const file of [...files, "SHA256SUMS"]) copyFileSync(join(directory, "release", file), join(download, file))
-      const verified = spawnSync("sha256sum", ["-c", "SHA256SUMS"], { cwd: download, encoding: "utf8" })
-      expect({ status: verified.status, stderr: verified.stderr }).toEqual({ status: 0, stderr: "" })
-    } finally {
-      rmSync(directory, { recursive: true, force: true })
-      rmSync(download, { recursive: true, force: true })
+  test("the release calls the reusable plugin release with the permission it needs", () => {
+    interface Job {
+      readonly uses?: string
+      readonly with?: Record<string, unknown>
+      readonly permissions?: Record<string, string>
     }
+    const text = read(".github/workflows/release.yml")
+    const workflow = parse(text) as { jobs: Record<string, Job> }
+    const release = workflow.jobs.release!
+    expect(release.uses).toBe(`${REUSABLE}/reusable-plugin-release.yml@${REUSABLE_COMMIT}`)
+    expect(release.permissions).toEqual({ contents: "write" })
+    expect(release.with).toEqual({ runner: "boxd-public" })
+    // The reusable workflow checks the tag and the version and writes bare-name SHA256SUMS; this repository runs no
+    // release step of its own.
+    expect(stepScripts(".github/workflows/release.yml")).toEqual([])
+    expect(text).toMatch(/tags:\s*\n\s*- "v\*"/)
   })
 
-  test("the Pages deploy is held to a push to master by the deploying job's own condition", () => {
+  test("the docs workflow publishes through the reusable docs publish", () => {
     interface Job {
-      readonly if?: string
-      readonly "runs-on"?: string
-      readonly steps?: readonly { readonly uses?: string }[]
+      readonly uses?: string
+      readonly with?: Record<string, unknown>
+      readonly permissions?: Record<string, string>
     }
-    const workflow = parse(read(".github/workflows/docs.yml")) as { jobs: Record<string, Job> }
-
-    // The build runs on every trigger, including a manual run from another branch.
-    expect(workflow.jobs.build!.if).toBeUndefined()
-    expect(workflow.jobs.build!["runs-on"]).toBe("boxd-public")
-
-    // The condition sits on the deploying job itself, not on another job or a step: a manual run, from any branch,
-    // builds and stops.
-    const deploy = workflow.jobs.deploy!
-    expect(deploy["runs-on"]).toBe("boxd-public")
-    expect(deploy.steps?.some(step => step.uses?.startsWith("actions/deploy-pages@"))).toBe(true)
-    expect(deploy.if?.trim()).toBe("github.event_name == 'push' && github.ref == 'refs/heads/master'")
+    const text = read(".github/workflows/docs.yml")
+    const workflow = parse(text) as { jobs: Record<string, Job> }
+    const pages = workflow.jobs.pages!
+    expect(pages.uses).toBe(`${REUSABLE}/reusable-docs-publish.yml@${REUSABLE_COMMIT}`)
+    expect(pages.with).toEqual({ runner: "boxd-public" })
+    expect(pages.permissions).toEqual({ pages: "write", "id-token": "write" })
+    expect(text).toMatch(/push:\s*\n\s*branches:\s*\n\s*- master/)
+    expect(text).toContain("workflow_dispatch:")
+    // The deploy condition lives in the reusable workflow, so this repository runs no deploy step of its own.
+    expect(stepScripts(".github/workflows/docs.yml")).toEqual([])
   })
 
   test("README installs from a release tag, never from an untagged branch", () => {
@@ -264,6 +248,20 @@ describe("the docs set", () => {
   test("the changelog opens with the package version", () => {
     const headings = [...read("CHANGELOG.md").matchAll(/^##\s+(\S+)/gm)].map(match => match[1]!)
     expect(headings[0]).toBe(version)
+  })
+
+  test("the package is private, and its description meets the house style", () => {
+    const pkg = JSON.parse(read("package.json")) as { readonly private?: boolean; readonly description?: string }
+    expect(pkg.private).toBe(true)
+    expect(pkg.description).toBeDefined()
+    expect(pkg.description!.length).toBeLessThanOrEqual(120)
+    expect(pkg.description!.endsWith(".")).toBe(false)
+  })
+
+  test("AGENTS points at the standard and the contract under docs/reference", () => {
+    const agents = read("AGENTS.md")
+    expect(agents).toContain("docs/reference/plugin-standard.md")
+    expect(agents).toContain("docs/reference/contract.md")
   })
 
   test("accounts says there are none, and architecture says there is no provider client", () => {
@@ -287,7 +285,7 @@ describe("the tested hosts", () => {
     expect(HOST_RANGE).toBe(manifest.plugin.host.opencode)
     const expected = TESTED_HOSTS.join(", ")
     let found = 0
-    for (const document of ["README.md", "AGENTS.md", "SECURITY.md", "docs/configuration.md", "docs/getting-started/installation.md", "CHANGELOG.md"]) {
+    for (const document of ["README.md", "AGENTS.md", "docs/configuration.md", "docs/getting-started/installation.md", "CHANGELOG.md"]) {
       const text = read(document).replace(/\s+/g, " ")
       for (let at = text.indexOf("tested on "); at !== -1; at = text.indexOf("tested on ", at + 1)) {
         found += 1

@@ -38,7 +38,7 @@ export interface Figure {
 }
 
 const round = (n: number) => Math.round(n * 10) / 10
-const escape = (text: string) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+const escapeXml = (text: string) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
 
 /**
  * The kind of each visible text, in document order, from the class of the group that holds it.
@@ -161,10 +161,10 @@ export function markedSvg(svg: string, figure: Figure, options: { readonly which
     const label = `n${node.id}`
     const badge = Math.max(14, Math.min(22, Math.round(h + 6)))
     const badgeY = Math.max(0, y0 - badge - 2)
-    return `<g class="charts-mark" data-id="${node.id}"><rect x="${round(x0 - 1)}" y="${round(y0 - 1)}" width="${round(w + 2)}" height="${round(h + 2)}" fill="none" stroke="${colour}" stroke-width="1"${node.problem === "overlap" ? "" : ` stroke-dasharray="2 2"`}/><rect x="${round(x0 - 1)}" y="${round(badgeY)}" width="${label.length * 6 + 6}" height="${badge}" rx="2" fill="${colour}"/><text x="${round(x0 + 1)}" y="${round(badgeY + badge / 2)}" font-family="${escape(font)}" font-size="${Math.max(9, badge - 7)}" font-weight="600" fill="#FFFFFF" dominant-baseline="middle">${label}</text></g>`
+    return `<g class="charts-mark" data-id="${node.id}"><rect x="${round(x0 - 1)}" y="${round(y0 - 1)}" width="${round(w + 2)}" height="${round(h + 2)}" fill="none" stroke="${colour}" stroke-width="1"${node.problem === "overlap" ? "" : ` stroke-dasharray="2 2"`}/><rect x="${round(x0 - 1)}" y="${round(badgeY)}" width="${label.length * 6 + 6}" height="${badge}" rx="2" fill="${colour}"/><text x="${round(x0 + 1)}" y="${round(badgeY + badge / 2)}" font-family="${escapeXml(font)}" font-size="${Math.max(9, badge - 7)}" font-weight="600" fill="#FFFFFF" dominant-baseline="middle">${label}</text></g>`
   }).join("")
   const legendWidth = Math.min(Math.max(160, figure.width), 340)
-  const legend = `<g class="charts-mark-legend"><rect x="0" y="0" width="${legendWidth}" height="16" fill="${colour}"/><text x="4" y="8" font-family="${escape(font)}" font-size="10" fill="#FFFFFF" dominant-baseline="middle">n = figure ids; solid box = needs fixing</text></g>`
+  const legend = `<g class="charts-mark-legend"><rect x="0" y="0" width="${legendWidth}" height="16" fill="${colour}"/><text x="4" y="8" font-family="${escapeXml(font)}" font-size="10" fill="#FFFFFF" dominant-baseline="middle">n = figure ids; solid box = needs fixing</text></g>`
   return svg.replace(/<\/svg>\s*$/, `${marks}${legend}</svg>`)
 }
 

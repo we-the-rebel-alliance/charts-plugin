@@ -185,7 +185,7 @@ const ENGINE_VERSIONS = { "vega-lite": vegaLiteVersion, vega: vegaVersion, echar
 
 /** Fresh creation from an inline document: resolves today's defaults, then captures them. */
 export async function resolveFresh(env: DocumentEnvironment, raw: unknown, options: { recipeOnly?: boolean; input?: "document" | "legacy"; source?: SourceData; transformed?: readonly Row[] } = {}): Promise<ResolvedDocument> {
-  let document
+  let document: ReturnType<typeof parseDocument>
   try { document = parseDocument(raw) } catch (error) { underDocument(error) }
   if (options.recipeOnly && document.chart.kind !== "recipe") throw new ChartsError("INPUT_INVALID", "tools.charts.quick takes a recipe document, and this one is an engine chart.", "Pass the same document to tools.charts.render, which also takes engine documents; or use a recipe (tools.charts.catalogue lists them).", "/document/chart/kind")
   const data = (document.chart as { data?: { path?: string; format?: "csv" } }).data

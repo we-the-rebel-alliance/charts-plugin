@@ -174,7 +174,7 @@ export function compileRecipe(chart: RecipeChartV1, rows: readonly Row[], contex
       if (id === "bubble") {
         const s = ownValue(row, b.size!)
         if (isMissing(s)) problems.error("VALUE_MISSING", "size", b.size!, "has no value", filterFix(b.size!), i, s)
-        else if ((size = finiteNumber(s)) === undefined) problems.error("TYPE_MISMATCH", "size", b.size!, "is not a finite number", numberFix(b.size!), i, s)
+        else { size = finiteNumber(s); if (size === undefined) problems.error("TYPE_MISMATCH", "size", b.size!, "is not a finite number", numberFix(b.size!), i, s) }
       }
       const series = colorField ? readKey("category", "series", colorField, row, i, problems) : undefined
       if (!x || !y || (id === "bubble" && size === undefined) || (colorField && !series)) return
@@ -249,7 +249,7 @@ export function compileRecipe(chart: RecipeChartV1, rows: readonly Row[], contex
       if (!ok || measure === undefined) return
       const gid = JSON.stringify(roles.map(([r]) => keys[r]!.id))
       let g = byId.get(gid)
-      if (!g) byId.set(gid, (g = { id: gid, keys, rows: 0, values: [], missing: 0 }))
+      if (!g) { g = { id: gid, keys, rows: 0, values: [], missing: 0 }; byId.set(gid, g) }
       g.rows++
       if (measureField) { if (measure === null) { g.missing++; missingRows++ } else g.values.push(measure) }
     })
@@ -304,7 +304,7 @@ export function compileRecipe(chart: RecipeChartV1, rows: readonly Row[], contex
       if (id === "pie" || id === "donut") {
         const rankField = uniqueName("slice_order", new Set([...bound, measureName]))
         internal.push(rankField)
-        values.forEach((row, i) => defineMember(row, rankField, i))
+        values.forEach((row, i) => { defineMember(row, rankField, i) })
         spec = {
           mark: { type: "arc", ...(id === "donut" ? { innerRadius: 70 } : {}) },
           encoding: {

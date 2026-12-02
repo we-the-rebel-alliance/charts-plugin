@@ -1,7 +1,8 @@
 {
   "name": "@we-the-rebel-alliance/charts-plugin",
-  "version": "0.0.3",
-  "description": "Publication-grade charts, tables, diagrams and dashboards: deterministic SVG, PNG, GIF and offline HTML.",
+  "version": "0.0.9",
+  "private": true,
+  "description": "Publication-grade charts, tables, diagrams and dashboards: deterministic SVG, PNG, GIF and offline HTML",
   "keywords": [
     "opencode",
     "opencode-plugin",
@@ -383,6 +384,7 @@
     }
   },
   "scripts": {
+    "lint": "biome check .",
     "check": "node scripts/check.mjs",
     "typecheck": "node scripts/check.mjs typecheck",
     "bundle": "node scripts/check.mjs bundle",
@@ -395,6 +397,7 @@
     "eval:recommend": "bun eval/recommend.ts"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.9",
     "@observablehq/plot": "0.6.19",
     "@opencode/plugin": "2.4.1",
     "@opencode/sdk": "2.4.1",

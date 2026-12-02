@@ -174,7 +174,7 @@ export async function approveThemeChain(sources: ThemeSources, theme: string | T
 export async function readHostTheme(sources: ThemeSources, assertRead?: AssertRead): Promise<ThemeDefinition | undefined> {
   const file = confine(sources.workspace, DEFAULT_HOST_THEME_FILE, "write")
   if (!existsSync(file.absolute)) return undefined
-  let info
+  let info: ReturnType<typeof statSync>
   try { info = statSync(file.absolute) } catch { return undefined }
   if (!info.isFile()) return undefined
   await assertRead?.([file.relative])

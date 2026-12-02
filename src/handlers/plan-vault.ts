@@ -89,7 +89,7 @@ export function createPlanVault(now: () => number = Date.now): PlanVault {
           const paths = artifacts.map(artifact => shown(artifact.file))
           stored.writes.push({ kind: "flat", outDir: dir.relative, artifacts })
           stored.edits.push(`${dir.relative}/*`)
-          artifacts.forEach((artifact, index) => add(paths[index]!, artifact.bytes))
+          artifacts.forEach((artifact, index) => { add(paths[index]!, artifact.bytes) })
           return paths
         },
         generation(outDir, name, artifacts) {
@@ -100,7 +100,7 @@ export function createPlanVault(now: () => number = Date.now): PlanVault {
           const files = artifacts.map(artifact => `${shownFolder}/${artifact.file}`)
           stored.writes.push({ kind: "generation", outDir: dir.relative, name, artifacts })
           stored.edits.push(`${dir.relative}/*`)
-          artifacts.forEach((artifact, index) => add(files[index]!, artifact.bytes))
+          artifacts.forEach((artifact, index) => { add(files[index]!, artifact.bytes) })
           const generation: Generation = { directory: shownFolder, digest, reused: false, files }
           return generation
         },

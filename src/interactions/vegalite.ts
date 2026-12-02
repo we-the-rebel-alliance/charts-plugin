@@ -79,7 +79,8 @@ export function tooltipFields(encoding: Json, internal: readonly string[], tempo
 /** Adds the effective presets to a recipe's Vega-Lite unit spec (a copy is returned). */
 export function compilePresets(input: Json, target: PresetTarget): { spec: Json; controls: RuntimeControls } {
   const spec = structuredClone(input) as Json
-  const encoding = (isObject(spec.encoding) ? spec.encoding : (spec.encoding = {})) as Json
+  if (!isObject(spec.encoding)) spec.encoding = {}
+  const encoding = spec.encoding as Json
   const mark: Json = isObject(spec.mark) ? spec.mark as Json : { type: spec.mark }
   const params: Json[] = Array.isArray(spec.params) ? [...spec.params as Json[]] : []
   const e = target.effective

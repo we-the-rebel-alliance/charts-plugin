@@ -577,7 +577,7 @@ function buildTree(nodes: readonly DiagramNode[], rootLabel: string | undefined,
   root.children.forEach((child, index) => {
     const assign = (node: TreeNode, family: number) => {
       node.family = family
-      node.children.forEach(grandchild => assign(grandchild, family))
+      node.children.forEach(grandchild => { assign(grandchild, family) })
     }
     assign(child, index)
   })

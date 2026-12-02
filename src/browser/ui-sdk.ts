@@ -242,7 +242,7 @@ function paletteMap(from: BrowserTheme | undefined, to: BrowserTheme | undefined
     const before = from.colors[ramp]
     const after = to.colors[ramp]
     if (!after.length) continue
-    before.forEach((colour, index) => add(colour, after[index % after.length]))
+    before.forEach((colour, index) => { add(colour, after[index % after.length]) })
   }
   return map
 }

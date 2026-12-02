@@ -53,4 +53,4 @@ digits because `Math.sin` and `Math.atan2` are the platform's.
 
 ## Reporting
 
-See [SECURITY.md](https://github.com/we-the-rebel-alliance/charts-plugin/blob/master/SECURITY.md).
+See [the organisation's security policy](https://github.com/we-the-rebel-alliance/.github/blob/master/SECURITY.md).

@@ -24,7 +24,8 @@ export function prepareVega(input: Json, ctx: VegaContext): { spec: Json; profil
   const spec = structuredClone(input) as Json
   delete spec.$schema
   substituteData(spec, ctx.packageRoot, undefined, ctx.dataName)
-  const datasets = Array.isArray(spec.data) ? (spec.data as Json[]) : (spec.data = [] as Json[])
+  if (!Array.isArray(spec.data)) spec.data = []
+  const datasets = spec.data as Json[]
   // Atlas datasets: {"name": "world", "atlas": "world-110m"} become the bundled TopoJSON.
   spec.data = datasets.map(d => {
     if (!isObject(d) || typeof d.atlas !== "string") return d
@@ -53,7 +54,7 @@ export function prepareVega(input: Json, ctx: VegaContext): { spec: Json; profil
   }
   declare(spec)
   const check = (node: unknown, path: (string | number)[]) => {
-    if (Array.isArray(node)) { node.forEach((n, i) => check(n, [...path, i])); return }
+    if (Array.isArray(node)) { node.forEach((n, i) => { check(n, [...path, i]) }); return }
     if (!isObject(node)) return
     for (const [k, child] of Object.entries(node)) {
       if (k === "values") continue

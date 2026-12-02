@@ -74,7 +74,7 @@ export function checkSpec(spec: unknown, engine: Engine) {
     if (Array.isArray(value)) {
       arrays += value.length
       if (arrays > LIMITS.arrayItems) refuse(`The spec has more than ${LIMITS.arrayItems} array items.`, path, "Pass large data through data.rows or data.path.")
-      value.forEach((item, i) => visit(item, [...path, i], depth + 1))
+      value.forEach((item, i) => { visit(item, [...path, i], depth + 1) })
       return
     }
     if (!value || typeof value !== "object") return
@@ -245,6 +245,7 @@ function pipeline(dataset: Record<string, unknown>, known: Map<string, Estimate>
     const type = typeof t.type === "string" ? t.type.toLowerCase() : ""
     switch (type) {
       case "sequence": rows = Math.max(rows, sequenceRows(t, inlineRows) * (hasGroupby(t) ? Math.max(1, rows) : 1)); break
+      // biome-ignore lint/suspicious/noFallthroughSwitchClause: blocked() throws, so the case cannot fall through.
       case "cross": blocked("Cross transforms are not allowed: their output is the product of both inputs.")
       case "graticule": {
         const step = Array.isArray(t.step) ? t.step : t.step === undefined ? [10, 10] : [t.step, t.step]

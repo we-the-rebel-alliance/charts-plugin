@@ -68,6 +68,6 @@ export function themeContrastIssues(theme: ThemeTokens): Issue[] {
   }
   check("Text", theme.colors.text, 4.5, "Darken colors.text on a light background, or lighten it on a dark one.")
   check("Secondary text", theme.colors.muted, 3, "Raise the contrast of colors.muted.")
-  theme.colors.categorical.forEach((colour, i) => check(`Series colour ${i + 1}`, colour, 1.5, "Replace that colour in colors.categorical; it disappears into the background."))
+  theme.colors.categorical.forEach((colour, i) => { check(`Series colour ${i + 1}`, colour, 1.5, "Replace that colour in colors.categorical; it disappears into the background.") })
   return issues
 }
