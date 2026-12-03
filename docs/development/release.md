@@ -6,12 +6,13 @@ merges; an agent never pushes a tag on its own.
 ## The tag
 
 `package.json`'s `version` and the tag must agree. A tag that does not name the package's version fails the release
-before anything is published.
+before anything is published. The tag must be on a `master` commit.
 
 ## What the release carries
 
-`.github/workflows/release.yml` repeats the full check on the tagged commit, checks the files against `SHA256SUMS`,
-then creates the GitHub Release with exactly three files:
+`.github/workflows/release.yml` calls the organisation's reusable plugin release on the tagged commit. The reusable
+workflow checks the tag and the version, runs the contract gate, checks the files against `SHA256SUMS`, then creates the
+GitHub Release with exactly three files:
 
 - the packed tarball from `npm pack`;
 - `conformance.json`, from `plugin-kit check --json`;
@@ -21,7 +22,7 @@ then creates the GitHub Release with exactly three files:
 A consumer installs from the tag:
 
 ```sh
-opencode plugin add github:we-the-rebel-alliance/charts-plugin#v0.0.3
+opencode plugin add github:we-the-rebel-alliance/charts-plugin#v0.0.9
 ```
 
 The repository commits `dist/`, so a Git install needs no build and no lifecycle script. Releases are not published to

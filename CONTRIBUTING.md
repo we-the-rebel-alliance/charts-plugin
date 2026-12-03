@@ -5,6 +5,7 @@
 ```sh
 npm ci
 npx playwright-core install --only-shell chromium   # once; on Linux add --with-deps
+npm run lint
 npm run check
 ```
 
@@ -13,8 +14,9 @@ exact `playwright-core` version in `package-lock.json` pins.
 
 ## The one command
 
-`npm run check` runs, in order: bundle, typecheck, `plugin-kit check`, unit, browser, evals, host and pack. It is the
-gate for every commit: never skip, weaken or delete a stage to get a green run.
+`npm run lint` checks the sources with Biome, and `npm run check` runs, in order: bundle, typecheck, `plugin-kit check`,
+unit, browser, evals, host and pack. Together they are the gate for every commit: never skip, weaken or delete a stage
+to get a green run.
 
 - `plugin-kit check` is the contract gate: T0 (the namespace line, the skill descriptions, declared tools, generated
   docs) and T1 (the built plugin on OpenCode 2.4.1, its permissions and its clean refusal of an unsupported host),

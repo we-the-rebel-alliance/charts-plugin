@@ -89,7 +89,7 @@ describe("the registry", () => {
     const pkgFull = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as { capabilities: typeof installed }
     expect(installed).toEqual(pkgFull.capabilities)
     expect(installed.version).toBe(1)
-    expect(pkg.version).toBe("0.0.3")
+    expect(pkg.version).toBe("0.0.9")
   })
 })
 

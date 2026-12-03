@@ -42,7 +42,7 @@ export async function renderVegaInProcess(spec: Json, fonts: FontBook, seed: num
   V.setRandom(V.randomLCG(seed))
   const warnings: string[] = []
   const logger = { level(_?: number) { return logger }, error: (...a: unknown[]) => { warnings.push(a.map(String).join(" ")); return logger }, warn: (...a: unknown[]) => { warnings.push(a.map(String).join(" ")); return logger }, info: () => logger, debug: () => logger }
-  let runtime
+  let runtime: ReturnType<typeof vega.parse>
   try { runtime = vega.parse(spec as never) }
   catch (error) { throw new ChartsError("SPEC_INVALID", `Vega could not parse the spec: ${(error as Error).message}`, "Fix the named property; tools.charts.catalogue has working Vega examples.") }
   const view = new vega.View(runtime, { renderer: "none", loader: deniedLoader() as never, logger: logger as never, logLevel: vega.Warn })

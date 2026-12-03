@@ -187,7 +187,7 @@ function checkSections(envelope: JsonObject, phase: "write" | "read") {
   // Depth first, per section, before anything below serialises a section.
   const depthCode = phase === "read" ? "ARTIFACT_INVALID" : "DATA_INVALID"
   const rowsToScan = data && typeof data === "object" ? (data as JsonObject).rows : undefined
-  if (Array.isArray(rowsToScan)) rowsToScan.forEach((row, i) => scanJson(row, { base: ["document", "chart", "data", "rows", i], maxDepth: LIMITS.depth, code: depthCode, what: `Row ${i}` }))
+  if (Array.isArray(rowsToScan)) rowsToScan.forEach((row, i) => { scanJson(row, { base: ["document", "chart", "data", "rows", i], maxDepth: LIMITS.depth, code: depthCode, what: `Row ${i}` }) })
   if (spec !== undefined) scanJson(spec, { base: ["document", "chart", "spec"], maxDepth: LIMITS.depth, code: phase === "read" ? "ARTIFACT_INVALID" : "SPEC_UNSAFE", what: "The spec" })
   if (data !== undefined) {
     const rows = (data as JsonObject).rows

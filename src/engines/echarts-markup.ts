@@ -50,7 +50,7 @@ export function findTooltipMarkup(option: unknown): TooltipMarkup[] {
     if (typeof t.className === "string" && !CLASS_NAME.test(t.className)) found.push({ path: pointerOf([...path, "className"]), kind: "className", what: "a class name with characters other than letters, digits, dashes, underscores and spaces" })
   }
   const visit = (value: unknown, path: (string | number)[]) => {
-    if (Array.isArray(value)) { value.forEach((item, i) => visit(item, [...path, i])); return }
+    if (Array.isArray(value)) { value.forEach((item, i) => { visit(item, [...path, i]) }); return }
     if (!value || typeof value !== "object") return
     for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
       // A dataset holds rows of data, whose columns may be called anything; it carries no options.

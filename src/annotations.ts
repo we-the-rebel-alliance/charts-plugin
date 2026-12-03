@@ -82,7 +82,7 @@ export const BAND_PRESETS: Readonly<Record<"us-recessions" | "covid-lockdowns", 
 export interface PlotBox { readonly x: number; readonly y: number; readonly width: number; readonly height: number }
 
 const round = (n: number) => Math.round(n * 100) / 100
-const escape = (text: string) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;")
+const escapeXml = (text: string) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;")
 
 /** A data value as a number: a number as it is, an ISO date or time as its epoch milliseconds, anything else NaN. */
 export function numericValue(value: number | string): number {
@@ -129,7 +129,7 @@ export function renderAnnotationsSvg(annotations: readonly Annotation[], plotBox
   const size = 10
   const measure = (line: string) => fonts.measure(line, size, family)
   const labelAt = (x: number, y: number, text: string) =>
-    `<text x="${round(x)}" y="${round(y)}" font-family="${escape(family)}" font-size="${size}" fill="${theme.colors.muted}">${escape(text)}</text>`
+    `<text x="${round(x)}" y="${round(y)}" font-family="${escapeXml(family)}" font-size="${size}" fill="${theme.colors.muted}">${escapeXml(text)}</text>`
 
   for (const annotation of annotations) {
     if (annotation.type === "line") {
@@ -197,12 +197,12 @@ export function renderAnnotationsSvg(annotations: readonly Annotation[], plotBox
     parts.push(`<line x1="${round(labelX)}" y1="${round(labelY - 2)}" x2="${round(labelX)}" y2="${round(labelY + textSize + 2)}" stroke="${tone}" stroke-width="2"/>`)
     let lineY = labelY + Math.round(textSize * 0.95)
     for (const line of bodyLines) {
-      parts.push(`<text x="${round(labelX + 5)}" y="${round(lineY)}" font-family="${escape(family)}" font-size="${textSize}" font-weight="600" fill="${theme.colors.text}">${escape(line)}</text>`)
+      parts.push(`<text x="${round(labelX + 5)}" y="${round(lineY)}" font-family="${escapeXml(family)}" font-size="${textSize}" font-weight="600" fill="${theme.colors.text}">${escapeXml(line)}</text>`)
       lineY += bodyStep
     }
     for (const line of subLines) {
       lineY += subStep - bodyStep
-      parts.push(`<text x="${round(labelX + 5)}" y="${round(lineY)}" font-family="${escape(family)}" font-size="${subSize}" fill="${theme.colors.muted}">${escape(line)}</text>`)
+      parts.push(`<text x="${round(labelX + 5)}" y="${round(lineY)}" font-family="${escapeXml(family)}" font-size="${subSize}" fill="${theme.colors.muted}">${escapeXml(line)}</text>`)
     }
   }
   return parts.length ? `<g class="charts-annotations" aria-hidden="true">${parts.join("")}</g>` : ""

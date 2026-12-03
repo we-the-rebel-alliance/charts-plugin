@@ -381,8 +381,8 @@ function namespaceIds(fragment: string, prefix: string): string {
   const tokens = new Set<string>()
   for (const match of fragment.matchAll(/\sid="([^"]+)"/g)) tokens.add(match[1]!)
   if (tokens.size === 0) return fragment
-  const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-  const pattern = new RegExp(`(?<![\\w-])(${[...tokens].sort((a, b) => b.length - a.length).map(escape).join("|")})(?![\\w-])`, "g")
+  const escapeRegex = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+  const pattern = new RegExp(`(?<![\\w-])(${[...tokens].sort((a, b) => b.length - a.length).map(escapeRegex).join("|")})(?![\\w-])`, "g")
   const renamed = new Map([...tokens].map(token => [token, `${prefix}-${token}`]))
   return fragment.replace(pattern, token => renamed.get(token) ?? token)
 }

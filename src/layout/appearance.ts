@@ -111,7 +111,7 @@ export function resolveAppearance(input: AppearanceInput): ResolvedAppearance {
   if (domain) {
     const palette = themeColours(tokens, Math.max(1, domain.length))
     const explicit = new Map<string, { color: string; index: number }>()
-    input.categoryColors?.forEach((entry, index) => explicit.set(categoryKey(entry.value), { color: entry.color, index }))
+    input.categoryColors?.forEach((entry, index) => { explicit.set(categoryKey(entry.value), { color: entry.color, index }) })
     colorRange = domain.map((value, i) => {
       const given = explicit.get(categoryKey(value))
       if (!given) return palette[i % palette.length]!

@@ -888,7 +888,7 @@ const RECIPES: Record<string, (rows: readonly Row[], bindings: Json, options: Js
     names.forEach((name, index) => {
       const members = rows.filter(row => String(row[group] ?? "") === name)
       const offsets = swarmOffsets(members.map(row => ({ value: numeric(row[value]) ?? low })), { radius, height: plotHeight, minOffset: -maxOffset, maxOffset, padding: 2 })
-      members.forEach((row, position) => swarmed.push({ ...row, swarmX: index + offsets[position]! / band, swarmBase: low }))
+      members.forEach((row, position) => { swarmed.push({ ...row, swarmX: index + offsets[position]! / band, swarmBase: low }) })
       labels.push({ swarmX: index, swarmBase: low, name })
     })
     const xLabel = textOption(options, "xLabel"), yLabel = textOption(options, "yLabel")

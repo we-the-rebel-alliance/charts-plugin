@@ -25,7 +25,7 @@ afterAll(async () => { for (const space of spaces) space.cleanup(); await closeV
 /** A flowchart of `edges` edges among `nodes` nodes, deterministic: the shape the review measured. */
 function flowchart(edges: number, nodes = Math.max(10, Math.round(edges / 2))): string {
   let s = 7
-  const r = () => (s = (s * 1103515245 + 12345) % 2147483648) % nodes
+  const r = () => { s = (s * 1103515245 + 12345) % 2147483648; return s % nodes }
   const lines = ["graph TD"]
   for (let i = 0; i < edges; i++) lines.push(`n${r().toString(36)} --> n${r().toString(36)}`)
   return lines.join("\n")
@@ -34,7 +34,7 @@ function flowchart(edges: number, nodes = Math.max(10, Math.round(edges / 2))): 
 /** A random DAG of `nodes` nodes and `edges` edges with no repeated pair: the worst layout this engine accepts. */
 function dag(nodes: number, edges: number): string {
   let s = 11
-  const r = () => (s = (s * 1103515245 + 12345) % 2147483648) % nodes
+  const r = () => { s = (s * 1103515245 + 12345) % 2147483648; return s % nodes }
   const seen = new Set<string>(), lines = ["graph TD"]
   while (seen.size < edges) {
     let a = r(), b = r()

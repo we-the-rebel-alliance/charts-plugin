@@ -77,7 +77,7 @@ describe("BoardDocumentSchema", () => {
     const document: BoardDocument = parseBoardDocument(boardDocument())
     expect(document.panels).toHaveLength(4)
     expect(document.tabs?.map(tab => tab.id)).toEqual(["overview", "detail"])
-    expect(document.filters?.[0]!.defaultValue).toBe("North")
+    expect(document.filters?.[0]?.defaultValue).toBe("North")
   })
 })
 
@@ -124,7 +124,7 @@ describe("the board cube", () => {
     const plain = sparkPoints(rows, "month", "revenue", "mean")
     expect(engine.labels).toEqual(plain.labels)
     expect(engine.points).toHaveLength(plain.points.length)
-    engine.points.forEach((point, index) => expect(point[1]).toBeCloseTo(plain.points[index]![1], 9))
+    engine.points.forEach((point, index) => { expect(point[1]).toBeCloseTo(plain.points[index]![1], 9) })
     const spark = sparkPoints(rows, "month", "revenue")
     expect(spark.points).toHaveLength(MONTHS.length)
     expect(spark.labels[0]).toBe("2026-01-01")

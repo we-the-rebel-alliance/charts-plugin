@@ -16,8 +16,8 @@ export function normaliseIds(svg: string): string {
   for (const m of svg.matchAll(/\sid="([^"]+)"/g)) add(m[1]!)
   for (const m of svg.matchAll(/\bzr\d+-[a-z]+-?\d*\b/g)) add(m[0])
   if (tokens.length === 0) return svg
-  const escape = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-  const pattern = new RegExp(`(?<![\\w-])(${tokens.slice().sort((a, b) => b.length - a.length).map(escape).join("|")})(?![\\w-])`, "g")
+  const escapeRegex = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+  const pattern = new RegExp(`(?<![\\w-])(${tokens.slice().sort((a, b) => b.length - a.length).map(escapeRegex).join("|")})(?![\\w-])`, "g")
   const index = new Map(tokens.map((t, i) => [t, i]))
   const placeheld = svg.replace(pattern, t => `\u0000${index.get(t)}\u0000`)
   const prefix = "c" + createHash("sha256").update(placeheld).digest("hex").slice(0, 8)

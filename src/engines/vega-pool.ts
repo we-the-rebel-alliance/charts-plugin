@@ -74,7 +74,8 @@ function inWorker<T>(payload: Record<string, unknown>, fonts: FontBook | undefin
   const key = fonts ? fontsKey(fonts) : ""
   return new Promise<T>((resolve, reject) => {
     const send = () => {
-      const w = worker ?? (worker = spawn())
+      let w = worker
+      if (!w) { w = spawn(); worker = w }
       if (!w) { const job = pending.get(id); if (job) clearTimeout(job.timer); pending.delete(id); inProcess().then(resolve, reject); return }
       const job = pending.get(id); if (job) job.worker = w
       const withFonts = fonts !== undefined && sentFonts !== key
