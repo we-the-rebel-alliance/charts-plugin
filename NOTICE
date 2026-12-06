@@ -810,7 +810,7 @@ Source: github.com/thx/resvg-js, tag v2.6.2
    See the License for the specific language governing permissions and
    limitations under the License.
 
-## @we-the-rebel-alliance/plugin-contract 0.1.1 (MIT)
+## @we-the-rebel-alliance/plugin-contract 0.3.0 (MIT)
 
 MIT License
 
@@ -3394,14 +3394,14 @@ here, as they require.
     `data_fit` 0.40 / `expressiveness` 0.25, a total order, confidence bands, near ties and abstention (§4.9).
   - `test/recommend.test.ts`, `eval/recommend.cases.ts` — cases graded by musts and must-nots (`evals/README.md`).
 
-### Rune
+### Anomaly's client design
 
-- Repository: https://github.com/anomalyco/rune, read at commit bca47138.
+- Read at commit bca47138.
 - Licence: MIT, © Anomaly.
 - Adapted as design:
   - `src/figure.ts` — the figure as a semantic tree with stable ids, plus set-of-marks numbers on the picture
     (`research/16-research-agent-generative-ui.md` §3–§4).
   - `src/themes/palette.ts` — series colours spread so neighbours differ, derived in OKLCH from the theme's own
-    lightness and chroma, and label ink taken from the fill's lightness (`crates/rune-mermaid/src/chart.rs`).
+    lightness and chroma, and label ink taken from the fill's lightness.
   - `docs/architecture.md` — the exact and the within-tolerance determinism promise
     (`research/14-research-determinism-verification.md` §1–§2).

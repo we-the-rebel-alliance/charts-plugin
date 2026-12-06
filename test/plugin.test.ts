@@ -133,11 +133,12 @@ describe("the theme bridge", () => {
     expect(await table.theme_get!.run({}, CALL)).toEqual({ found: false, revision: null, theme: null, trust: "untrusted" })
   })
 
-  test("the recorded plan_theme_save input reaches the method: the redacted theme name is refused by the name rule", async () => {
+  test("an invalid theme name reaches the method and is refused by the name rule", async () => {
     const fixture = JSON.parse(readFileSync(join(ROOT, "fixtures/conformance.json"), "utf8")) as { rpc: { inputs: Record<string, Record<string, unknown>> } }
-    const error = (await handlers().plan_theme_save!.run(fixture.rpc.inputs["plan_theme_save"]!, CALL).catch((caught: unknown) => caught)) as Error
-    // The fixture's name is the redaction placeholder. The input schema lets it through, so the method refuses it and the
-    // register writes the refusal's event; a schema refusal would leave the call without one (T1.telemetry).
+    const input = { ...fixture.rpc.inputs["plan_theme_save"]!, name: "Not A Theme" }
+    const error = (await handlers().plan_theme_save!.run(input, CALL).catch((caught: unknown) => caught)) as Error
+    // The input schema lets the name through, so the method refuses it and the register writes the refusal's event; a
+    // schema refusal would leave the call without one (T1.telemetry).
     expect(error.message).toMatch(/THEME_NAME_INVALID/)
   })
 

@@ -9,14 +9,14 @@ import { createSignal } from "solid-js";
 // src/client.ts
 import { Rpc } from "@opencode/plugin/rpc";
 
-// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-R7H6FIK6.js
+// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-JIGSGUXG.js
 var __defProp2 = Object.defineProperty;
 var __export = /* @__PURE__ */ __name((target, all) => {
   for (var name in all)
     __defProp2(target, name, { get: all[name], enumerable: true });
 }, "__export");
 
-// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-3AAQSBQM.js
+// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-6AMC5SO3.js
 var schemas_exports2 = {};
 __export(schemas_exports2, {
   ZodAny: /* @__PURE__ */ __name(() => ZodAny, "ZodAny"),
@@ -9056,7 +9056,7 @@ var z = {
   iso: iso_exports
 };
 
-// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-LZMWZMTJ.js
+// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-62TWRN4B.js
 function pathText(path) {
   if (path.length === 0) return "the value";
   return path.map((part, index) => typeof part === "number" ? `[${part}]` : index === 0 ? String(part) : `.${String(part)}`).join("");
@@ -9089,7 +9089,7 @@ function validator(name, schema) {
 }
 __name(validator, "validator");
 
-// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-277ZEV32.js
+// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-YHVRME6O.js
 var SHAPED = Object.freeze([
   // At a word start, with a key-like tail: 20 or more key characters, letters and digits.
   ["api key", /(?<![A-Za-z0-9_-])sk-[A-Za-z0-9_-]{20,}/g, (match) => /\d/.test(match.slice(3)) && /[A-Za-z]/.test(match.slice(3))],
@@ -9116,7 +9116,7 @@ var PROSE_WORDS = new Set(
   "a an the is are was were be been must should shall will can may not no never always every each at least most of to in on for and or with by from via see use uses used set stored managed rotated rotate required policy characters chars minimum maximum change changed expires expire reset same as one this that it its".split(" ")
 );
 
-// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-KCJCSVUC.js
+// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-HZVH6PKQ.js
 var TELEMETRY_FIELD_CLASSES = ["metadata", "personal", "content"];
 function declared(event) {
   return Object.freeze({ ...event, fields: Object.freeze({ ...event.fields }) });
@@ -9227,7 +9227,7 @@ var envelope = strictObject({
 });
 var TELEMETRY_EVENT_SCHEMA = validator("telemetry.event", envelope);
 
-// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-XQXN2DMO.js
+// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-LGF7MWG5.js
 var TOQAN_BRAND = Object.freeze({
   name: "toqan",
   markLight: `<svg width="677" height="167" viewBox="0 0 677 167" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -9266,6 +9266,7 @@ var TOQAN_BRAND = Object.freeze({
 </svg>`
 });
 var ACCOUNT_STATES = ["ready", "needs_sign_in", "error"];
+var SHORTFALL_FIXES = ["sign_in", "settings", "provider_admin", "none"];
 var IDENTITY_MAX = 320;
 var REASON_MAX = 160;
 var STATUS_SCHEMA = {
@@ -9310,7 +9311,21 @@ var STATUS_SCHEMA = {
             }
           },
           owner: { type: "object", additionalProperties: true },
-          reason: { type: "string", maxLength: REASON_MAX }
+          reason: { type: "string", maxLength: REASON_MAX },
+          shortfalls: {
+            type: "array",
+            minItems: 1,
+            items: {
+              type: "object",
+              properties: {
+                what: { type: "string", minLength: 1, maxLength: REASON_MAX },
+                fix: { type: "string", enum: [...SHORTFALL_FIXES] },
+                signIn: { type: "object", additionalProperties: true }
+              },
+              required: ["what", "fix"],
+              additionalProperties: false
+            }
+          }
         },
         required: ["alias", "state"],
         additionalProperties: false

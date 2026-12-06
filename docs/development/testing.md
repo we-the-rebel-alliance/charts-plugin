@@ -21,6 +21,7 @@ exact `playwright-core` version in `package-lock.json` pins.
 | `bundle` | Writes `dist/`: the entry, the lazy renderer, the worker, the TUI and the browser runtimes. |
 | `typecheck` | `tsc` over the repository. |
 | `kit` | `plugin-kit check`: conformance T0 and T1, the doc file set, forbidden text and no bundled kit. |
+| `brand` | No product name in the docs, skills, source, tests, scripts or changelog. |
 | `record` | The conformance fixture holds no secret or personal data. |
 | `unit` | The unit suites in `test/` and `test/unit/`. |
 | `browser` | Interactive HTML made through the built plugin in headless Chromium: each page starts under its own CSP with no violation and no request. |

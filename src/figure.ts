@@ -10,7 +10,7 @@ import { textBoxes, textProblems, type TextBox, type TextProblems } from "./svg.
  * text to change. Every failure worth fixing in a chart is spatial — a label that collides, one that runs off the
  * edge, a value with no room — so the drawing itself is the right oracle, and text is the cheap channel.
  *
- * Adapted from the design of Rune (`anomalyco/rune@bca47138`), MIT, © Anomaly:
+ * Adapted from Anomaly's client design (`anomalyco@bca47138`), MIT, © Anomaly:
  * `research/16-research-agent-generative-ui.md` §3–§4 (a semantic tree with stable ids plus set-of-marks, because the
  * tree is exact and cheap and the screenshot is what sees everything).
  */

@@ -7,7 +7,7 @@ Every method, source, action and bus event the manifest declares.
 
 | Method | Class | Accounts | Operations |
 |---|---|---|---|
-| `status` | read | none | — |
+| `status` | read | none | `charts.status` |
 | `state` | read | none | `file.read` |
 | `plan_render` | read | none | `charts.plan_render`, `charts.render`, `file.read` |
 | `render` | write | none | `charts.render`, `file.read`, `file.write` |
@@ -42,7 +42,17 @@ Every method, source, action and bus event the manifest declares.
 
 ### Actions
 
-None.
+| Action | Effect | Preview | Commit |
+|---|---|---|---|
+| `charts.render` | local | `plan_render` | `render` |
+| `charts.quick` | local | `plan_quick` | `quick` |
+| `charts.update` | local | `plan_update` | `update` |
+| `charts.board` | local | `plan_board` | `board` |
+| `charts.table` | local | `plan_table` | `table` |
+| `charts.diagram` | local | `plan_diagram` | `diagram` |
+| `charts.theme-save` | local | `plan_theme_save` | `theme_save` |
+| `charts.theme-sync` | local | `plan_theme_sync` | `theme_sync` |
+| `charts.theme-clear` | local | `plan_theme_clear` | `theme_clear` |
 
 ### Bus events
 
@@ -80,15 +90,19 @@ has a `plan_<write>` read that previews it and a commit that takes the plan's id
 ## Operations
 
 For a local plugin the manifest's `operations` are the method's own action (`charts.<method>`) plus the host file rules
-the handler asserts: `file.read` for an input a call names, `file.write` for the folder it writes. The exact paths — a
-data file, a generation folder under `outDir`, `.charts/themes/<name>.json` — stay in the handler code and in the docs
+the handler asserts: `file.read` for an input a call names, `file.write` for the folder it writes. The exact paths (a
+data file, a generation folder under `outDir`, `.charts/themes/<name>.json`) stay in the handler code and in the docs
 that describe them; a JSON Schema operation cannot be a path glob.
 
 ## Sources, actions and bus events
 
 Charts declares one snapshot source, `charts.state`: the output files, the saved themes and the session's synced theme.
-Every write emits `changed` for that capability, so an app re-reads it; there is no events source and no cursor. It
-declares no action: a file write is local and is not a provider action. Writing files is visible to the host directly.
+Every write emits `changed` for that capability, so an app re-reads it; there is no events source and no cursor.
+
+It declares nine local actions, one for each write, each previewing through its `plan_<write>` method and committing
+through the write. Every action's input is a JSON Schema whose properties have titles, so an app can show the fields a
+person is about to change and commit the exact plan under a host-signed grant. Writing files is visible to the host
+directly.
 
 ## Plan and commit
 

@@ -1,6 +1,6 @@
 {
   "name": "@we-the-rebel-alliance/charts-plugin",
-  "version": "0.0.9",
+  "version": "0.0.0",
   "private": true,
   "description": "Publication-grade charts, tables, diagrams and dashboards: deterministic SVG, PNG, GIF and offline HTML",
   "keywords": [
@@ -121,7 +121,10 @@
     "methods": {
       "status": {
         "class": "read",
-        "accounts": "none"
+        "accounts": "none",
+        "operations": [
+          "charts.status"
+        ]
       },
       "state": {
         "class": "read",
@@ -378,7 +381,1322 @@
         "maxBytes": 65536
       }
     ],
-    "actions": [],
+    "actions": [
+      {
+        "id": "charts.render",
+        "effect": "local",
+        "preview": "plan_render",
+        "commit": "render",
+        "input": {
+          "type": "object",
+          "properties": {
+            "spec": {
+              "title": "Chart spec",
+              "description": "A Vega-Lite spec (mark/encoding/layer/facet…), a Vega spec (marks/scales/signals) or an ECharts option (series). Leave data out and pass it in data; use {\"name\": \"table\"} where the spec names it, {\"atlas\": \"world-110m\"} for maps, and \"theme:positive\"-style colour tokens.",
+              "type": "object",
+              "additionalProperties": true
+            },
+            "engine": {
+              "title": "Engine",
+              "description": "Default: detected from the spec (a Plot recipe or marks list, a column list, or a diagram dsl or kind are recognised).",
+              "enum": [
+                "vega-lite",
+                "vega",
+                "echarts",
+                "plot",
+                "table",
+                "diagram"
+              ],
+              "type": "string"
+            },
+            "data": {
+              "title": "Data",
+              "description": "Data, kept out of the spec: rows or a workspace file.",
+              "type": "object",
+              "additionalProperties": true
+            },
+            "theme": {
+              "title": "Theme",
+              "description": "A theme name (light, dark, high-contrast, print, presentation, or a saved one), or tokens with \"extends\".",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object"
+                }
+              ]
+            },
+            "locale": {
+              "title": "Locale",
+              "description": "Number and date formats, such as en-GB or de-DE. Default en-US.",
+              "type": "string",
+              "maxLength": 16
+            },
+            "currency": {
+              "title": "Currency",
+              "description": "ISO 4217 code (EUR, USD, GBP…): money-like fields get it, in compact form (€1.2M).",
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 3
+            },
+            "currencyFields": {
+              "title": "Currency fields",
+              "description": "Exactly which fields are money; default: fields whose names look like money.",
+              "type": "array",
+              "maxItems": 50,
+              "items": {
+                "type": "string"
+              }
+            },
+            "formats": {
+              "title": "Formats",
+              "description": "Files to write. Default svg, png and spec; add html for an interactive, offline page, gif for an animation, and document for the editable <name>.chart.json. With document or documentPath the files go in a new generation folder <outDir>/<name>-<digest>/, and the default is svg, png, spec and document, plus html when an interaction needs it; a list you give is exact.",
+              "type": "array",
+              "maxItems": 6,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "svg",
+                  "png",
+                  "gif",
+                  "html",
+                  "spec",
+                  "document"
+                ]
+              }
+            },
+            "scales": {
+              "title": "Pixel scales",
+              "description": "PNG pixel densities. Default [2].",
+              "type": "array",
+              "maxItems": 3,
+              "items": {}
+            },
+            "name": {
+              "title": "File name",
+              "description": "File name stem; default from the title.",
+              "type": "string",
+              "maxLength": 80
+            },
+            "title": {
+              "title": "Title",
+              "type": "string",
+              "maxLength": 200
+            },
+            "description": {
+              "title": "Description",
+              "description": "Alt text. Default: generated from the spec and the data.",
+              "type": "string",
+              "maxLength": 1000
+            },
+            "outDir": {
+              "title": "Output folder",
+              "description": "Workspace folder for the files; default outputs/charts.",
+              "type": "string",
+              "maxLength": 512
+            },
+            "svgText": {
+              "title": "SVG text",
+              "description": "SVG text as text (default, small, selectable), paths (exact anywhere) or embed (fonts inside the SVG).",
+              "enum": [
+                "text",
+                "paths",
+                "embed"
+              ],
+              "type": "string"
+            },
+            "seed": {
+              "title": "Seed",
+              "description": "Seed for force, word-cloud and Plot layouts; same seed, same picture.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483648
+            },
+            "width": {
+              "title": "Width",
+              "type": "integer",
+              "minimum": 20,
+              "maximum": 4000
+            },
+            "height": {
+              "title": "Height",
+              "type": "integer",
+              "minimum": 20,
+              "maximum": 4000
+            },
+            "inspect": {
+              "title": "Inspect",
+              "description": "Rasterise the 1x preview while checking (it costs one PNG render). The picture is not returned in the answer; the answer names the written files. Default: only when there are warnings.",
+              "type": "boolean"
+            },
+            "marks": {
+              "title": "Marks",
+              "description": "Number the labels on the preview so a reader can point at one: only those with a collision or clipping (default), every label, or none. It marks the 1x preview, not the written PNGs.",
+              "enum": [
+                "problems",
+                "all",
+                "none"
+              ],
+              "type": "string"
+            },
+            "kicker": {
+              "title": "Kicker",
+              "description": "A short uppercase label above the headline: \"ECONOMY\", \"MARKETS\". Its presence wraps the drawing in the five-part figure frame.",
+              "type": "string",
+              "maxLength": 120
+            },
+            "subtitle": {
+              "title": "Subtitle",
+              "description": "The standfirst: the measure, the period and the population, or the caveat that qualifies the headline.",
+              "type": "string",
+              "maxLength": 300
+            },
+            "source": {
+              "title": "Source",
+              "description": "The footer's attribution: \"Source: Office for National Statistics\".",
+              "type": "string",
+              "maxLength": 300
+            },
+            "notes": {
+              "title": "Notes",
+              "description": "The footer's notes: definitions, revisions, a caution about comparability.",
+              "type": "string",
+              "maxLength": 500
+            },
+            "annotations": {
+              "title": "Annotations",
+              "description": "Reference lines, shaded bands and callouts drawn over the plot. A line or band names its axis, its value or preset and the axis domain to project with; a callout names plot-box pixels and its text.",
+              "type": "array",
+              "maxItems": 30,
+              "items": {}
+            },
+            "motion": {
+              "title": "Motion",
+              "description": "Portable CSS motion in the written SVG: marks rise in (entrance), lines draw on (draw), marks appear in sequence (stagger) or pulse (pulse). The PNG, the preview and print stay still.",
+              "enum": [
+                "none",
+                "entrance",
+                "draw",
+                "stagger",
+                "pulse"
+              ],
+              "type": "string"
+            },
+            "fps": {
+              "title": "Frames per second",
+              "description": "Frames per second for the gif format, and the pace of a timeline's story page. Default 8 for a gif.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30
+            },
+            "document": {
+              "title": "Chart document",
+              "description": "A chart document, version 1: {\"version\": 1, \"chart\": {\"kind\": \"recipe\", \"recipe\": \"line\", \"data\": {\"rows\": [...]} or {\"path\": \"data/x.csv\"}, \"bindings\": {...}, \"options\": {...}}, \"title\", \"description\", \"locale\", \"currency\", \"seed\", \"appearance\": {\"theme\", \"overrides\", \"categoryColors\"}, \"layout\": {\"target\", \"mode\", \"width\", \"height\"}, \"interactions\": {\"tooltip\": \"auto\"|\"off\", \"legend\": \"static\"|\"highlight\", \"zoom\": \"none\"|\"x\", \"brush\": \"none\"|\"interval\"}}. Recipes and their bindings (? optional, or left out when options.aggregate is count): bar(category, value?), horizontal_bar(category, value?), grouped_bar(category, series, value?), stacked_bar(category, series, value?), line(x, y?, series?), area(x, y?, series?), stacked_area(x, y?, series), scatter(x, y, series?), bubble(x, y, size, series?), pie(category, value?), donut(category, value?), histogram(value), box_plot(category, value), heatmap(column, row, value?). Checked strictly: each problem comes back with its JSON path and a fix. tools.charts.render also takes a raw engine chart: {\"chart\": {\"kind\": \"engine\", \"spec\": {...}, \"data\": {...}}} with layout omitted or {\"mode\": \"native\"}.",
+              "type": "object",
+              "additionalProperties": true
+            },
+            "documentPath": {
+              "title": "Saved chart document",
+              "description": "A saved <name>.chart.json (workspace path) to render again exactly: its captured data, theme and defaults. Instead of spec or document.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024
+            },
+            "expectedRevision": {
+              "title": "Expected revision",
+              "description": "With documentPath: the revision you expect it to hold (sha256:…). A different revision is refused before anything is drawn.",
+              "type": "string",
+              "maxLength": 80
+            }
+          },
+          "additionalProperties": true
+        },
+        "output": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      {
+        "id": "charts.quick",
+        "effect": "local",
+        "preview": "plan_quick",
+        "commit": "quick",
+        "input": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "title": "Chart type",
+              "description": "The chart type.",
+              "enum": [
+                "bar",
+                "horizontal_bar",
+                "grouped_bar",
+                "stacked_bar",
+                "line",
+                "area",
+                "stacked_area",
+                "scatter",
+                "bubble",
+                "pie",
+                "donut",
+                "histogram",
+                "box_plot",
+                "heatmap"
+              ],
+              "type": "string"
+            },
+            "data": {
+              "title": "Data",
+              "description": "Data, kept out of the spec: rows or a workspace file.",
+              "type": "object",
+              "additionalProperties": true
+            },
+            "x": {
+              "title": "X field",
+              "description": "Category or date field (the slice field for pie/donut; the measured field for histogram).",
+              "type": "string"
+            },
+            "y": {
+              "title": "Y field",
+              "description": "Value field (the measure for pie/donut).",
+              "type": "string"
+            },
+            "color": {
+              "title": "Colour field",
+              "description": "Series or group field (the row field for heatmap).",
+              "type": "string"
+            },
+            "size": {
+              "title": "Size field",
+              "description": "Bubble size field.",
+              "type": "string"
+            },
+            "aggregate": {
+              "title": "Aggregate",
+              "enum": [
+                "sum",
+                "mean",
+                "median",
+                "min",
+                "max",
+                "count"
+              ],
+              "type": "string"
+            },
+            "sort": {
+              "title": "Sort",
+              "description": "Rank categories by value.",
+              "type": "boolean"
+            },
+            "temporal": {
+              "title": "Temporal x",
+              "description": "x holds dates (default: guessed).",
+              "type": "boolean"
+            },
+            "xTitle": {
+              "title": "X title",
+              "type": "string",
+              "maxLength": 120
+            },
+            "yTitle": {
+              "title": "Y title",
+              "description": "Include the unit, such as \"Revenue (€k)\".",
+              "type": "string",
+              "maxLength": 120
+            },
+            "bins": {
+              "title": "Bins",
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 200
+            },
+            "theme": {
+              "title": "Theme",
+              "description": "A theme name (light, dark, high-contrast, print, presentation, or a saved one), or tokens with \"extends\".",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object"
+                }
+              ]
+            },
+            "locale": {
+              "title": "Locale",
+              "description": "Number and date formats, such as en-GB or de-DE. Default en-US.",
+              "type": "string",
+              "maxLength": 16
+            },
+            "currency": {
+              "title": "Currency",
+              "description": "ISO 4217 code (EUR, USD, GBP…): money-like fields get it, in compact form (€1.2M).",
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 3
+            },
+            "currencyFields": {
+              "title": "Currency fields",
+              "description": "Exactly which fields are money; default: fields whose names look like money.",
+              "type": "array",
+              "maxItems": 50,
+              "items": {
+                "type": "string"
+              }
+            },
+            "formats": {
+              "title": "Formats",
+              "description": "Files to write. Default svg, png and spec; add html for an interactive, offline page, gif for an animation, and document for the editable <name>.chart.json. With document or documentPath the files go in a new generation folder <outDir>/<name>-<digest>/, and the default is svg, png, spec and document, plus html when an interaction needs it; a list you give is exact.",
+              "type": "array",
+              "maxItems": 6,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "svg",
+                  "png",
+                  "gif",
+                  "html",
+                  "spec",
+                  "document"
+                ]
+              }
+            },
+            "scales": {
+              "title": "Pixel scales",
+              "description": "PNG pixel densities. Default [2].",
+              "type": "array",
+              "maxItems": 3,
+              "items": {}
+            },
+            "name": {
+              "title": "File name",
+              "description": "File name stem; default from the title.",
+              "type": "string",
+              "maxLength": 80
+            },
+            "title": {
+              "title": "Title",
+              "type": "string",
+              "maxLength": 200
+            },
+            "description": {
+              "title": "Description",
+              "description": "Alt text. Default: generated from the spec and the data.",
+              "type": "string",
+              "maxLength": 1000
+            },
+            "outDir": {
+              "title": "Output folder",
+              "description": "Workspace folder for the files; default outputs/charts.",
+              "type": "string",
+              "maxLength": 512
+            },
+            "svgText": {
+              "title": "SVG text",
+              "description": "SVG text as text (default, small, selectable), paths (exact anywhere) or embed (fonts inside the SVG).",
+              "enum": [
+                "text",
+                "paths",
+                "embed"
+              ],
+              "type": "string"
+            },
+            "seed": {
+              "title": "Seed",
+              "description": "Seed for force, word-cloud and Plot layouts; same seed, same picture.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483648
+            },
+            "width": {
+              "title": "Width",
+              "type": "integer",
+              "minimum": 20,
+              "maximum": 4000
+            },
+            "height": {
+              "title": "Height",
+              "type": "integer",
+              "minimum": 20,
+              "maximum": 4000
+            },
+            "inspect": {
+              "title": "Inspect",
+              "description": "Rasterise the 1x preview while checking (it costs one PNG render). The picture is not returned in the answer; the answer names the written files. Default: only when there are warnings.",
+              "type": "boolean"
+            },
+            "marks": {
+              "title": "Marks",
+              "description": "Number the labels on the preview so a reader can point at one: only those with a collision or clipping (default), every label, or none. It marks the 1x preview, not the written PNGs.",
+              "enum": [
+                "problems",
+                "all",
+                "none"
+              ],
+              "type": "string"
+            },
+            "kicker": {
+              "title": "Kicker",
+              "description": "A short uppercase label above the headline: \"ECONOMY\", \"MARKETS\". Its presence wraps the drawing in the five-part figure frame.",
+              "type": "string",
+              "maxLength": 120
+            },
+            "subtitle": {
+              "title": "Subtitle",
+              "description": "The standfirst: the measure, the period and the population, or the caveat that qualifies the headline.",
+              "type": "string",
+              "maxLength": 300
+            },
+            "source": {
+              "title": "Source",
+              "description": "The footer's attribution: \"Source: Office for National Statistics\".",
+              "type": "string",
+              "maxLength": 300
+            },
+            "notes": {
+              "title": "Notes",
+              "description": "The footer's notes: definitions, revisions, a caution about comparability.",
+              "type": "string",
+              "maxLength": 500
+            },
+            "annotations": {
+              "title": "Annotations",
+              "description": "Reference lines, shaded bands and callouts drawn over the plot. A line or band names its axis, its value or preset and the axis domain to project with; a callout names plot-box pixels and its text.",
+              "type": "array",
+              "maxItems": 30,
+              "items": {}
+            },
+            "motion": {
+              "title": "Motion",
+              "description": "Portable CSS motion in the written SVG: marks rise in (entrance), lines draw on (draw), marks appear in sequence (stagger) or pulse (pulse). The PNG, the preview and print stay still.",
+              "enum": [
+                "none",
+                "entrance",
+                "draw",
+                "stagger",
+                "pulse"
+              ],
+              "type": "string"
+            },
+            "fps": {
+              "title": "Frames per second",
+              "description": "Frames per second for the gif format, and the pace of a timeline's story page. Default 8 for a gif.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30
+            },
+            "document": {
+              "title": "Chart document",
+              "description": "A chart document, version 1: {\"version\": 1, \"chart\": {\"kind\": \"recipe\", \"recipe\": \"line\", \"data\": {\"rows\": [...]} or {\"path\": \"data/x.csv\"}, \"bindings\": {...}, \"options\": {...}}, \"title\", \"description\", \"locale\", \"currency\", \"seed\", \"appearance\": {\"theme\", \"overrides\", \"categoryColors\"}, \"layout\": {\"target\", \"mode\", \"width\", \"height\"}, \"interactions\": {\"tooltip\": \"auto\"|\"off\", \"legend\": \"static\"|\"highlight\", \"zoom\": \"none\"|\"x\", \"brush\": \"none\"|\"interval\"}}. Recipes and their bindings (? optional, or left out when options.aggregate is count): bar(category, value?), horizontal_bar(category, value?), grouped_bar(category, series, value?), stacked_bar(category, series, value?), line(x, y?, series?), area(x, y?, series?), stacked_area(x, y?, series), scatter(x, y, series?), bubble(x, y, size, series?), pie(category, value?), donut(category, value?), histogram(value), box_plot(category, value), heatmap(column, row, value?). Checked strictly: each problem comes back with its JSON path and a fix.",
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "additionalProperties": true
+        },
+        "output": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      {
+        "id": "charts.update",
+        "effect": "local",
+        "preview": "plan_update",
+        "commit": "update",
+        "input": {
+          "type": "object",
+          "properties": {
+            "documentPath": {
+              "title": "Saved chart document",
+              "description": "The saved <name>.chart.json (workspace path) to change: a tools.charts.quick or tools.charts.render document output, or an earlier tools.charts.update's.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024
+            },
+            "expectedRevision": {
+              "title": "Expected revision",
+              "description": "The revision you last saw for it (sha256:…, from the call that wrote it). A different revision is refused before anything is drawn or written.",
+              "type": "string",
+              "maxLength": 80
+            },
+            "patch": {
+              "title": "Patch",
+              "description": "An object, the presentation change: any of \"title\", \"description\" (an empty string is intentionally empty; omitted stays), \"appearance\" ({\"theme\", \"overrides\", \"categoryColors\"}, merged by property: a given theme is resolved anew, overrides merge token by token with arrays whole and {} clearing them all, categoryColors replaces whole and [] clears it), \"layout\" (replaces the whole layout: {\"target\": \"presentation\"} takes that profile's size; {\"mode\": \"native\"} for an engine chart) and \"interactions\" ({\"tooltip\", \"legend\", \"zoom\", \"brush\"}, merged). Data, bindings, options, transforms, locale, currency and seed cannot change: that is a new document. {} draws the saved chart again."
+            },
+            "formats": {
+              "title": "Formats",
+              "description": "Files to write in the new generation. Default svg, png, spec and document, plus html when an interaction needs it; a list you give is exact (without document the new revision is drawn but not saved).",
+              "type": "array",
+              "maxItems": 5,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "svg",
+                  "png",
+                  "html",
+                  "spec",
+                  "document"
+                ]
+              }
+            },
+            "scales": {
+              "title": "Pixel scales",
+              "description": "PNG pixel densities. Default [2].",
+              "type": "array",
+              "maxItems": 3,
+              "items": {}
+            },
+            "name": {
+              "title": "File name",
+              "description": "File name stem; default from the title. The generation folder is <name>-<digest>.",
+              "type": "string",
+              "maxLength": 80
+            },
+            "outDir": {
+              "title": "Output folder",
+              "description": "Workspace folder for the files; default outputs/charts.",
+              "type": "string",
+              "maxLength": 512
+            },
+            "svgText": {
+              "title": "SVG text",
+              "description": "SVG text as text (default, small, selectable), paths (exact anywhere) or embed (fonts inside the SVG).",
+              "enum": [
+                "text",
+                "paths",
+                "embed"
+              ],
+              "type": "string"
+            },
+            "inspect": {
+              "title": "Inspect",
+              "description": "Rasterise the 1x preview while checking (it costs one PNG render). The picture is not returned in the answer; the answer names the written files. Default: only when there are warnings.",
+              "type": "boolean"
+            },
+            "marks": {
+              "title": "Marks",
+              "description": "Number the labels on the preview so a reader can point at one: only those with a collision or clipping (default), every label, or none. It marks the 1x preview, not the written PNGs.",
+              "enum": [
+                "problems",
+                "all",
+                "none"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "documentPath",
+            "expectedRevision",
+            "patch"
+          ],
+          "additionalProperties": true
+        },
+        "output": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      {
+        "id": "charts.board",
+        "effect": "local",
+        "preview": "plan_board",
+        "commit": "board",
+        "input": {
+          "type": "object",
+          "properties": {
+            "board": {
+              "title": "Board document",
+              "description": "A board document, version 1: {version: 1, title, subtitle, kicker, source, width, columns, datasets: {name: {rows} or {path}}, filters: [{id, label, dataset?, field, control: \"segmented\"|\"select\"|\"chips\"|\"range\"|\"search\"}], kpis: [{id, label, dataset, field?, aggregate, format?, delta?, sparkline?}], tabs?: [{id, label}], panels: [{id, title, dataset, span?, height?, tab?, chart: {quick: {type, x, y, color?, aggregate?, sort?}} | {engine?, spec} | {kind: \"table\", columns?: [{field, label?, format?, align?}], limit?}}]}.",
+              "type": "object",
+              "additionalProperties": true
+            },
+            "outDir": {
+              "title": "Output folder",
+              "description": "Workspace folder for the files; default outputs/charts.",
+              "type": "string",
+              "maxLength": 512
+            },
+            "name": {
+              "title": "File name",
+              "description": "File name stem; default from the title.",
+              "type": "string",
+              "maxLength": 80
+            },
+            "theme": {
+              "title": "Theme",
+              "description": "A theme name (light, dark, high-contrast, print, presentation, or a saved one), or tokens with \"extends\".",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object"
+                }
+              ]
+            },
+            "locale": {
+              "title": "Locale",
+              "description": "Number and date formats, such as en-GB or de-DE. Default en-US.",
+              "type": "string",
+              "maxLength": 16
+            },
+            "currency": {
+              "title": "Currency",
+              "description": "ISO 4217 code (EUR, USD, GBP…): money-like fields get it, in compact form (€1.2M).",
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 3
+            },
+            "scales": {
+              "title": "Pixel scales",
+              "description": "PNG pixel densities. Default [2].",
+              "type": "array",
+              "maxItems": 3,
+              "items": {}
+            },
+            "inspect": {
+              "title": "Inspect",
+              "description": "Rasterise the 1x preview while checking (it costs one PNG render). The picture is not returned in the answer; the answer names the written files. Default: only when there are warnings.",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "board"
+          ],
+          "additionalProperties": true
+        },
+        "output": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      {
+        "id": "charts.table",
+        "effect": "local",
+        "preview": "plan_table",
+        "commit": "table",
+        "input": {
+          "type": "object",
+          "properties": {
+            "data": {
+              "title": "Data",
+              "description": "Data, kept out of the spec: rows or a workspace file.",
+              "type": "object",
+              "additionalProperties": true
+            },
+            "columns": {
+              "title": "Columns",
+              "description": "One entry per column: field, label, spanner, align, format, decimals, width, cell (the inline mark), targetField, domain, positiveIsGood and badgeColors.",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 40,
+              "items": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "rowGroupField": {
+              "title": "Row group field",
+              "description": "Split the rows into labelled sections, in the order the groups first appear.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "summaryRow": {
+              "title": "Summary row",
+              "description": "A final row per column: {\"label\": \"Total\", \"operations\": {\"revenue\": \"sum\"}}.",
+              "type": "object",
+              "additionalProperties": true
+            },
+            "sortBy": {
+              "title": "Sort by",
+              "type": "object",
+              "additionalProperties": true
+            },
+            "limit": {
+              "title": "Limit",
+              "description": "Keep only the first n rows after sorting.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5000
+            },
+            "zebra": {
+              "title": "Zebra",
+              "description": "Tint every other row.",
+              "type": "boolean"
+            },
+            "highlightRows": {
+              "title": "Highlighted rows",
+              "description": "Rows to tint: indices after sorting, or any text value a row carries.",
+              "type": "array",
+              "maxItems": 200,
+              "items": {}
+            },
+            "theme": {
+              "title": "Theme",
+              "description": "A theme name (light, dark, high-contrast, print, presentation, or a saved one), or tokens with \"extends\".",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object"
+                }
+              ]
+            },
+            "locale": {
+              "title": "Locale",
+              "description": "Number and date formats, such as en-GB or de-DE. Default en-US.",
+              "type": "string",
+              "maxLength": 16
+            },
+            "currency": {
+              "title": "Currency",
+              "description": "ISO 4217 code (EUR, USD, GBP…): money-like fields get it, in compact form (€1.2M).",
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 3
+            },
+            "currencyFields": {
+              "title": "Currency fields",
+              "description": "Exactly which fields are money; default: fields whose names look like money.",
+              "type": "array",
+              "maxItems": 50,
+              "items": {
+                "type": "string"
+              }
+            },
+            "formats": {
+              "title": "Formats",
+              "description": "Files to write. Default svg, png and spec; add html for an interactive, offline page, gif for an animation, and document for the editable <name>.chart.json. With document or documentPath the files go in a new generation folder <outDir>/<name>-<digest>/, and the default is svg, png, spec and document, plus html when an interaction needs it; a list you give is exact.",
+              "type": "array",
+              "maxItems": 6,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "svg",
+                  "png",
+                  "gif",
+                  "html",
+                  "spec",
+                  "document"
+                ]
+              }
+            },
+            "scales": {
+              "title": "Pixel scales",
+              "description": "PNG pixel densities. Default [2].",
+              "type": "array",
+              "maxItems": 3,
+              "items": {}
+            },
+            "name": {
+              "title": "File name",
+              "description": "File name stem; default from the title.",
+              "type": "string",
+              "maxLength": 80
+            },
+            "title": {
+              "title": "Title",
+              "type": "string",
+              "maxLength": 200
+            },
+            "description": {
+              "title": "Description",
+              "description": "Alt text. Default: generated from the spec and the data.",
+              "type": "string",
+              "maxLength": 1000
+            },
+            "outDir": {
+              "title": "Output folder",
+              "description": "Workspace folder for the files; default outputs/charts.",
+              "type": "string",
+              "maxLength": 512
+            },
+            "svgText": {
+              "title": "SVG text",
+              "description": "SVG text as text (default, small, selectable), paths (exact anywhere) or embed (fonts inside the SVG).",
+              "enum": [
+                "text",
+                "paths",
+                "embed"
+              ],
+              "type": "string"
+            },
+            "seed": {
+              "title": "Seed",
+              "description": "Seed for force, word-cloud and Plot layouts; same seed, same picture.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483648
+            },
+            "width": {
+              "title": "Width",
+              "type": "integer",
+              "minimum": 20,
+              "maximum": 4000
+            },
+            "height": {
+              "title": "Height",
+              "type": "integer",
+              "minimum": 20,
+              "maximum": 4000
+            },
+            "inspect": {
+              "title": "Inspect",
+              "description": "Rasterise the 1x preview while checking (it costs one PNG render). The picture is not returned in the answer; the answer names the written files. Default: only when there are warnings.",
+              "type": "boolean"
+            },
+            "marks": {
+              "title": "Marks",
+              "description": "Number the labels on the preview so a reader can point at one: only those with a collision or clipping (default), every label, or none. It marks the 1x preview, not the written PNGs.",
+              "enum": [
+                "problems",
+                "all",
+                "none"
+              ],
+              "type": "string"
+            },
+            "kicker": {
+              "title": "Kicker",
+              "description": "A short uppercase label above the headline: \"ECONOMY\", \"MARKETS\". Its presence wraps the drawing in the five-part figure frame.",
+              "type": "string",
+              "maxLength": 120
+            },
+            "subtitle": {
+              "title": "Subtitle",
+              "description": "The standfirst: the measure, the period and the population, or the caveat that qualifies the headline.",
+              "type": "string",
+              "maxLength": 300
+            },
+            "source": {
+              "title": "Source",
+              "description": "The footer's attribution: \"Source: Office for National Statistics\".",
+              "type": "string",
+              "maxLength": 300
+            },
+            "notes": {
+              "title": "Notes",
+              "description": "The footer's notes: definitions, revisions, a caution about comparability.",
+              "type": "string",
+              "maxLength": 500
+            },
+            "annotations": {
+              "title": "Annotations",
+              "description": "Reference lines, shaded bands and callouts drawn over the plot. A line or band names its axis, its value or preset and the axis domain to project with; a callout names plot-box pixels and its text.",
+              "type": "array",
+              "maxItems": 30,
+              "items": {}
+            },
+            "motion": {
+              "title": "Motion",
+              "description": "Portable CSS motion in the written SVG: marks rise in (entrance), lines draw on (draw), marks appear in sequence (stagger) or pulse (pulse). The PNG, the preview and print stay still.",
+              "enum": [
+                "none",
+                "entrance",
+                "draw",
+                "stagger",
+                "pulse"
+              ],
+              "type": "string"
+            },
+            "fps": {
+              "title": "Frames per second",
+              "description": "Frames per second for the gif format, and the pace of a timeline's story page. Default 8 for a gif.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30
+            }
+          },
+          "required": [
+            "data",
+            "columns"
+          ],
+          "additionalProperties": true
+        },
+        "output": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      {
+        "id": "charts.diagram",
+        "effect": "local",
+        "preview": "plan_diagram",
+        "commit": "diagram",
+        "input": {
+          "type": "object",
+          "properties": {
+            "dsl": {
+              "title": "Mermaid source",
+              "description": "Mermaid source: graph TD, flowchart LR, sequenceDiagram, stateDiagram-v2, classDiagram or erDiagram.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20000
+            },
+            "kind": {
+              "title": "Diagram kind",
+              "description": "A structured recipe this engine lays out itself.",
+              "enum": [
+                "mindmap",
+                "org_chart",
+                "fishbone",
+                "architecture"
+              ],
+              "type": "string"
+            },
+            "layout": {
+              "title": "Layout",
+              "description": "A mindmap's balance.",
+              "enum": [
+                "horizontal",
+                "radial"
+              ],
+              "type": "string"
+            },
+            "direction": {
+              "title": "Direction",
+              "description": "The flow direction of a graph, flowchart or architecture diagram.",
+              "enum": [
+                "TD",
+                "TB",
+                "LR",
+                "BT",
+                "RL"
+              ],
+              "type": "string"
+            },
+            "effect": {
+              "title": "Effect",
+              "description": "The question a fishbone explains, such as \"Late deliveries\".",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "root": {
+              "title": "Root node",
+              "description": "A mindmap's centre, when the nodes do not already name a root.",
+              "type": "object",
+              "additionalProperties": true
+            },
+            "nodes": {
+              "title": "Nodes",
+              "description": "Nodes: id, label, subtitle, parent, group and colour.",
+              "type": "array",
+              "maxItems": 200,
+              "items": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "edges": {
+              "title": "Edges",
+              "description": "Edges: from, to, label and style (solid, dotted, thick).",
+              "type": "array",
+              "maxItems": 400,
+              "items": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "groups": {
+              "title": "Groups",
+              "description": "Architecture groups, drawn as subgraphs: id, label and the node ids inside.",
+              "type": "array",
+              "maxItems": 30,
+              "items": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "categories": {
+              "title": "Categories",
+              "description": "A fishbone's categories, each with its causes.",
+              "type": "array",
+              "maxItems": 12,
+              "items": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "theme": {
+              "title": "Theme",
+              "description": "A theme name (light, dark, high-contrast, print, presentation, or a saved one), or tokens with \"extends\".",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object"
+                }
+              ]
+            },
+            "locale": {
+              "title": "Locale",
+              "description": "Number and date formats, such as en-GB or de-DE. Default en-US.",
+              "type": "string",
+              "maxLength": 16
+            },
+            "currency": {
+              "title": "Currency",
+              "description": "ISO 4217 code (EUR, USD, GBP…): money-like fields get it, in compact form (€1.2M).",
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 3
+            },
+            "currencyFields": {
+              "title": "Currency fields",
+              "description": "Exactly which fields are money; default: fields whose names look like money.",
+              "type": "array",
+              "maxItems": 50,
+              "items": {
+                "type": "string"
+              }
+            },
+            "formats": {
+              "title": "Formats",
+              "description": "Files to write. Default svg, png and spec; add html for an interactive, offline page, gif for an animation, and document for the editable <name>.chart.json. With document or documentPath the files go in a new generation folder <outDir>/<name>-<digest>/, and the default is svg, png, spec and document, plus html when an interaction needs it; a list you give is exact.",
+              "type": "array",
+              "maxItems": 6,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "svg",
+                  "png",
+                  "gif",
+                  "html",
+                  "spec",
+                  "document"
+                ]
+              }
+            },
+            "scales": {
+              "title": "Pixel scales",
+              "description": "PNG pixel densities. Default [2].",
+              "type": "array",
+              "maxItems": 3,
+              "items": {}
+            },
+            "name": {
+              "title": "File name",
+              "description": "File name stem; default from the title.",
+              "type": "string",
+              "maxLength": 80
+            },
+            "title": {
+              "title": "Title",
+              "type": "string",
+              "maxLength": 200
+            },
+            "description": {
+              "title": "Description",
+              "description": "Alt text. Default: generated from the spec and the data.",
+              "type": "string",
+              "maxLength": 1000
+            },
+            "outDir": {
+              "title": "Output folder",
+              "description": "Workspace folder for the files; default outputs/charts.",
+              "type": "string",
+              "maxLength": 512
+            },
+            "svgText": {
+              "title": "SVG text",
+              "description": "SVG text as text (default, small, selectable), paths (exact anywhere) or embed (fonts inside the SVG).",
+              "enum": [
+                "text",
+                "paths",
+                "embed"
+              ],
+              "type": "string"
+            },
+            "seed": {
+              "title": "Seed",
+              "description": "Seed for force, word-cloud and Plot layouts; same seed, same picture.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483648
+            },
+            "width": {
+              "title": "Width",
+              "type": "integer",
+              "minimum": 20,
+              "maximum": 4000
+            },
+            "height": {
+              "title": "Height",
+              "type": "integer",
+              "minimum": 20,
+              "maximum": 4000
+            },
+            "inspect": {
+              "title": "Inspect",
+              "description": "Rasterise the 1x preview while checking (it costs one PNG render). The picture is not returned in the answer; the answer names the written files. Default: only when there are warnings.",
+              "type": "boolean"
+            },
+            "marks": {
+              "title": "Marks",
+              "description": "Number the labels on the preview so a reader can point at one: only those with a collision or clipping (default), every label, or none. It marks the 1x preview, not the written PNGs.",
+              "enum": [
+                "problems",
+                "all",
+                "none"
+              ],
+              "type": "string"
+            },
+            "kicker": {
+              "title": "Kicker",
+              "description": "A short uppercase label above the headline: \"ECONOMY\", \"MARKETS\". Its presence wraps the drawing in the five-part figure frame.",
+              "type": "string",
+              "maxLength": 120
+            },
+            "subtitle": {
+              "title": "Subtitle",
+              "description": "The standfirst: the measure, the period and the population, or the caveat that qualifies the headline.",
+              "type": "string",
+              "maxLength": 300
+            },
+            "source": {
+              "title": "Source",
+              "description": "The footer's attribution: \"Source: Office for National Statistics\".",
+              "type": "string",
+              "maxLength": 300
+            },
+            "notes": {
+              "title": "Notes",
+              "description": "The footer's notes: definitions, revisions, a caution about comparability.",
+              "type": "string",
+              "maxLength": 500
+            },
+            "annotations": {
+              "title": "Annotations",
+              "description": "Reference lines, shaded bands and callouts drawn over the plot. A line or band names its axis, its value or preset and the axis domain to project with; a callout names plot-box pixels and its text.",
+              "type": "array",
+              "maxItems": 30,
+              "items": {}
+            },
+            "motion": {
+              "title": "Motion",
+              "description": "Portable CSS motion in the written SVG: marks rise in (entrance), lines draw on (draw), marks appear in sequence (stagger) or pulse (pulse). The PNG, the preview and print stay still.",
+              "enum": [
+                "none",
+                "entrance",
+                "draw",
+                "stagger",
+                "pulse"
+              ],
+              "type": "string"
+            },
+            "fps": {
+              "title": "Frames per second",
+              "description": "Frames per second for the gif format, and the pace of a timeline's story page. Default 8 for a gif.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30
+            }
+          },
+          "additionalProperties": true
+        },
+        "output": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      {
+        "id": "charts.theme-save",
+        "effect": "local",
+        "preview": "plan_theme_save",
+        "commit": "theme_save",
+        "input": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "title": "File name",
+              "description": "Lowercase letters, digits and dashes, starting with a letter or digit, at most 48 characters (^[a-z0-9][a-z0-9-]{0,47}$), such as acme-brand.",
+              "type": "string"
+            },
+            "theme": {
+              "title": "Theme",
+              "description": "Theme tokens over a base theme: extends, name, description, colors, font, layout, axis, marks, legend, or a UI seed and paired light/dark variants. Every token optional; arrays replace whole; unknown keys are refused.",
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "required": [
+            "name",
+            "theme"
+          ],
+          "additionalProperties": true
+        },
+        "output": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      {
+        "id": "charts.theme-sync",
+        "effect": "local",
+        "preview": "plan_theme_sync",
+        "commit": "theme_sync",
+        "input": {
+          "type": "object",
+          "properties": {
+            "theme": {
+              "title": "Theme",
+              "description": "A theme name (light, dark, high-contrast, print, presentation or a saved one), or the theme object itself.",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object"
+                }
+              ]
+            },
+            "mode": {
+              "title": "Mode",
+              "description": "The polarity the host shows; inferred from the theme when omitted.",
+              "enum": [
+                "light",
+                "dark"
+              ],
+              "type": "string"
+            },
+            "revision": {
+              "title": "Revision",
+              "description": "The host's own revision for this theme; a digest of the theme when omitted.",
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "required": [
+            "theme"
+          ],
+          "additionalProperties": true
+        },
+        "output": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      {
+        "id": "charts.theme-clear",
+        "effect": "local",
+        "preview": "plan_theme_clear",
+        "commit": "theme_clear",
+        "input": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "output": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    ],
     "events": {
       "changed": {}
     }
@@ -386,6 +1704,8 @@
   "scripts": {
     "lint": "biome check .",
     "check": "node scripts/check.mjs",
+    "check:brand": "bun scripts/brand-guard.ts",
+    "check:fonts": "bash scripts/check-fonts.sh site",
     "typecheck": "node scripts/check.mjs typecheck",
     "bundle": "node scripts/check.mjs bundle",
     "test": "node scripts/check.mjs unit",
@@ -409,7 +1729,7 @@
     "@types/topojson-client": "3.1.5",
     "@ui-sdk/core": "0.1.0-beta.1",
     "@ui-sdk/web": "0.1.0-beta.1",
-    "@we-the-rebel-alliance/plugin-contract": "github:we-the-rebel-alliance/plugin-contract#v0.1.1",
+    "@we-the-rebel-alliance/plugin-contract": "github:we-the-rebel-alliance/plugin-contract#v0.3.0",
     "beautiful-mermaid": "1.1.3",
     "d3-format": "3.1.0",
     "d3-geo": "3.1.2",

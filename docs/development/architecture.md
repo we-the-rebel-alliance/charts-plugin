@@ -71,7 +71,7 @@ answer validation at setup, which is part of the contract, not the chart rendere
   `register`) from `@we-the-rebel-alliance/plugin-contract`.
 - `ctx.skill.transform`, for the two skills only.
 - `ctx.permission.assert`, through the handlers' file assertions (`read` and `edit`).
-- The TUI entry (`dist/tui.js`) uses the public TUI context for its status dialog and its `chart` code-block renderer.
+- The TUI entry (`dist/tui.js`) uses the public TUI context for its status dialogue and its `chart` code-block renderer.
 
 No private OpenCode module is imported, and no per-request hook is installed.
 
