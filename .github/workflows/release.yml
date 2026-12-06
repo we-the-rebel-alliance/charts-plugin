@@ -1,7 +1,7 @@
 name: Release
 
 # A tag v<package.json version> on a master commit makes the GitHub Release, through the organisation's reusable plugin
-# release: the packed package, `conformance.json` from `plugin-kit check --json`, bare-name `SHA256SUMS`, and the
+# release: the packed package, `conformance.json` from `plugin-kit check --json`, bare-filename checksums and the
 # committed dist/ as it is. The reusable workflow checks that the tag is on the default branch and names the package's
 # version, and it never publishes to npm.
 #
@@ -14,6 +14,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   release:

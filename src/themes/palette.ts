@@ -12,9 +12,9 @@ import type { ThemeTokens } from "./tokens.js"
  * The published sets are reported as published; the generated entries are reported as generated (`tools.charts.themes`,
  * `tools.charts.capabilities`), so nobody mistakes them for a tested colour-blind-safe set.
  *
- * Adapted from the design of Rune (`anomalyco/rune@bca47138`), MIT, © Anomaly:
- * `crates/rune-mermaid/src/chart.rs` lines 9–39 (series hues spread so neighbours differ, light and dark derived from
- * one hue by lightness and chroma, label ink from the fill's lightness). The arithmetic here is TypeScript.
+ * Adapted from Anomaly's client chart palette (`anomalyco@bca47138`), MIT, © Anomaly: series hues spread so neighbours
+ * differ, light and dark derived from one hue by lightness and chroma, label ink from the fill's lightness. The
+ * arithmetic here is TypeScript.
  */
 
 /** The most series a palette will distinguish. Past this a chart is unreadable whatever the colours, and lint says so. */

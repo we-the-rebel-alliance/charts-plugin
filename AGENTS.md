@@ -81,7 +81,9 @@ There is no `src/provider/`: Charts has no external provider. The workspace is i
 - **Every write is plan, then commit.** The nine writes each have a `plan_<write>` method (`plans: true`, class `read`)
   and a commit (`commits: "plan_<write>"`). The plan runs the same code with a capture sink, so it reports the exact
   files and bytes the commit will publish and writes nothing; the commit takes only `{ planId }` and publishes those
-  bytes. The two in-memory theme writes check without applying. `validate` is a read dry-run, not a plan.
+  bytes. The two in-memory theme writes check without applying. Every write is also a declared action in
+  `capabilities.actions`, previewing through its plan and committing through its write, with a titled input schema.
+  `validate` is a read dry-run, not a plan.
 - **Changed event.** After every commit, the handler table emits `changed` for the `charts.state` capability through
   `call.bus`; `state` is the snapshot source an app re-reads.
 - **File rules are separate.** The contract gate asserts the method's action and its operations; a plan asserts the

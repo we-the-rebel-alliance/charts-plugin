@@ -134,6 +134,9 @@ describe("the docs set", () => {
     expect(plugin.with).toEqual({ runner: "boxd-public", install: true })
     expect(workflow.jobs.suites!["runs-on"]).toBe("boxd-public")
     expect(workflow.jobs.generated!["runs-on"]).toBe("boxd-public")
+    expect(workflow.jobs.docs!["runs-on"]).toBe("boxd-public")
+    expect(workflow.jobs.actionlint!["runs-on"]).toBe("boxd-public")
+    expect(workflow.jobs.brand!["runs-on"]).toBe("boxd-public")
     expect(workflow.jobs.ci!.uses).toBeUndefined()
 
     // Every trigger the branch rule needs, including the merge queue.
@@ -145,7 +148,7 @@ describe("the docs set", () => {
 
     // A skipped required check counts as passing, so ci runs even when a job it needs has failed.
     const ci = workflow.jobs.ci!
-    expect(ci.needs?.slice().sort()).toEqual(["generated", "plugin", "suites"])
+    expect(ci.needs?.slice().sort()).toEqual(["actionlint", "brand", "docs", "generated", "plugin", "suites"])
     expect(ci.if?.trim()).toBe("always()")
 
     // The step fails unless every needed job succeeded, and it does so for every result that is not success.
@@ -153,8 +156,8 @@ describe("the docs set", () => {
     expect(step).toBeDefined()
     expect(step!.env).toEqual({ RESULTS: "${{ join(needs.*.result, ' ') }}" })
     const status = (results: string) => spawnSync("bash", ["-c", step!.run!], { env: { ...process.env, RESULTS: results } }).status
-    expect(status("success success success")).toBe(0)
-    for (const results of ["failure success success", "success failure success", "success success cancelled", "success skipped success"]) {
+    expect(status("success success success success success success")).toBe(0)
+    for (const results of ["failure success success success success success", "success failure success success success success", "success success cancelled success success success", "success skipped success success success success"]) {
       expect({ results, status: status(results) }).toEqual({ results, status: 1 })
     }
   })
@@ -164,10 +167,10 @@ describe("the docs set", () => {
     const calls = files.flatMap(name => [...read(`.github/workflows/${name}`).matchAll(/^\s+uses:\s*(\S+\.ya?ml@\S+)$/gm)]
       .map(match => ({ file: name, uses: match[1]! })))
       .filter(call => call.uses.startsWith("we-the-rebel-alliance/.github/"))
-    expect(calls.length).toBe(3)
+    expect(calls.length).toBe(2)
     for (const call of calls) expect({ call, pinned: call.uses.endsWith(`@${REUSABLE_COMMIT}`) }).toEqual({ call, pinned: true })
     expect(calls.map(call => call.uses.split("/").pop()!.split("@")[0]).sort())
-      .toEqual(["reusable-docs-publish.yml", "reusable-plugin-ci.yml", "reusable-plugin-release.yml"])
+      .toEqual(["reusable-plugin-ci.yml", "reusable-plugin-release.yml"])
     for (const name of files) expect({ file: name, insteadOf: read(`.github/workflows/${name}`).includes("insteadOf") }).toEqual({ file: name, insteadOf: false })
   })
 
@@ -218,22 +221,30 @@ describe("the docs set", () => {
     expect(text).toMatch(/tags:\s*\n\s*- "v\*"/)
   })
 
-  test("the docs workflow publishes through the reusable docs publish", () => {
-    interface Job {
+  test("the docs workflow builds with its own faces and deploys only a push to master", () => {
+    interface Step {
       readonly uses?: string
-      readonly with?: Record<string, unknown>
+      readonly run?: string
+    }
+    interface Job {
+      readonly if?: string
+      readonly needs?: readonly string[]
       readonly permissions?: Record<string, string>
+      readonly "runs-on"?: string
+      readonly steps?: readonly Step[]
     }
     const text = read(".github/workflows/docs.yml")
     const workflow = parse(text) as { jobs: Record<string, Job> }
-    const pages = workflow.jobs.pages!
-    expect(pages.uses).toBe(`${REUSABLE}/reusable-docs-publish.yml@${REUSABLE_COMMIT}`)
-    expect(pages.with).toEqual({ runner: "boxd-public" })
-    expect(pages.permissions).toEqual({ pages: "write", "id-token": "write" })
+    const build = workflow.jobs.build!
+    expect(build["runs-on"]).toBe("boxd-public")
+    expect(stepScripts(".github/workflows/docs.yml").some(script => script.includes("mkdocs build --strict"))).toBe(true)
+    expect(stepScripts(".github/workflows/docs.yml").some(script => script.includes("scripts/check-fonts.sh"))).toBe(true)
+    const deploy = workflow.jobs.deploy!
+    expect(deploy.permissions).toEqual({ pages: "write", "id-token": "write" })
+    expect(deploy.if).toBe("github.event_name == 'push' && github.ref == 'refs/heads/master'")
+    expect(deploy.steps?.some(step => step.uses?.startsWith("actions/deploy-pages@") === true)).toBe(true)
     expect(text).toMatch(/push:\s*\n\s*branches:\s*\n\s*- master/)
     expect(text).toContain("workflow_dispatch:")
-    // The deploy condition lives in the reusable workflow, so this repository runs no deploy step of its own.
-    expect(stepScripts(".github/workflows/docs.yml")).toEqual([])
   })
 
   test("README installs from a release tag, never from an untagged branch", () => {

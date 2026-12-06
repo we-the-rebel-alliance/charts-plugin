@@ -97,11 +97,69 @@ jobs:
           git diff --exit-code
           test -z "$(git status --porcelain -- dist THIRD_PARTY_NOTICES.md licenses)"
 
+  # The site a reader gets carries its own faces: OpenMono for code and Inter for text, each with its licence and
+  # attribution. This job builds it and proves the bundle MkDocs copied names no font host.
+  docs:
+    name: docs
+    runs-on: boxd-public
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the pinned docs tools
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/docs"
+          "$RUNNER_TEMP/docs/bin/pip" install --disable-pip-version-check -r docs/requirements.txt
+          echo "$RUNNER_TEMP/docs/bin" >> "$GITHUB_PATH"
+      - name: Build the site
+        run: mkdocs build --strict
+      - name: The site carries its faces and asks no font host
+        run: bash scripts/check-fonts.sh site
+
+  actionlint:
+    name: actionlint
+    runs-on: boxd-public
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install actionlint
+        env:
+          ACTIONLINT_VERSION: 1.7.12
+          ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/actionlint"
+          mkdir -p "$work" "$RUNNER_TEMP/bin"
+          curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors --connect-timeout 20 \
+            -o "$work/actionlint.tar.gz" \
+            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          echo "${ACTIONLINT_SHA256}  ${work}/actionlint.tar.gz" | sha256sum --check --quiet
+          tar -xzf "$work/actionlint.tar.gz" -C "$work" actionlint
+          install -m 0755 "$work/actionlint" "$RUNNER_TEMP/bin/actionlint"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Lint every workflow with the org's runner labels
+        run: actionlint -color
+
+  # No product name reaches the docs, skills, source, tests, scripts or changelog (principle 4.5).
+  brand:
+    name: brand
+    runs-on: boxd-public
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: npm run check:brand
+
   # The one check the branch rule requires (`ci`): it passes only when every job above passed.
   ci:
     name: ci
     if: always()
-    needs: [plugin, suites, generated]
+    needs: [plugin, suites, generated, docs, actionlint, brand]
     runs-on: boxd-public
     timeout-minutes: 5
     steps:

@@ -7,7 +7,8 @@ Charts is for, where its concerns end, what it publishes and consumes, and how i
 
 Charts is for OpenCode agents and the people who work with them. It draws publication-grade charts, maps, tables,
 diagrams and dashboards from a spec, a chart document or workspace files. Its output is deterministic SVG, PNG, GIF or
-offline HTML, written under `outputs/charts/` (or the configured `outDir`) in the session's workspace.
+offline HTML, written under `outputs/charts/` (or the configured `outDir`) in the session's workspace. Its manifest
+declares nine local actions, one for each write, each previewing through its plan and committing through its write.
 
 ## Not for
 
@@ -18,10 +19,10 @@ or MCP server.
 
 ## Publishes
 
-A release is the GitHub Release `v0.0.9`, created by `.github/workflows/release.yml` from a tag on `master` that names
+A release is the GitHub Release `v0.0.0`, created by `.github/workflows/release.yml` from a tag on `master` that names
 the version in `package.json`. It carries three files:
 
-- `we-the-rebel-alliance-charts-plugin-0.0.9.tgz`: the packed `@we-the-rebel-alliance/charts-plugin` 0.0.9 package from
+- `we-the-rebel-alliance-charts-plugin-0.0.0.tgz`: the packed `@we-the-rebel-alliance/charts-plugin` 0.0.0 package from
   `npm pack`. Its `capabilities` manifest is schema version 1, and its host API supports OpenCode `>=2.4.1 <2.5.0`,
   tested on 2.4.1.
 - `conformance.json`: the `plugin-kit check --json` report for that manifest.
@@ -32,8 +33,8 @@ Nothing is published to npm. The documentation site is built from `docs/` and pu
 
 ## Consumes
 
-Charts takes `plugin-contract` `v0.1.1` as a development dependency: its manifest, register and conformance kit.
-`package-lock.json` pins it to commit `a6d5e94509995a05c24724564a5beebfc176fad0`, and its code is bundled into `dist/`
+Charts takes `plugin-contract` `v0.3.0` as a development dependency: its manifest, register and conformance kit.
+`package-lock.json` pins it to commit `7c0355ac659f09665e3322cc0b4867cc483afd14`, and its code is bundled into `dist/`
 at build time.
 
 The OpenCode host API is `2.4.1`, `@opencode/plugin` and `@opencode/sdk`, at exact versions and with their lockfile
