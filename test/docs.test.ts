@@ -237,6 +237,8 @@ describe("the docs set", () => {
     const workflow = parse(text) as { jobs: Record<string, Job> }
     const build = workflow.jobs.build!
     expect(build["runs-on"]).toBe("boxd-public")
+    // `configure-pages` runs in the build job and needs `pages: write` itself; the top-level block holds `contents: read`.
+    expect(build.permissions).toEqual({ contents: "read", pages: "write" })
     expect(stepScripts(".github/workflows/docs.yml").some(script => script.includes("mkdocs build --strict"))).toBe(true)
     expect(stepScripts(".github/workflows/docs.yml").some(script => script.includes("scripts/check-fonts.sh"))).toBe(true)
     const deploy = workflow.jobs.deploy!
