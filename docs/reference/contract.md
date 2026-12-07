@@ -19,10 +19,10 @@ or MCP server.
 
 ## Publishes
 
-A release is the GitHub Release `v0.0.0`, created by `.github/workflows/release.yml` from a tag on `master` that names
+A release is the GitHub Release `v0.0.9`, created by `.github/workflows/release.yml` from a tag on `master` that names
 the version in `package.json`. It carries three files:
 
-- `we-the-rebel-alliance-charts-plugin-0.0.0.tgz`: the packed `@we-the-rebel-alliance/charts-plugin` 0.0.0 package from
+- `we-the-rebel-alliance-charts-plugin-0.0.9.tgz`: the packed `@we-the-rebel-alliance/charts-plugin` 0.0.9 package from
   `npm pack`. Its `capabilities` manifest is schema version 1, and its host API supports OpenCode `>=2.4.1 <2.5.0`,
   tested on 2.4.1.
 - `conformance.json`: the `plugin-kit check --json` report for that manifest.
@@ -49,4 +49,4 @@ server, and nothing is fetched at runtime.
 
 Charts reaches people two ways. A person installs it in their own OpenCode from a release tag. The managed host runs
 it at the release `deploy` pins: `v0.0.8`, in `envs/prod.yaml` and `envs/staging.yaml`, through the product's curated
-pin. The pin stays on `v0.0.8` until it moves to this repository's 0.0.0 line (app#8745).
+pin. The pin stays on `v0.0.8` until it moves to this repository's 0.0.x line (app#8745).

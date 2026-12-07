@@ -6,7 +6,7 @@ import { TableColumnSchema } from "./engines/table.js"
 import { CURRENCY_FIELD, LOCALE_FIELD } from "./locale-fields.js"
 import { QUICK_TYPES } from "./quick.js"
 import { DEFINITIONS } from "./recipes/definitions.js"
-import { THEME_DIR } from "./constants.js"
+import { THEME_DIR, THEME_NAME } from "./constants.js"
 import { ThemeDefinitionOverridesSchema } from "./document/schema.js"
 
 /**
@@ -442,8 +442,8 @@ export const DECLARED: readonly DeclaredTool[] = [
     name: "theme_save", class: "write", readOnly: false, stability: "stable", docsAnchor: "README.md#tools",
     description: `Save a custom theme (a brand) by name in the workspace (${THEME_DIR}/<name>.json), so every chart can use it with theme: "<name>". Checks the tokens and their contrast first.`,
     input: z.strictObject({
-      // The name rule is the handler's (store.ts), so a refused name is a method failure with its event, not a schema refusal.
-      name: z.string().describe("Lowercase letters, digits and dashes, starting with a letter or digit, at most 48 characters (^[a-z0-9][a-z0-9-]{0,47}$), such as acme-brand."),
+      // The name rule is declared here and checked again by the handler (store.ts), so a bad name is refused before any path is built either way.
+      name: z.string().min(1).max(48).regex(THEME_NAME).describe("Lowercase letters, digits and dashes, starting with a letter or digit, at most 48 characters (^[a-z0-9][a-z0-9-]{0,47}$), such as acme-brand."),
       // The typed projection of the canonical tokens: every token optional, strict at every depth, arrays whole.
       theme: ThemeDefinitionOverridesSchema,
     }),

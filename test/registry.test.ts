@@ -6,6 +6,7 @@ import { CATALOGUE } from "../src/catalogue.js"
 import { manifest as installed } from "../src/manifest.js"
 import { DESCRIPTORS, NAMESPACE, TOOL_NAMES, inputSchema, type ToolName } from "../src/registry.js"
 import { QUICK_TYPES } from "../src/quick.js"
+import { THEME_NAME } from "../src/constants.js"
 import { TRAITS_BY_ID } from "../src/recommend/traits.js"
 import { ROOT, workspace } from "./helpers.js"
 
@@ -14,7 +15,7 @@ import { ROOT, workspace } from "./helpers.js"
  * not another is a defect. The manifest is the registry as data; the handlers are its methods; capabilities lists it.
  */
 
-const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as { version: string }
+const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as { version: string; capabilities: typeof installed }
 const methods = installed.methods
 
 describe("the registry", () => {
@@ -85,11 +86,28 @@ describe("the registry", () => {
     expect(JSON.stringify(output)).not.toContain('"pattern"')
   })
 
+  test("charts_theme_save's name rule is declared again: the pattern, in the registry's schema and the action's", () => {
+    const name = (inputSchema("plan_theme_save") as { properties: Record<string, any> }).properties.name
+    expect(name.type).toBe("string")
+    expect(name.pattern).toBe("^[a-z0-9][a-z0-9-]{0,47}$")
+    expect(name.minLength).toBe(1)
+    expect(name.maxLength).toBe(48)
+    // The manifest is the source of truth and the registry is the same rule: the declared action carries it too.
+    const action = pkg.capabilities.actions.find(entry => entry.id === "charts.theme-save")!
+    const declared = (action.input.properties as Record<string, any>).name
+    expect({ type: declared.type, minLength: declared.minLength, maxLength: declared.maxLength, pattern: declared.pattern }).toEqual({ type: "string", minLength: 1, maxLength: 48, pattern: "^[a-z0-9][a-z0-9-]{0,47}$" })
+    expect(declared.title).toBe("File name")
+    // The handler keeps its own check, on the same pattern, so a bad name never builds a path.
+    expect(THEME_NAME.test("acme-brand")).toBe(true)
+    for (const bad of ["..", "/", "\\", "", "Acme Brand", "a".repeat(49)]) expect(THEME_NAME.test(bad)).toBe(false)
+  })
+
   test("the installed manifest is the package's capabilities, under one wire version", () => {
     const pkgFull = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as { capabilities: typeof installed }
     expect(installed).toEqual(pkgFull.capabilities)
     expect(installed.version).toBe(1)
-    expect(pkg.version).toBe("0.0.0")
+    // The release line is 0.0.x: the version only moves by +0.0.1 per release, so it is checked as a shape.
+    expect(pkg.version).toMatch(/^0\.0\.\d+$/)
   })
 })
 

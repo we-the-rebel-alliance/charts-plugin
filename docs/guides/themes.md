@@ -43,12 +43,17 @@ Save a theme in the workspace with `tools.charts.theme_save`:
 The theme is written to `.charts/themes/acme-brand.json`, and every later call can use `theme: "acme-brand"`. The tokens
 and their contrast are checked first; a missing or unreadable pair is refused with its code before anything is written.
 
+The name is held to one rule everywhere: lowercase letters, digits and dashes, starting with a letter or digit, at most
+48 characters (`^[a-z0-9][a-z0-9-]{0,47}$`). The declared input schema carries the rule, so a name such as `Acme Brand`
+or `../escape` is refused as `INPUT_INVALID` before the handler runs; the handler checks it again, so no path is ever
+built from a name that fails the rule.
+
 A theme can also come from the plugin's options, in `opencode.json(c)`:
 
 ```json
 {
   "plugins": [
-    ["github:we-the-rebel-alliance/charts-plugin#v0.0.0", { "themes": { "acme": { "extends": "light", "colors": { "highlight": "#0B5FFF" } } } }]
+    ["github:we-the-rebel-alliance/charts-plugin#v0.0.9", { "themes": { "acme": { "extends": "light", "colors": { "highlight": "#0B5FFF" } } } }]
   ]
 }
 ```

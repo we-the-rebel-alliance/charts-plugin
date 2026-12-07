@@ -3,7 +3,9 @@ import { mkdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { closeVegaWorker } from "../src/engines/vega-pool.ts"
 import { ChartsError } from "../src/errors.ts"
+import { assertThemeName } from "../src/themes/store.ts"
 import { runTool } from "../src/handlers/index.ts"
+import { runThemeSave } from "../src/methods/themes.ts"
 import type { ToolName } from "../src/registry.ts"
 import { BAR, ROWS, workspace } from "./helpers.ts"
 
@@ -54,7 +56,7 @@ describe("a folder where a saved theme's file goes", () => {
 })
 
 describe("a theme name that is not a theme name", () => {
-  test("is THEME_NAME_INVALID before any file rule is asserted", async () => {
+  test("fails the declared schema cleanly, and the handler's own rule refuses it before any file rule is asserted", async () => {
     const ws = workspace()
     spaces.push(ws)
     const asserted: string[][] = []
@@ -62,10 +64,23 @@ describe("a theme name that is not a theme name", () => {
     // The six shapes the ruling names: parent traversal, a separator, a Windows separator, empty, upper case and too long.
     for (const name of ["..", "/", "\\", "", "Acme Brand", "a".repeat(49)]) {
       const outcome: unknown = await runTool(env as never, "theme_save", { name, theme: { extends: "light" } }).catch((error: unknown) => error)
-      expect(outcome).toBeInstanceOf(ChartsError)
-      expect((outcome as ChartsError).code).toBe("THEME_NAME_INVALID")
+      expect(outcome).toBeInstanceOf(Error)
+      // The declared input schema carries the name rule again, so the call is refused before the handler runs.
+      expect((outcome as Error).name).toBe("ZodError")
+      expect((outcome as Error).message).toContain("name")
+      // The handler keeps its own check as well: a bad name never reaches a path.
+      expect(() => assertThemeName(name)).toThrow(ChartsError)
+      expect(() => assertThemeName(name)).toThrow(/THEME_NAME_INVALID/)
     }
     expect(asserted).toEqual([])
+  })
+
+  test("the handler's rule is THEME_NAME_INVALID at the method, for a name the declared schema already refused", async () => {
+    const ws = workspace()
+    spaces.push(ws)
+    const outcome: unknown = await runThemeSave({ ...ws.env, assertFiles: async () => undefined } as never, { name: "../escape", theme: { extends: "light" } }).catch((error: unknown) => error)
+    expect(outcome).toBeInstanceOf(ChartsError)
+    expect((outcome as ChartsError).code).toBe("THEME_NAME_INVALID")
   })
 })
 

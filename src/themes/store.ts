@@ -3,7 +3,7 @@ import { join } from "node:path"
 import { ChartsError, suggest } from "../errors.js"
 import { confine, ensureDirectory, type Workspace } from "../paths.js"
 import { BUILTIN_THEMES as BASE_THEMES, derivePairedTheme, deriveThemeFromSeed, mergeTokens, normaliseThemeColors, parseHostThemeSeed, ThemeTokensSchema, type HostThemeSeed, type ThemeOverrides, type ThemeTokens } from "./tokens.js"
-import { THEME_DIR } from "../constants.js"
+import { THEME_DIR, THEME_NAME_PATTERN } from "../constants.js"
 
 /** Saved themes live in the workspace (the folder is in src/constants.ts, which the start reads without the tokens). */
 export { THEME_DIR }
@@ -13,7 +13,7 @@ export { THEME_DIR }
  * is absent, so an ordinary workspace pays no permission ask for it.
  */
 export const DEFAULT_HOST_THEME_FILE = ".charts/theme.json"
-const NAME = /^[a-z0-9][a-z0-9-]{0,47}$/
+const NAME = new RegExp(THEME_NAME_PATTERN)
 /** Every built-in theme: the nine built-in palettes. Workspace brand themes live under .charts/themes/. */
 export function builtinThemes(): Readonly<Record<string, ThemeTokens>> {
   return BASE_THEMES
