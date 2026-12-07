@@ -41,6 +41,15 @@ to get a green run.
 Model-facing text and docs describe what the code does now: no process narrative, no internal decision references, no
 machine-local paths, no secrets. An error is `CODE: what happened. Next step: what to do.`
 
+## The contract pin
+
+`package.json` pins the contract to a release tag,
+`git+https://github.com/we-the-rebel-alliance/plugin-contract.git#v0.4.0`, and moves the pin with the contract's
+release. Never copy a contract module into this repository.
+
+The committed `package-lock.json` records the contract over `git+https://`, at commit
+`842ab9885458dc39c6264066802e19542062bbd2`, so a runner needs no SSH key.
+
 ## Releasing
 
 The lead cuts releases after a pull request merges. A release is the tag `v<version>` on `master`; CI publishes the
