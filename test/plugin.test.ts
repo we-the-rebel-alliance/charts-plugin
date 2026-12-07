@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, test } from "bun:test"
-import { readFileSync, writeFileSync } from "node:fs"
+import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { rulesFor } from "@we-the-rebel-alliance/plugin-contract/access"
 import { statusAnswer } from "@we-the-rebel-alliance/plugin-contract/accounts"
@@ -7,6 +7,8 @@ import { createHandlers, runTool } from "../src/handlers/index.js"
 import { manifest, version, packageRoot } from "../src/manifest.js"
 import { options } from "../src/options.js"
 import type { HandlerCall } from "../src/handlers/types.js"
+import { assertThemeName } from "../src/themes/store.js"
+import { THEME_NAME } from "../src/constants.js"
 import { BAR, ROWS, ROOT, workspace } from "./helpers.js"
 
 /**
@@ -133,13 +135,31 @@ describe("the theme bridge", () => {
     expect(await table.theme_get!.run({}, CALL)).toEqual({ found: false, revision: null, theme: null, trust: "untrusted" })
   })
 
-  test("an invalid theme name reaches the method and is refused by the name rule", async () => {
+  test("an invalid theme name fails the declared schema cleanly, and the handler's own rule still refuses it", async () => {
     const fixture = JSON.parse(readFileSync(join(ROOT, "fixtures/conformance.json"), "utf8")) as { rpc: { inputs: Record<string, Record<string, unknown>> } }
     const input = { ...fixture.rpc.inputs["plan_theme_save"]!, name: "Not A Theme" }
     const error = (await handlers().plan_theme_save!.run(input, CALL).catch((caught: unknown) => caught)) as Error
-    // The input schema lets the name through, so the method refuses it and the register writes the refusal's event; a
-    // schema refusal would leave the call without one (T1.telemetry).
-    expect(error.message).toMatch(/THEME_NAME_INVALID/)
+    // The declared schema carries the name rule again, so the call is refused as INPUT_INVALID before any path is built;
+    // the register still writes the refusal's event (T1.telemetry).
+    expect(error.message).toMatch(/^INPUT_INVALID: The input does not match the method's parameters/)
+    expect(error.message).toMatch(/\^\[a-z0-9\]\[a-z0-9-\]\{0,47\}\$/)
+    // The handler keeps its own check as well: a name that reached it is refused with its own code, not the schema's.
+    expect(() => assertThemeName("Not A Theme")).toThrow(/THEME_NAME_INVALID/)
+  })
+
+  test("a valid theme name replays: the recorded plan_theme_save input plans and its plan commits", async () => {
+    const fixture = JSON.parse(readFileSync(join(ROOT, "fixtures/conformance.json"), "utf8")) as { rpc: { inputs: Record<string, Record<string, unknown>> } }
+    const input = fixture.rpc.inputs["plan_theme_save"]!
+    const name = String(input.name)
+    // The recorded name is a real theme name: the declared pattern accepts it, which is what lets the recorder keep it.
+    expect(THEME_NAME.test(name)).toBe(true)
+    const table = handlers()
+    const plan = (await table.plan_theme_save!.run(input, CALL)) as Record<string, any>
+    expect(plan.method).toBe("theme_save")
+    expect(plan.output.file).toBe(`.charts/themes/${name}.json`)
+    const committed = (await table.theme_save!.run({ planId: "plan" }, { ...CALL, plan })) as Record<string, any>
+    expect(committed.file).toBe(`.charts/themes/${name}.json`)
+    expect(existsSync(join(ws.dir, ".charts", "themes", `${name}.json`))).toBe(true)
   })
 
   test("a theme_sync commit applies the tokens the plan resolved, even if the saved file changes", async () => {

@@ -1,6 +1,6 @@
 {
   "name": "@we-the-rebel-alliance/charts-plugin",
-  "version": "0.0.0",
+  "version": "0.0.9",
   "private": true,
   "description": "Publication-grade charts, tables, diagrams and dashboards: deterministic SVG, PNG, GIF and offline HTML",
   "keywords": [
@@ -1615,7 +1615,10 @@
             "name": {
               "title": "File name",
               "description": "Lowercase letters, digits and dashes, starting with a letter or digit, at most 48 characters (^[a-z0-9][a-z0-9-]{0,47}$), such as acme-brand.",
-              "type": "string"
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 48,
+              "pattern": "^[a-z0-9][a-z0-9-]{0,47}$"
             },
             "theme": {
               "title": "Theme",

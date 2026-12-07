@@ -9364,6 +9364,8 @@ var ChartsRpc = Rpc.define({
 
 // src/constants.ts
 var PLUGIN_ID = "charts";
+var THEME_NAME_PATTERN = "^[a-z0-9][a-z0-9-]{0,47}$";
+var THEME_NAME = new RegExp(THEME_NAME_PATTERN);
 
 // src/errors.ts
 function formatFailure(code, what, next) {

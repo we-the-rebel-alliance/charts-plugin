@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.0.9 (2026-12-07)
+
+`theme_save` declares its name rule in its own schema again, on the fleet contract line.
+
+- **The declared input schema is the source of truth again**: `charts.theme-save`'s `name` in
+  `capabilities.actions` carries `pattern` (`^[a-z0-9][a-z0-9-]{0,47}$`), `minLength` 1 and `maxLength` 48, and the
+  `plan_theme_save` tool schema in `src/registry.ts` is built from the same constants. A name that cannot be a theme's
+  file name now fails schema validation cleanly, with `INPUT_INVALID` naming the pattern and its JSON path.
+- **The handler keeps its own check**: `saveTheme` still asserts the name before any path is built, so a call that
+  reached it a second way is refused with `THEME_NAME_INVALID` and no permission ask.
+- **The rule is written once**: `THEME_NAME_PATTERN` and `THEME_NAME` in `src/constants.ts` are the pattern the schema,
+  the handler and the tests all read, so the two layers cannot drift.
+- **The recorded fixture replays**: `plan_theme_save` records a real theme name (`recorded-theme`), which the declared
+  schema fixes, so `plugin-kit record` keeps it and `plugin-kit conformance` replays it.
+- **Verified**: `plugin-kit check` (0 errors, 0 warnings), `plugin-kit conformance` (0 findings), `plugin-kit record
+  --check` (unchanged), `plugin-kit docs --check` (current), plus lint, typecheck, unit, browser, eval, host and pack.
+
 ## 0.0.0 (2026-12-06)
 
 The first release of Charts on the organisation's `v0.0.0` line: one plugin, one manifest and one release workflow.
