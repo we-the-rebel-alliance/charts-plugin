@@ -43,7 +43,7 @@ const heading = (pkg: (typeof packages)[number]) => `## ${pkg.name} ${pkg.versio
 describe("NOTICE", () => {
   test("the audit finds the packages the bundle inlines, including the contract and yaml", () => {
     const names = packages.map(pkg => `${pkg.name}@${pkg.version}`)
-    expect(names).toContain("@we-the-rebel-alliance/plugin-contract@0.3.0")
+    expect(names).toContain("@we-the-rebel-alliance/plugin-contract@0.4.0")
     expect(names).toContain("yaml@2.9.1")
   })
 
