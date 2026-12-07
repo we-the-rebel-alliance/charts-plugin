@@ -26,7 +26,7 @@ The first release of Charts on the organisation's `v0.0.0` line: one plugin, one
   licences and SHA-256 pins, and the theme's own font loader is off.
 - **The text names no product**: the docs, skills, source, tests, scripts and changelog carry no product brand, and the
   `brand` stage holds them to it.
-- **The contract is pinned at `v0.4.0`**: `plugin-contract` at commit `842ab9885458dc39c6264066802e19542062bbd2` over
+- **The contract is pinned at `v0.4.1`**: `plugin-contract` at commit `ae5b758c92cc6652d8738ce130b766026cfbbabd` over
   `git+https://`, the wave release that carries the additive action metadata and the package rules.
 - **Verified**: plugin-kit conformance T0 and T1 on OpenCode 2.4.1, unit, browser, eval, host and pack suites, and a
   recorded conformance fixture with the status answer and every non-read method's valid input.
