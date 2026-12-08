@@ -3,13 +3,13 @@
 import { builtinModules } from "node:module"
 
 // Supplied by OpenCode at runtime: these stay imports and are never inlined into dist/.
-export const HOST = ["@opencode/plugin", "@opencode/plugin/*", "@opentui/core", "@opentui/solid", "solid-js", "solid-js/*"]
+const HOST = ["@opencode/plugin", "@opencode/plugin/*", "@opentui/core", "@opentui/solid", "solid-js", "solid-js/*"]
 export const allowed = path => path.startsWith("node:") || builtinModules.includes(path) || HOST.some(name => (name.endsWith("/*") ? path.startsWith(name.slice(0, -1)) : path === name))
 
 // The browser runtimes inlined into interactive HTML and the dashboard page. The dashboard answers to `ui`, and its
 // entry file is `ui-sdk.ts`; the chart engines' entries are named after them.
 export const BROWSER_RUNTIMES = ["vega", "echarts", "plot", "ui"]
-export const browserEntry = (root, name) => name === "ui" ? `${root}src/browser/ui-sdk.ts` : `${root}src/browser/${name}.ts`
+const browserEntry = (root, name) => name === "ui" ? `${root}src/browser/ui-sdk.ts` : `${root}src/browser/${name}.ts`
 export const browserOptions = (root, name) => ({
   entryPoints: [browserEntry(root, name)],
   absWorkingDir: root,

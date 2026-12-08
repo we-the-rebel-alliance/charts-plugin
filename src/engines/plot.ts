@@ -39,14 +39,12 @@ const MARK_NAMES = [
   "hexbin", "contour", "density", "waffleY", "waffleX", "delaunayLink", "delaunayMesh", "voronoi", "voronoiMesh",
   "hull", "tree",
 ] as const
-export type PlotMarkName = (typeof MARK_NAMES)[number]
 export const PLOT_MARKS: readonly string[] = MARK_NAMES
 
 const TRANSFORM_NAMES = [
   "binX", "binY", "groupX", "groupY", "groupZ", "stackY", "stackX", "dodgeX", "dodgeY", "hexbin",
   "normalizeX", "normalizeY", "windowX", "windowY", "centroid",
 ] as const
-export type PlotTransformName = (typeof TRANSFORM_NAMES)[number]
 export const PLOT_TRANSFORMS: readonly string[] = TRANSFORM_NAMES
 
 /** The bundled atlases a `geo` mark may name, all shipped as TopoJSON and converted offline. */
@@ -300,7 +298,7 @@ function transformedNames(mark: PlotMarkSpec): Set<string> {
 }
 
 /** Warnings for channel values that name no field in the rows the mark draws. */
-export function fieldIssues(spec: PlotSpec, rows: readonly Row[] | undefined): Issue[] {
+function fieldIssues(spec: PlotSpec, rows: readonly Row[] | undefined): Issue[] {
   if (!rows || rows.length === 0) return []
   const known = new Set<string>()
   for (const row of rows) for (const key of Object.keys(row)) known.add(key)
@@ -350,7 +348,7 @@ const escapeAttribute = (value: string) => value.replace(/&/g, "&amp;").replace(
  * block is dropped: it only restates display rules a static SVG does not need, and a static chart carries no style
  * sheet at all.
  */
-export function finalisePlotSvg(raw: string, theme: ThemeTokens, family: string, fallbackWidth: number, fallbackHeight: number, headings: { title?: string; subtitle?: string } = {}): string {
+function finalisePlotSvg(raw: string, theme: ThemeTokens, family: string, fallbackWidth: number, fallbackHeight: number, headings: { title?: string; subtitle?: string } = {}): string {
   const c = theme.colors
   const svg = raw.replace(/<style\b[^>]*>[\s\S]*?<\/style>/g, "")
   const root = /^<svg\b([^>]*)>/.exec(svg)
@@ -392,7 +390,7 @@ const escapeText = (value: string) => value.replace(/&/g, "&amp;").replace(/</g,
 function axisTitleOffsets(svg: string, fontSize: number): string {
   const ratio = fontSize / 10
   if (Math.abs(ratio - 1) < 0.01) return svg
-  return svg.replace(/<g\b([^>]*aria-label="(x|y)-axis label"[^>]*)>/g, (whole, attrs: string, axis: string) => whole.replace(/transform="translate\(([^)]*)\)"/, (_all, args: string) => {
+  return svg.replace(/<g\b([^>]*aria-label="(x|y)-axis label"[^>]*)>/g, (whole, _attrs: string, axis: string) => whole.replace(/transform="translate\(([^)]*)\)"/, (_all, args: string) => {
     const parts = args.split(/[\s,]+/).filter(Boolean).map(Number)
     if (parts.some(part => !Number.isFinite(part))) return _all
     const [x = 0, y = 0] = parts
@@ -853,14 +851,14 @@ function flowRecipe(rows: readonly Row[], bindings: Json, options: Json, theme: 
 }
 
 const RECIPES: Record<string, (rows: readonly Row[], bindings: Json, options: Json, theme: ThemeTokens) => PlotSpec> = {
-  hexbin: (rows, bindings, options, theme) => ({
+  hexbin: (_rows, bindings, options, theme) => ({
     ...sizeOf(options, 560, 340),
     ...axisTitles(options),
     color: { type: "linear", range: [...theme.colors.sequential], legend: false },
     // A hair of overlap between neighbouring hexagons closes the one-pixel seam a rasteriser leaves between them.
     marks: [{ type: "hexbin", x: bound(bindings, "x", "x"), y: bound(bindings, "y", "y"), outputs: { fill: "count" }, binWidth: numberOption(options, "binWidth", 16), inset: -0.4 }],
   }),
-  contour: (rows, bindings, options, theme) => ({
+  contour: (_rows, bindings, options, theme) => ({
     ...sizeOf(options, 560, 340),
     clip: true,
     ...axisTitles(options),
@@ -920,7 +918,7 @@ const RECIPES: Record<string, (rows: readonly Row[], bindings: Json, options: Js
       strokeWidth: theme.marks.strokeWidth,
     }],
   }),
-  difference_area: (rows, bindings, options, theme) => ({
+  difference_area: (_rows, bindings, options, theme) => ({
     ...sizeOf(options, 560, 340),
     ...axisTitles(options),
     marks: [
@@ -1012,7 +1010,7 @@ const RECIPES: Record<string, (rows: readonly Row[], bindings: Json, options: Js
       ],
     }
   },
-  voronoi: (rows, bindings, options, theme) => ({
+  voronoi: (_rows, bindings, options, theme) => ({
     ...sizeOf(options, 560, 340),
     ...axisTitles(options),
     marks: [

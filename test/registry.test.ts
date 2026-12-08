@@ -4,7 +4,7 @@ import { join } from "node:path"
 import { capabilities } from "../src/capabilities.ts"
 import { CATALOGUE } from "../src/catalogue.js"
 import { manifest as installed } from "../src/manifest.js"
-import { DESCRIPTORS, NAMESPACE, TOOL_NAMES, inputSchema, type ToolName } from "../src/registry.js"
+import { DESCRIPTORS, TOOL_NAMES, inputSchema, type ToolName } from "../src/registry.js"
 import { QUICK_TYPES } from "../src/quick.js"
 import { THEME_NAME } from "../src/constants.js"
 import { TRAITS_BY_ID } from "../src/recommend/traits.js"
@@ -31,7 +31,7 @@ describe("the registry", () => {
     expect(declaredTools.sort()).toEqual([...TOOL_NAMES].sort())
   })
 
-  test("gives every tool one class, a documented anchor and a description a model can read", () => {
+  test("gives every tool one class and a description a model can read", () => {
     for (const descriptor of DESCRIPTORS) {
       expect(["read", "write"]).toContain(descriptor.class)
       expect(descriptor.readOnly).toBe(descriptor.class === "read")

@@ -18,5 +18,3 @@ export const ChartsRpc = Rpc.define({
   },
   events: {},
 })
-
-export type ChartsRpcType = typeof ChartsRpc

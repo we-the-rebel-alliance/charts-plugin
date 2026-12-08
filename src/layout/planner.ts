@@ -42,9 +42,9 @@ export type TimeUnit = "year" | "month" | "day" | "hour"
  * The tick steps a time unit allows, smallest first, each spacing ticks evenly: months by divisors of 12, hours of 24,
  * days by whole weeks past one day.
  */
-export const TIME_STEPS: Readonly<Record<TimeUnit, readonly number[]>> = { year: [1, 2, 5, 10, 20, 50, 100], month: [1, 2, 3, 6, 12], day: [1, 7, 14, 28], hour: [1, 2, 3, 6, 12] }
+const TIME_STEPS: Readonly<Record<TimeUnit, readonly number[]>> = { year: [1, 2, 5, 10, 20, 50, 100], month: [1, 2, 3, 6, 12], day: [1, 7, 14, 28], hour: [1, 2, 3, 6, 12] }
 /** The least space between two neighbouring labels on one axis, as a share of the label size (and never under 4 px). */
-export const LABEL_GAP = 0.5
+const LABEL_GAP = 0.5
 
 export interface PlannerLegend {
   readonly kind: "symbol" | "gradient"
@@ -179,7 +179,7 @@ class BudgetExceeded extends Error {}
  * band from the left edge, and reaches w·cos 45° (plus half its height) further left. The plot is the widest P with
  * room on the left for the y axis (`left`) and for every label's reach: P ≤ (A − reachᵢ) / (1 − (i + ½)/n).
  */
-export function turnedPlotWidth(available: number, left: number, widths: readonly number[], size: number): number {
+function turnedPlotWidth(available: number, left: number, widths: readonly number[], size: number): number {
   const n = Math.max(1, widths.length)
   let plot = available - left
   widths.forEach((w, i) => { plot = Math.min(plot, (available - (w * Math.SQRT1_2 + size / 2)) / (1 - (i + 0.5) / n)) })

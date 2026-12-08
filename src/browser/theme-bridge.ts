@@ -63,48 +63,11 @@ export interface BrowserTheme extends BrowserPalette {
   readonly plotTheme: Readonly<Record<string, unknown>>
 }
 
-/** A host view's theme, as a view bridge sends it. `scheme` and `mode` are the same thing under two names. */
-export interface ViewTheme {
-  readonly scheme?: "light" | "dark"
-  readonly mode?: "light" | "dark"
-  readonly surface?: string
-  readonly raised?: string
-  readonly background?: string
-  readonly text?: string
-  readonly foreground?: string
-  readonly muted?: string
-  readonly border?: string
-  readonly grid?: string
-  readonly axis?: string
-  readonly accent?: string
-  readonly "on-accent"?: string
-  readonly danger?: string
-  readonly positive?: string
-  readonly negative?: string
-  readonly neutral?: string
-  readonly highlight?: string
-  readonly categorical?: readonly string[]
-  readonly sequential?: readonly string[]
-  readonly diverging?: readonly string[]
-  readonly font?: string
-  readonly radius?: string
-}
-
-/** The documented chart-theme message: a mode, a seed of three colours, or a partial token set. */
-export interface ChartsThemeMessage extends ViewTheme {
-  readonly type: "charts.theme"
-  readonly v?: number
-  readonly seq?: number
-  readonly seed?: ViewTheme
-  readonly colors?: ViewTheme
-  readonly tokens?: { readonly colors?: ViewTheme; readonly font?: { readonly family?: string } }
-}
-
 const HEX_INPUT = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i
 const FUNCTIONAL_INPUT = /^(?:rgba?|hsla?|oklch)\(\s*[0-9a-z%.,\s/+-]+\)$/i
 
 /** A colour a page may use, normalised to an uppercase hex where that is lossless, or undefined. */
-export function safeColour(value: unknown): string | undefined {
+function safeColour(value: unknown): string | undefined {
   if (typeof value !== "string") return undefined
   const text = value.trim()
   if (!text || text.length > 64) return undefined

@@ -266,7 +266,7 @@ function recolourSvg(root: Element, map: Map<string, string>): void {
 // ---------------------------------------------------------------------------------------------------------------
 // The controller.
 
-export function mountBoard(config: BoardConfig): BoardApp {
+function mountBoard(config: BoardConfig): BoardApp {
   prepareAnnouncements(document)
   const html = document.documentElement
   const statusEl = must(document.getElementById("board-status"), "the status region")
@@ -1053,5 +1053,3 @@ const api = {
 }
 
 ;(globalThis as unknown as { ChartsUISdk?: typeof api }).ChartsUISdk = api
-
-export { api as ChartsUISdk }

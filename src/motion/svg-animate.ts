@@ -24,7 +24,7 @@ export interface MotionOptions {
 /** More than this many animated elements is noise, and a longer list costs a reader more than it shows. */
 export const MAX_ANIMATED_MARKS = 60
 /** No element starts later than this, however many marks there are. */
-export const MAX_START_MS = 900
+const MAX_START_MS = 900
 
 const DEFAULTS = { durationMs: 520, staggerMs: 45 } as const
 

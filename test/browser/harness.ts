@@ -18,7 +18,7 @@ import { chromium, type Browser, type Page } from "playwright-core"
 import { contentSecurityPolicy } from "../../src/html.ts"
 
 export const ROOT = resolve(import.meta.dir, "..", "..")
-export const INSTALL = "npx playwright-core install --only-shell chromium (on Linux add --with-deps)"
+const INSTALL = "npx playwright-core install --only-shell chromium (on Linux add --with-deps)"
 
 export interface ToolResult { output: Record<string, unknown>; content: { type: string; text?: string }[] }
 export interface Plugin { dir: string; call: (name: string, input: unknown) => Promise<ToolResult>; close: () => Promise<void> }

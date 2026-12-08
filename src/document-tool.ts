@@ -38,10 +38,10 @@ export type ChartTool = "render" | "quick" | "validate"
 export type Arm = "legacy" | "document" | "artifact"
 
 /** Shared delivery fields: how the files are made and where they go. Allowed with every arm. */
-export const DELIVERY_FIELDS = ["formats", "scales", "name", "outDir", "inspect", "marks", "svgText", "motion", "fps"] as const
+const DELIVERY_FIELDS = ["formats", "scales", "name", "outDir", "inspect", "marks", "svgText", "motion", "fps"] as const
 const AUTHORING = ["theme", "locale", "currency", "currencyFields", "title", "description", "seed", "width", "height", "kicker", "subtitle", "source", "notes", "annotations"] as const
 /** The legacy authoring fields of each tool: everything a chart document says in its own terms. */
-export const LEGACY_FIELDS: Readonly<Record<ChartTool, readonly string[]>> = {
+const LEGACY_FIELDS: Readonly<Record<ChartTool, readonly string[]>> = {
   render: ["spec", "engine", "data", ...AUTHORING],
   validate: ["spec", "engine", "data", ...AUTHORING],
   quick: ["type", "data", "x", "y", "color", "size", "aggregate", "sort", "temporal", "xTitle", "yTitle", "bins", ...AUTHORING],
@@ -138,7 +138,7 @@ async function namedTheme(env: DocumentEnvironment, name: string): Promise<Captu
 }
 
 /** The theme drawn: the captured base, with the document's authored token overrides on top. */
-export function effectiveTheme(base: ThemeTokens, overrides: unknown): ThemeTokens {
+function effectiveTheme(base: ThemeTokens, overrides: unknown): ThemeTokens {
   if (!overrides || typeof overrides !== "object" || !Object.keys(overrides).length) return base
   return mergeTokens(base, overrides as ThemeOverrides)
 }
@@ -211,7 +211,7 @@ export async function resolveFresh(env: DocumentEnvironment, raw: unknown, optio
  * read, then the envelope parsed by the document core (canonical copy, size and depth bounds, the revision recomputed
  * and compared with expectedRevision). Shared with any later revision tool, so replay and update check alike.
  */
-export async function readArtifact(env: DocumentEnvironment, documentPath: string, expectedRevision?: string): Promise<{ artifact: ChartArtifactV1; path: string }> {
+async function readArtifact(env: DocumentEnvironment, documentPath: string, expectedRevision?: string): Promise<{ artifact: ChartArtifactV1; path: string }> {
   if (expectedRevision !== undefined && !isDigest(expectedRevision)) throw new ChartsError("DOCUMENT_INVALID", `expectedRevision ${JSON.stringify(expectedRevision).slice(0, 90)} is not a revision.`, "Pass the revision a previous call returned: sha256: and 64 lowercase hex digits.", "/expectedRevision")
   const at = (error: unknown): never => {
     if (error instanceof ChartsError && !error.path) throw new ChartsError(error.code, error.detail, error.hint, "/documentPath")
@@ -346,7 +346,7 @@ export async function legacyDocument(env: DocumentEnvironment, tool: ChartTool, 
 export type DocumentFormat = Format | "document"
 
 /** Interaction presets that only a live view can carry. An omitted tooltip never asks for HTML; an explicit one does. */
-export function interactiveRequests(settings: EffectiveSettings): string[] {
+function interactiveRequests(settings: EffectiveSettings): string[] {
   const explicit = new Set(settings.explicitInteractions ?? [])
   const i = settings.interactions
   if (!i) return []
@@ -451,7 +451,7 @@ export function issueMapper(resolved: ResolvedDocument): (issue: Issue) => Issue
 }
 
 /** The most diagnostics a result carries; the full list is in the text. */
-export const DIAGNOSTICS_MAX = 50
+const DIAGNOSTICS_MAX = 50
 
 const runtimeDigests = new Map<string, Record<"browser/vega.js" | "browser/echarts.js" | "resvg.wasm", string>>()
 /** Digests of the runtime assets that end up in outputs; a missing asset gets a stable marker digest. */

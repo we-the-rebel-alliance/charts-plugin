@@ -27,7 +27,6 @@ describe(`the Charts RPC on stock ${TESTED_HOST}`, () => {
   let reader = ""
   let writer = ""
   let locked = ""
-  let asking = ""
   let readonly = ""
 
   beforeAll(async () => {
@@ -37,7 +36,6 @@ describe(`the Charts RPC on stock ${TESTED_HOST}`, () => {
     reader = await session(host, "reader")
     writer = await session(host, "writer")
     locked = await session(host, "locked")
-    asking = await session(host, "asking")
     readonly = await session(readonlyHost, "writer")
   }, 240_000)
 

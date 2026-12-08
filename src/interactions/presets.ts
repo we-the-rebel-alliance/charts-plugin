@@ -13,18 +13,18 @@ import type { InteractionDefaults } from "../document/defaults.js"
 export type PresetName = keyof InteractionDefaults
 
 /** The persistent selections: each needs the HTML runtime, and each has its own clear control. */
-export const PERSISTENT = ["legend", "zoom", "brush"] as const
+const PERSISTENT = ["legend", "zoom", "brush"] as const
 
 /** Whether an effective setting is a live behaviour (anything but the off/static/none value). */
 const OFF: Readonly<Record<PresetName, string>> = { tooltip: "off", legend: "static", zoom: "none", brush: "none" }
-export const isActive = (name: PresetName, value: string | undefined) => value !== undefined && value !== OFF[name]
+const isActive = (name: PresetName, value: string | undefined) => value !== undefined && value !== OFF[name]
 
 /**
  * The allowed combinations of persistent presets. Tooltip combines with everything. Legend highlight combines with x
  * zoom (temporal line and area) and with the interval brush (scatter and bubble); zoom and brush are never offered on
  * the same recipe, so they never combine.
  */
-export const ALLOWED_COMBINATIONS: readonly (readonly PresetName[])[] = [["legend", "zoom"], ["legend", "brush"]]
+const ALLOWED_COMBINATIONS: readonly (readonly PresetName[])[] = [["legend", "zoom"], ["legend", "brush"]]
 
 /** INTERACTION_UNSUPPORTED for a combination no recipe offers (zoom with brush), with the allowed alternatives. */
 export function combinationIssues(effective: Partial<InteractionDefaults>): Issue[] {
@@ -69,7 +69,7 @@ export function interactionReport(effective: InteractionDefaults, explicit: read
 }
 
 /** Why HTML is needed: each persistent preset that is on, and a tooltip the author asked for by name. */
-export function htmlReasons(effective: InteractionDefaults, explicit: readonly PresetName[]): string[] {
+function htmlReasons(effective: InteractionDefaults, explicit: readonly PresetName[]): string[] {
   const reasons: string[] = PERSISTENT.filter(name => isActive(name, effective[name])).map(name => `interactions.${name} is ${effective[name]}`)
   if (explicit.includes("tooltip") && effective.tooltip === "auto") reasons.push("interactions.tooltip is set to auto")
   return reasons

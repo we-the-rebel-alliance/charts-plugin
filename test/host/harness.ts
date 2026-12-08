@@ -17,7 +17,7 @@ const STOCK_ROOT = process.env.OPENCODE_STOCK_ROOT
 const platform = `@opencode/cli-${process.platform}-${process.arch}`
 
 /** Every stock binary's path: the environment first, then the stock root, if one is set. */
-export function binary(version: string): string {
+function binary(version: string): string {
   const override = process.env[`OPENCODE_BIN_${version.replaceAll(".", "_")}`]
   if (override) return override
   if (STOCK_ROOT === undefined) throw new Error(`stock OpenCode ${version} is missing: set OPENCODE_BIN_${version.replaceAll(".", "_")} or OPENCODE_STOCK_ROOT`)
@@ -25,7 +25,7 @@ export function binary(version: string): string {
 }
 
 /** The plugin under test: this repository, built, loaded by path. */
-export const PLUGIN_DIR = resolve(import.meta.dir, "..", "..")
+const PLUGIN_DIR = resolve(import.meta.dir, "..", "..")
 
 function freePort(): Promise<number> {
   return new Promise((resolvePort, reject) => {

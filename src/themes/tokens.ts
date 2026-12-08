@@ -3,20 +3,12 @@ import { GEIST, GEIST_MONO, MONO, SANS } from "../constants.js"
 import type { HostThemeSeed } from "./seed.js"
 
 export {
-  deltaEok,
-  deltaEokCvd,
   derivePairedTheme,
   deriveThemeFromSeed,
-  HostThemeSeedSchema,
   normaliseCssColor,
   normaliseThemeColors,
   parseHostThemeSeed,
-  seedModeOf,
-  themeNameFrom,
-  type DeriveThemeOptions,
   type HostThemeSeed,
-  type PairedTheme,
-  type PairedThemeInput,
 } from "./seed.js"
 
 /**
@@ -101,15 +93,13 @@ export type ThemeOverrides = Deep<ThemeTokens> & {
   variants?: { light?: ThemeOverrides; dark?: ThemeOverrides }
 }
 
-export const ThemeOverridesSchema: z.ZodType<ThemeOverrides> = z.looseObject({}).describe("Theme tokens to override, on top of `extends` (default light).") as never
-
 // Palettes from published colour-vision-deficiency-safe sets:
 // Paul Tol "bright" (https://personal.sron.nl/~pault/), Okabe & Ito (2008), ColorBrewer RdBu and viridis.
-export const TOL_BRIGHT = ["#4477AA", "#EE6677", "#228833", "#CCBB44", "#66CCEE", "#AA3377", "#BBBBBB"]
+const TOL_BRIGHT = ["#4477AA", "#EE6677", "#228833", "#CCBB44", "#66CCEE", "#AA3377", "#BBBBBB"]
 // Okabe–Ito without its yellow (1.3:1 on white), which is swapped for Tol's wine.
-export const OKABE_ITO = ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#56B4E9", "#D55E00", "#882255", "#000000"]
-export const OKABE_ITO_DARK = ["#56B4E9", "#E69F00", "#009E73", "#CC79A7", "#F0E442", "#D55E00", "#0072B2", "#BBBBBB"]
-export const TOL_HIGH_CONTRAST = ["#004488", "#DDAA33", "#BB5566", "#000000", "#777777"]
+const OKABE_ITO = ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#56B4E9", "#D55E00", "#882255", "#000000"]
+const OKABE_ITO_DARK = ["#56B4E9", "#E69F00", "#009E73", "#CC79A7", "#F0E442", "#D55E00", "#0072B2", "#BBBBBB"]
+const TOL_HIGH_CONTRAST = ["#004488", "#DDAA33", "#BB5566", "#000000", "#777777"]
 /**
  * The lowest stop stands 1.24:1 off white, so a heatmap's first bin is a visible step on the canvas rather than a
  * near-white swatch indistinguishable from the paper; the family and its ordering are unchanged above it.
@@ -119,10 +109,10 @@ export const BLUES = ["#DDE8F6", "#C6DAF0", "#AFC8E6", "#86ABD7", "#5E8DC6", "#3
  * BLUES for a dark canvas: the same blue family as light's ramp, with the lightness turned round, so on either theme
  * more is more salient (darker on white, brighter on near-black) and the lowest value still stands off the canvas.
  */
-export const BLUES_DARK = ["#1E3550", "#24476E", "#2C5D8E", "#3874AD", "#4E8DC6", "#6FA8D8", "#97C3E6", "#C6DEF2"]
-export const VIRIDIS = ["#440154", "#46337E", "#365C8D", "#277F8E", "#1FA187", "#4AC16D", "#A0DA39", "#FDE725"]
-export const RDBU = ["#2166AC", "#4393C3", "#92C5DE", "#D1E5F0", "#F7F7F7", "#FDDBC7", "#F4A582", "#D6604D", "#B2182B"]
-export const RDBU_DARK = ["#4393C3", "#3A6E99", "#2E4C66", "#2A3340", "#262A31", "#4A3530", "#86493C", "#C0604D", "#F4A582"]
+const BLUES_DARK = ["#1E3550", "#24476E", "#2C5D8E", "#3874AD", "#4E8DC6", "#6FA8D8", "#97C3E6", "#C6DEF2"]
+const VIRIDIS = ["#440154", "#46337E", "#365C8D", "#277F8E", "#1FA187", "#4AC16D", "#A0DA39", "#FDE725"]
+const RDBU = ["#2166AC", "#4393C3", "#92C5DE", "#D1E5F0", "#F7F7F7", "#FDDBC7", "#F4A582", "#D6604D", "#B2182B"]
+const RDBU_DARK = ["#4393C3", "#3A6E99", "#2E4C66", "#2A3340", "#262A31", "#4A3530", "#86493C", "#C0604D", "#F4A582"]
 const GREYS = ["#F5F5F5", "#D9D9D9", "#BDBDBD", "#969696", "#737373", "#525252", "#252525"]
 
 const common = {

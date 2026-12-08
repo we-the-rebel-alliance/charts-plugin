@@ -14,8 +14,8 @@ import { initPng } from "../png.js"
 
 /** Frames per file, and the size of a frame: more than this is a video, not a chart. */
 export const MAX_GIF_FRAMES = 60
-export const MAX_GIF_WIDTH = 1280
-export const MAX_GIF_HEIGHT = 960
+const MAX_GIF_WIDTH = 1280
+const MAX_GIF_HEIGHT = 960
 
 export interface GifOptions {
   /** Zoom applied before the caps, as a PNG's scale is. */
@@ -59,7 +59,7 @@ function clamp(value: number, low: number, high: number): number {
 }
 
 /** SVG text as resvg draws it: the same font files and fallbacks the PNG output uses. */
-function rasterise(packageRoot: string, svg: string, fonts: FontBook, scale: number, defaultFamily: string) {
+function rasterise(svg: string, fonts: FontBook, scale: number, defaultFamily: string) {
   const resvg = new Resvg(svg, {
     fitTo: { mode: "zoom", value: scale },
     font: { fontBuffers: fonts.buffersFor(svg, defaultFamily), loadSystemFonts: false, defaultFontFamily: defaultFamily, sansSerifFamily: defaultFamily, monospaceFamily: "JetBrains Mono" } as never,
@@ -92,9 +92,9 @@ export async function renderSvgFramesToGif(packageRoot: string, svgFrames: reado
   // The final frame sets the size and the palette: it is the most complete drawing, so the earlier frames borrow its
   // colours, and one global colour table keeps the file small.
   const lastSvg = svgFrames[svgFrames.length - 1]!
-  const measured = rasterise(packageRoot, lastSvg, fonts, 1, defaultFamily)
+  const measured = rasterise(lastSvg, fonts, 1, defaultFamily)
   const scale = Math.min(options.scale ?? 1, MAX_GIF_WIDTH / measured.width, MAX_GIF_HEIGHT / measured.height)
-  const last = scale === 1 ? measured : rasterise(packageRoot, lastSvg, fonts, scale, defaultFamily)
+  const last = scale === 1 ? measured : rasterise(lastSvg, fonts, scale, defaultFamily)
   const width = Math.max(1, last.width), height = Math.max(1, last.height)
   const { GIFEncoder, quantize, applyPalette } = await gifenc()
   const palette = quantize(last.pixels, 256, { format: "rgb565" })
@@ -107,7 +107,7 @@ export async function renderSvgFramesToGif(packageRoot: string, svgFrames: reado
     first = false
   }
   for (const svg of svgFrames) {
-    const raster = first && svg === lastSvg && scale === 1 ? measured : rasterise(packageRoot, svg, fonts, scale, defaultFamily)
+    const raster = first && svg === lastSvg && scale === 1 ? measured : rasterise(svg, fonts, scale, defaultFamily)
     if (raster.width !== width || raster.height !== height) throw new ChartsError("SIZE_INVALID", `A GIF's frames must all be the same size: one is ${raster.width}×${raster.height}, another ${width}×${height}.`, "Draw every frame at one size, as the timeline and reveal builders do.")
     push(raster.pixels)
   }

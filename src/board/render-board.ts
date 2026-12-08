@@ -71,7 +71,7 @@ const px = (value: number) => String(Math.round(value * 100) / 100)
 const isObject = (value: unknown): value is Json => !!value && typeof value === "object" && !Array.isArray(value)
 
 /** The row marker a panel spec carries where its rows go: the page swaps it for the dataset's rows. */
-export const BOARD_ROWS = "__boardRows"
+const BOARD_ROWS = "__boardRows"
 const rowMarker = () => [{ [BOARD_ROWS]: true }]
 
 /**
@@ -339,7 +339,7 @@ interface DrawnPanel {
   readonly chart: { width: number; height: number }
 }
 
-async function drawChartPanel(pen: Pen, env: Environment, placement: Placement, rows: readonly Row[], fonts: readonly FontResource[], theme: ThemeTokens, locale: ReturnType<typeof resolveLocale>, document: BoardDocument): Promise<DrawnPanel> {
+async function drawChartPanel(env: Environment, placement: Placement, rows: readonly Row[], fonts: readonly FontResource[], theme: ThemeTokens, document: BoardDocument): Promise<DrawnPanel> {
   const panel = placement.panel
   const headerHeight = panel.subtitle ? HEADER_HEIGHT + 14 : HEADER_HEIGHT - 8
   const chartWidth = Math.round(placement.width - 24)
@@ -637,7 +637,7 @@ export async function renderBoard(input: unknown, env: Environment, write = true
   const drawn = await Promise.all(placements.map(async placement => {
     const rows = cube.filtered[placement.panel.dataset] ?? []
     try {
-      return await drawChartPanel(pen, env, placement, rows, custom, theme, locale, document)
+      return await drawChartPanel(env, placement, rows, custom, theme, document)
     } catch (error) {
       if (error instanceof ChartsError) throw new ChartsError(error.code, `Panel "${placement.panel.id}": ${error.detail}`, error.hint, `/panels/${placement.index}`)
       throw error

@@ -71,8 +71,4 @@ export const DiagramSpecSchema = z
   })
 
 export type DiagramNode = z.infer<typeof DiagramNodeSchema>
-export type DiagramEdge = z.infer<typeof DiagramEdgeSchema>
-export type DiagramGroup = z.infer<typeof DiagramGroupSchema>
-export type FishboneCategory = z.infer<typeof FishboneCategorySchema>
 export type DiagramSpec = z.infer<typeof DiagramSpecSchema>
-export type DiagramKind = NonNullable<DiagramSpec["kind"]>

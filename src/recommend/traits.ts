@@ -10,7 +10,7 @@
  */
 
 /** The closed vocabulary of things a chart can be for. */
-export const TASKS = [
+const TASKS = [
   "change_over_time",
   "compare_magnitude",
   "rank",
@@ -25,7 +25,7 @@ export const TASKS = [
 export type Task = (typeof TASKS)[number]
 
 /** What a chart needs from the data. One role is met by one profiled column. */
-export const ROLES = ["measure", "measure2", "dimension", "temporal", "series", "part", "size", "key", "parent", "source", "target", "location", "open", "close"] as const
+const ROLES = ["measure", "measure2", "dimension", "temporal", "series", "part", "size", "key", "parent", "source", "target", "location", "open", "close"] as const
 export type Role = (typeof ROLES)[number]
 
 export type Medium = "analysis" | "report" | "presentation" | "paper"

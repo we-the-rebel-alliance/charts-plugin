@@ -14,7 +14,7 @@ const V = vega as unknown as {
 
 let metricsInstalled: FontBook | undefined
 /** Vega measures every label with the bundled font tables (vega's documented hook for a user text-metrics function). */
-export function installMetrics(fonts: FontBook) {
+function installMetrics(fonts: FontBook) {
   if (metricsInstalled === fonts) return
   installWordcloud(fonts)
   V.textMetrics.width = (item, text) => {

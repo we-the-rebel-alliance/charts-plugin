@@ -10,7 +10,7 @@ GitHub-hosted runner.
 | Job | Runs on | Does |
 |---|---|---|
 | `plugin` | `boxd-public` | Calls `reusable-plugin-ci.yml` at the reviewed commit: `check` (lint, typecheck, the committed `dist/`, the unit tests, `plugin-kit check` and the generated docs check), `docs` (`mkdocs build --strict`), `actionlint` and `install` (the OpenCode smoke test). Its checks report as `plugin / check`, `plugin / docs`, `plugin / actionlint`, `plugin / install` and `plugin / ci`. |
-| `suites` | `boxd-public` | Runs the stages the reusable `check` does not: the recorded fixture, the browser, the evals, the host suite on the stock 2.4.5 binary, and the pack test. |
+| `suites` | `boxd-public` | Runs the stages the reusable `check` and the `brand` job do not: the recorded fixture, the browser, the evals, the host suite on the stock 2.4.5 binary, and the pack test. |
 | `generated` | `boxd-public` | Runs `npm run bundle` and proves `dist/`, `THIRD_PARTY_NOTICES.md` and `licenses/` are what the build writes. |
 | `docs` | `boxd-public` | Builds the site with `mkdocs build --strict` and proves it carries OpenMono and Inter and asks no font host. |
 | `actionlint` | `boxd-public` | Lints every workflow against the organisation's runner labels. |

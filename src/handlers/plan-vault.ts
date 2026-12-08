@@ -13,9 +13,9 @@ import type { PlanSink } from "../pipeline.js"
  */
 
 /** How long a staged plan is kept: the contract's own plan lifetime. */
-export const STAGED_PLAN_TTL_MS = 15 * 60_000
+const STAGED_PLAN_TTL_MS = 15 * 60_000
 /** The most one staged plan may hold: a cap on a process's memory, not the contract's 64 KB answer cap. */
-export const STAGED_PLAN_MAX_BYTES = 64 * 1024 * 1024
+const STAGED_PLAN_MAX_BYTES = 64 * 1024 * 1024
 
 type StagedWrite =
   | { readonly kind: "flat"; readonly outDir: string; readonly artifacts: readonly Artifact[] }

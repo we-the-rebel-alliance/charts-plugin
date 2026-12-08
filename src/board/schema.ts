@@ -29,12 +29,7 @@ const BOARD_ENGINES = ["vega-lite", "vega", "echarts"] as const
 const BOARD_QUICK_TYPES = ["bar", "line", "area", "point", "scatter", "arc", "pie", "donut", "heatmap", "rect", "tick"] as const
 const BOARD_DATA_FORMATS = ["csv", "tsv", "json", "jsonl", "parquet"] as const
 
-type BoardControl = (typeof BOARD_CONTROLS)[number]
 export type BoardAggregate = (typeof BOARD_AGGREGATES)[number]
-type BoardFormat = (typeof BOARD_FORMATS)[number]
-type BoardEngine = (typeof BOARD_ENGINES)[number]
-type BoardQuickType = (typeof BOARD_QUICK_TYPES)[number]
-type BoardDataFormat = (typeof BOARD_DATA_FORMATS)[number]
 
 const RowSchema = z.record(z.string(), z.unknown())
 const TransformStep = z.record(z.string(), z.unknown())
@@ -177,15 +172,9 @@ export const BoardDocumentSchema = z.strictObject({
   panels: z.array(BoardPanelSchema).min(1).max(40),
 })
 
-export type BoardOption = z.infer<typeof BoardOptionSchema>
-type BoardDataset = z.infer<typeof BoardDatasetSchema>
 export type BoardFilter = z.infer<typeof BoardFilterSchema>
 export type BoardKpi = z.infer<typeof BoardKpiSchema>
-type BoardTab = z.infer<typeof BoardTabSchema>
-type BoardQuick = z.infer<typeof BoardQuickSchema>
-type BoardChart = z.infer<typeof BoardChartSchema>
 export type BoardTable = z.infer<typeof BoardTableSchema>
-type BoardTableColumn = z.infer<typeof BoardTableColumnSchema>
 export type BoardPanel = z.infer<typeof BoardPanelSchema>
 export type BoardDocument = z.infer<typeof BoardDocumentSchema>
 

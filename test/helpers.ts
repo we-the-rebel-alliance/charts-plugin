@@ -28,7 +28,7 @@ export const portable = (svg: string) =>
 export const BOARD_LOCALE: BoardLocale = { id: "en-US", number: { decimal: ".", thousands: ",", grouping: [3], currency: ["$", ""] } }
 
 export const BOARD_REGIONS = ["North", "South", "East", "West"]
-export const BOARD_SEGMENTS = ["Consumer", "Enterprise", "SMB"]
+const BOARD_SEGMENTS = ["Consumer", "Enterprise", "SMB"]
 export const BOARD_MONTHS = ["2026-01-01", "2026-02-01", "2026-03-01", "2026-04-01", "2026-05-01", "2026-06-01"]
 
 /** Six months of sales across four regions and three segments, the rows every board test reads. */

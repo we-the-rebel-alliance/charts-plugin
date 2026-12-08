@@ -97,7 +97,7 @@ export async function replayArtifact(given: ChartArtifactV1, transform: Transfor
 }
 
 /** Authored values over captured defaults. */
-export function effectiveSettings(artifact: ChartArtifactV1): EffectiveSettings {
+function effectiveSettings(artifact: ChartArtifactV1): EffectiveSettings {
   const doc = artifact.document, defaults = artifact.captured.defaults
   const base = { locale: doc.locale ?? defaults.locale!, seed: doc.seed ?? defaults.seed!, theme: artifact.captured.theme }
   if (doc.chart.kind !== "recipe") return base

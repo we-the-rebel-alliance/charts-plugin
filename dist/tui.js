@@ -10027,7 +10027,7 @@ function renderBrailleChart(model, width, height, ansi) {
   return lines;
 }
 __name(renderBrailleChart, "renderBrailleChart");
-function renderSparkline(model, width, height, ansi) {
+function renderSparkline(model, width, ansi) {
   const points = model.series[0]?.points ?? [];
   const lines = headerLines(model, width, ansi);
   if (!points.length) return [...lines, paint("No data", "dim", ansi)];
@@ -10057,7 +10057,7 @@ function renderPie(model, width, height, ansi) {
   const shares = positive.map((point) => total === 0 ? 0 : point.y / total);
   let filled = 0;
   let strip = "";
-  shares.forEach((share, index) => {
+  shares.forEach((_share, index) => {
     const end = Math.round(shares.slice(0, index + 1).reduce((sum, part) => sum + part, 0) * stripWidth);
     const cells = Math.max(0, end - filled);
     filled += cells;
@@ -10136,7 +10136,7 @@ function renderTerminalChart(spec, options = {}) {
   const ansi = options.ansi ?? spec.ansi ?? false;
   const fallbackHeight = model.type === "bar" || model.type === "horizontal_bar" ? 30 : model.type === "table" ? 24 : model.type === "sparkline" ? 4 : 14;
   const height = Math.max(3, Math.min(60, Math.floor(options.height ?? spec.height ?? fallbackHeight)));
-  const lines = model.type === "table" ? renderTable(model, width, height, ansi) : model.type === "sparkline" ? renderSparkline(model, width, height, ansi) : model.type === "pie" || model.type === "donut" ? renderPie(model, width, height, ansi) : model.type === "line" || model.type === "multi_line" || model.type === "area" || model.type === "scatter" ? renderBrailleChart(model, width, height, ansi) : renderBars(model, width, height, ansi);
+  const lines = model.type === "table" ? renderTable(model, width, height, ansi) : model.type === "sparkline" ? renderSparkline(model, width, ansi) : model.type === "pie" || model.type === "donut" ? renderPie(model, width, height, ansi) : model.type === "line" || model.type === "multi_line" || model.type === "area" || model.type === "scatter" ? renderBrailleChart(model, width, height, ansi) : renderBars(model, width, height, ansi);
   return lines.map((line) => {
     if (textWidth(line) <= width) return line;
     return clip(stripAnsi(line), width);
@@ -10356,7 +10356,6 @@ function setupView(context) {
 __name(setupView, "setupView");
 var tui_default = Plugin.define({ id: `${PLUGIN_ID}.tui`, setup: setupView });
 export {
-  chartBlockWidth,
   tui_default as default,
   setupView,
   viewMessage

@@ -35,7 +35,7 @@ function refuse(path: readonly (string | number)[], what: string): never {
 }
 
 /** Levels a whole document or artifact adds above a row or a spec (envelope, document, chart, data, rows, row…). */
-export const NESTING_ALLOWANCE = 8
+const NESTING_ALLOWANCE = 8
 /** The deepest a whole document or artifact may nest: each row or spec within it is held to LIMITS.depth. */
 export const DOCUMENT_DEPTH = LIMITS.depth + NESTING_ALLOWANCE
 

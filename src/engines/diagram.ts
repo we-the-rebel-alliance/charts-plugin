@@ -1,4 +1,3 @@
-import * as z from "zod"
 import { parseMermaid, renderMermaidASCII, renderMermaidSVG } from "beautiful-mermaid"
 import { MONO, SANS } from "../constants.js"
 import { ChartsError, pointer, type Issue } from "../errors.js"
@@ -6,7 +5,7 @@ import type { FontBook } from "../fonts.js"
 import { accessible } from "../svg.js"
 import { inkOn } from "../themes/palette.js"
 import type { ThemeTokens } from "../themes/tokens.js"
-import { attr, isUserColour, USER_COLOUR_MESSAGE, USER_COLOUR_PATTERN, userColourHex } from "../themes/user-colour.js"
+import { attr, userColourHex } from "../themes/user-colour.js"
 import { mixColour, withAlpha } from "./table.js"
 
 /**
@@ -25,7 +24,7 @@ import { mixColour, withAlpha } from "./table.js"
 // ---------------------------------------------------------------------------------------------------------------
 // The spec, in its own module (the tool schemas read it without loading the Mermaid layout).
 
-import { DiagramSpecSchema, type DiagramEdge, type DiagramKind, type DiagramNode, type DiagramSpec, type FishboneCategory } from "./diagram-schema.js"
+import { DiagramSpecSchema, type DiagramNode, type DiagramSpec } from "./diagram-schema.js"
 export * from "./diagram-schema.js"
 
 export interface DiagramRenderOptions {
@@ -405,7 +404,7 @@ function mermaidOptions(theme: ThemeTokens) {
  * every CSS variable in an attribute becomes the theme token it stood for (an SVG rasteriser resolves neither), and the
  * bundled families are named instead. The markup between the root tags is returned with the drawing's own size.
  */
-export function sanitiseMermaidSvg(raw: string, theme: ThemeTokens): { inner: string; width: number; height: number } {
+function sanitiseMermaidSvg(raw: string, theme: ThemeTokens): { inner: string; width: number; height: number } {
   const open = /<svg\b([^>]*)>/.exec(raw)
   if (!open) throw new ChartsError("RENDER_FAILED", "The Mermaid renderer returned no SVG element.", "Check the dsl and render again.")
   const attrs = open[1] ?? ""

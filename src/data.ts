@@ -74,7 +74,7 @@ export interface ParsedData {
 }
 
 /** The format a file is read as: data.format when given, otherwise its extension. */
-export function dataFormatOf(path: string, format?: DataInput["format"]): DataFormat | undefined {
+function dataFormatOf(path: string, format?: DataInput["format"]): DataFormat | undefined {
   return format ?? FORMATS[extname(path).toLowerCase()]
 }
 

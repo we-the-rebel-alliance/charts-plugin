@@ -16,7 +16,7 @@ export function parseColor(value: string): [number, number, number] | undefined 
 }
 
 /** WCAG 2.x relative luminance. */
-export function luminance([r, g, b]: [number, number, number]) {
+function luminance([r, g, b]: [number, number, number]) {
   const lin = (c: number) => { const s = c / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4 }
   return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
 }

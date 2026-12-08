@@ -247,6 +247,9 @@ describe("the docs set", () => {
     expect(deploy.steps?.some(step => step.uses?.startsWith("actions/deploy-pages@") === true)).toBe(true)
     expect(text).toMatch(/push:\s*\n\s*branches:\s*\n\s*- master/)
     expect(text).toContain("workflow_dispatch:")
+    // The `boxd-public` runner intercepts TLS; every Pages action trusts its CA through this variable, and only an
+    // Ubuntu runner has the file, so a path Node cannot read is what an elsewhere runner gets.
+    expect((parse(text) as { env?: Record<string, string> }).env).toEqual({ NODE_EXTRA_CA_CERTS: "/etc/ssl/certs/ca-certificates.crt" })
   })
 
   test("README installs from a release tag, never from an untagged branch", () => {
