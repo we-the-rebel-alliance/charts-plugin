@@ -39,7 +39,7 @@ function handlers(asserts: { action: string; resources: string[] }[] = []) {
   return createHandlers({
     manifest,
     version,
-    hostVersion: "2.4.1",
+    hostVersion: "2.4.5",
     packageRoot,
     workspace: { directory: ws.dir, projectDirectory: ws.dir },
     options: options({ theme: "light" }),
@@ -105,13 +105,13 @@ describe("the status answer", () => {
     expect(status).toEqual({
       name: "charts",
       version,
-      host: { version: "2.4.1", range: ">=2.4.1 <2.5.0", tested: ["2.4.1"] },
+      host: { version: "2.4.5", range: ">=2.4.1 <2.5.0", tested: ["2.4.5"] },
       state: "ready",
       accounts: [],
       unguardedAgents: ["reviewer"],
       nextStep: null,
     })
-    expect(status).toEqual(statusAnswer({ manifest, version, hostVersion: "2.4.1", accounts: [], unguardedAgents: { ok: true, agents: ["reviewer"] } }) as unknown as Record<string, unknown>)
+    expect(status).toEqual(statusAnswer({ manifest, version, hostVersion: "2.4.5", accounts: [], unguardedAgents: { ok: true, agents: ["reviewer"] } }) as unknown as Record<string, unknown>)
   })
 
   test("an unreadable agent list is unknown, never zero: error, with one redacted next step", async () => {

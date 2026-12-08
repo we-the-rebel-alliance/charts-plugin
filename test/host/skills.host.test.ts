@@ -1,5 +1,5 @@
 // The skills load only because the plugin registers them with `ctx.skill.transform`; the contract's `register` does
-// not. This test asks the real stock 2.4.1 server for its skills and checks that exactly the package's own two are
+// not. This test asks the real stock 2.4.5 server for its skills and checks that exactly the package's own two are
 // there. It runs in the host stage, which installs the stock binary.
 import { afterAll, beforeAll, describe, expect, test } from "bun:test"
 import { existsSync, readFileSync, readdirSync } from "node:fs"
@@ -22,7 +22,7 @@ describe(`the skills on stock ${TESTED_HOST}`, () => {
   test("GET /api/skill lists exactly the skills the package ships", async () => {
     expect(SHIPPED).toEqual(["charts", "charts-cookbook"])
     // The host's project is the harness's empty temp project, not this repository: a project's own skills/ directory
-    // is discovered by OpenCode 2.4.1, and none may stand in for the plugin's registration.
+    // is discovered by OpenCode 2.4.5, and none may stand in for the plugin's registration.
     expect(host.a).not.toBe(ROOT)
     expect(existsSync(join(host.a, "skills"))).toBe(false)
     const response = await host.api("GET", "/api/skill", undefined, host.a)

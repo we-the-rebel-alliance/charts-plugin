@@ -33,7 +33,7 @@ const stages = {
   // The evals: every catalogue example renders to a checked picture, and the advice passes its gates against the
   // committed baseline. Both are deterministic and need no model.
   evals: () => run("bun", ["eval/run.ts", join(root, ".eval", "render")]) || run("bun", ["eval/recommend.ts", join(root, ".eval", "recommend")]),
-  // The host suite: the built plugin on the stock 2.4.1 binary, from OPENCODE_BIN_2_4_1 or $OPENCODE_STOCK_ROOT/2.4.1.
+  // The host suite: the built plugin on the stock 2.4.5 binary, from OPENCODE_BIN_2_4_5 or $OPENCODE_STOCK_ROOT/2.4.5.
   // A missing binary is skipped with a line on a laptop and fails in CI, where a release that did not run is not evidence.
   host: () => run("bun", ["test", "./test/host"]),
   pack: () => run("bun", ["test", "./test/pack"]),

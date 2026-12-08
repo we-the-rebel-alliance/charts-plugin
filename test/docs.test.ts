@@ -33,7 +33,7 @@ const CONTRACT = ["For", "Not for", "Publishes", "Consumes", "Run by"]
 
 /** The organisation's reusable workflows, and the commit reviewed for this repository. */
 const REUSABLE = "we-the-rebel-alliance/.github/.github/workflows"
-const REUSABLE_COMMIT = "494b0603415be54b4028b4c33e4f64b1a3d98266"
+const REUSABLE_COMMIT = "9845d9676dc7424f09171cec82ebefa97e77b88a"
 
 const prose = (text: string) => text.replace(/```[\s\S]*?```/g, "").replace(/`[^`\n]*`/g, "")
 
@@ -292,8 +292,8 @@ describe("the docs set", () => {
 })
 
 describe("the tested hosts", () => {
-  test("every \"tested on\" list is TESTED_HOSTS, which is 2.4.1 alone", () => {
-    expect([...TESTED_HOSTS]).toEqual(["2.4.1"])
+  test("every \"tested on\" list is TESTED_HOSTS, which is 2.4.5 alone", () => {
+    expect([...TESTED_HOSTS]).toEqual(["2.4.5"])
     expect(TESTED_HOST).toBe(TESTED_HOSTS[0]!)
     expect(HOST_RANGE).toBe(manifest.plugin.host.opencode)
     const expected = TESTED_HOSTS.join(", ")

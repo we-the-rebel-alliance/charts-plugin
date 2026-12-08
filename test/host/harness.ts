@@ -11,7 +11,7 @@ import { join, resolve } from "node:path"
 import { randomBytes, randomUUID } from "node:crypto"
 
 /** The one OpenCode release this repository tests: `TESTED_HOSTS` in `src/status.ts` is the list it reports. */
-export const TESTED_HOST = "2.4.1"
+export const TESTED_HOST = "2.4.5"
 /** A folder holding one `<version>/node_modules` tree of stock releases, when the environment names one. */
 const STOCK_ROOT = process.env.OPENCODE_STOCK_ROOT
 const platform = `@opencode/cli-${process.platform}-${process.arch}`
