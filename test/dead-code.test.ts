@@ -1,7 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import { spawnSync } from "node:child_process"
-import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs"
-import { tmpdir } from "node:os"
+import { mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs"
 import { join, relative } from "node:path"
 import { ROOT } from "./helpers.ts"
 
@@ -39,14 +38,17 @@ describe("the typecheck refuses dead code", () => {
   })
 
   test("the repository's tsconfig stops on an unused local and an unused parameter", () => {
-    // A temporary config extends the repository's own, so the options under test are the ones `npm run typecheck` uses;
-    // removing either from tsconfig.json makes this stop finding them and the test fail.
-    const dir = mkdtempSync(join(tmpdir(), "charts-dead-code-"))
-    const file = join(dir, "unused.ts")
-    const config = join(dir, "tsconfig.json")
-    writeFileSync(file, "export {}\nconst kept = 1\nconst dropped = 2\nexport function draw(value: number, spare: number) { return value + kept }\nconsole.log(draw(1, 2))\n")
+    // A temporary config extends the repository's own, so the two options under test are the ones `npm run typecheck`
+    // uses; removing either from tsconfig.json makes this stop finding them and the test fail. It sits beside the root
+    // config so the base's relative paths still resolve, and names no type library, which the fixture does not need:
+    // the two options come from the base, not from this file.
+    const dir = join(ROOT, ".tmp")
+    const config = join(dir, "dead-code.tsconfig.json")
+    const file = join(dir, "dead-code-unused.ts")
+    mkdirSync(dir, { recursive: true })
+    writeFileSync(file, "export {}\nconst kept = 1\nconst dropped = 2\nexport function draw(value: number, spare: number) { return value + kept }\nexport const drawn = draw(1, 2)\n")
     // `include: []` keeps the base config's own include list out, so only the one file is checked.
-    writeFileSync(config, JSON.stringify({ extends: join(ROOT, "tsconfig.json"), include: [], files: [file] }))
+    writeFileSync(config, JSON.stringify({ extends: "../tsconfig.json", include: [], files: ["./dead-code-unused.ts"], compilerOptions: { types: [] } }))
     try {
       const result = spawnSync(TSC, ["-p", config], { cwd: ROOT, encoding: "utf8" })
       const output = `${result.stdout}${result.stderr}`
@@ -54,7 +56,8 @@ describe("the typecheck refuses dead code", () => {
       expect(output).toContain("dropped")
       expect(output).toContain("spare")
     } finally {
-      rmSync(dir, { recursive: true, force: true })
+      rmSync(config, { force: true })
+      rmSync(file, { force: true })
     }
   }, 120_000)
 })
