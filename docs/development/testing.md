@@ -20,7 +20,7 @@ exact `playwright-core` version in `package-lock.json` pins.
 | Stage | Checks |
 |---|---|
 | `bundle` | Writes `dist/`: the entry, the lazy renderer, the worker, the TUI and the browser runtimes. |
-| `typecheck` | `tsc` over the repository. |
+| `typecheck` | `tsc` over the repository; an unused local or parameter is an error. |
 | `kit` | `plugin-kit check`: conformance T0 and T1, the doc file set, forbidden text and no bundled kit. |
 | `brand` | No product name in the docs, skills, source, tests, scripts or changelog. |
 | `record` | The conformance fixture holds no secret or personal data. |

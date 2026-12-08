@@ -101,7 +101,7 @@ export function createHandlers(parts: HandlerParts): Record<string, DeclaredHand
     const theme = name === "theme_sync" || name === "theme_clear"
     const plan = toolEntry(`plan_${name}` as ToolName)
     const commit = toolEntry(name as ToolName)
-    methods[`plan_${name}`] = theme ? themePlanHandler(name, write, plan.input, plan.description) : capturePlanHandler(name, write, vault, plan.input, plan.description)
+    methods[`plan_${name}`] = theme ? themePlanHandler(name, plan.input, plan.description) : capturePlanHandler(name, write, vault, plan.input, plan.description)
     methods[name] = theme ? themeCommitHandler(name, write, write.description, store) : captureCommitHandler(name, write, vault, commit.description)
   }
   const base = {

@@ -1,6 +1,6 @@
 import { formatLocale } from "d3-format"
 import { compactFormat, compactSpec } from "../engines/compact.js"
-import type { BoardAggregate, BoardFilter, BoardKpi, BoardOption } from "./schema.js"
+import type { BoardAggregate, BoardFilter, BoardKpi } from "./schema.js"
 
 /**
  * The board's data cube: the initial filtered rows, one value per KPI, the sparkline points, and the facet choices each

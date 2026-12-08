@@ -101,8 +101,6 @@ export type ThemeOverrides = Deep<ThemeTokens> & {
   variants?: { light?: ThemeOverrides; dark?: ThemeOverrides }
 }
 
-export const ThemeOverridesSchema: z.ZodType<ThemeOverrides> = z.looseObject({}).describe("Theme tokens to override, on top of `extends` (default light).") as never
-
 // Palettes from published colour-vision-deficiency-safe sets:
 // Paul Tol "bright" (https://personal.sron.nl/~pault/), Okabe & Ito (2008), ColorBrewer RdBu and viridis.
 export const TOL_BRIGHT = ["#4477AA", "#EE6677", "#228833", "#CCBB44", "#66CCEE", "#AA3377", "#BBBBBB"]

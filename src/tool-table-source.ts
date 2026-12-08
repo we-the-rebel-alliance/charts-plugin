@@ -1,4 +1,4 @@
-import { DESCRIPTORS, inputSchema, NAMESPACE, NAMESPACE_DESCRIPTION, type ToolName } from "./registry.js"
+import { DESCRIPTORS, inputSchema, type ToolName } from "./registry.js"
 import type { ToolTable } from "./tool-table.js"
 
 /**
@@ -8,8 +8,6 @@ import type { ToolTable } from "./tool-table.js"
  */
 export function toolTable(): ToolTable {
   return {
-    namespace: NAMESPACE,
-    namespaceDescription: NAMESPACE_DESCRIPTION,
     tools: DESCRIPTORS.map(tool => ({
       name: tool.name as ToolName,
       class: tool.class,

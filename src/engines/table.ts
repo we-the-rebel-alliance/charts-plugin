@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto"
 import * as z from "zod"
-import { MONO, SANS } from "../constants.js"
+import { SANS } from "../constants.js"
 import type { Row } from "../data.js"
 import { ChartsError, pointer, type Issue } from "../errors.js"
 import { parseFontStack, type FontBook } from "../fonts.js"
@@ -89,7 +89,6 @@ export const TableSpecSchema = z.strictObject({
 export type TableColumn = z.infer<typeof TableColumnSchema>
 export type TableSpec = z.infer<typeof TableSpecSchema>
 export type TableCellKind = z.infer<typeof CELL>
-export type TableOperation = z.infer<typeof OPERATION>
 
 export interface TableRenderOptions {
   readonly theme: ThemeTokens
@@ -895,7 +894,7 @@ export function renderTable(specInput: unknown, rowsInput: readonly Row[], optio
     }
   }
 
-  const html = tableHtml({ spec, bands, summary, widths, metrics, theme, ctx, allStats, labelOf, cellLabel, alignOf, targetOf, pattern })
+  const html = tableHtml({ spec, bands, summary, widths, metrics, theme, ctx, allStats, labelOf, cellLabel, alignOf, targetOf })
   return { svg, html, width, height, issues }
 }
 
@@ -925,7 +924,6 @@ interface HtmlInput {
   readonly cellLabel: (column: TableColumn, index: number, row: Row) => string
   readonly alignOf: (column: TableColumn) => "left" | "right" | "center"
   readonly targetOf: (column: TableColumn, row: Row) => number | undefined
-  readonly pattern: NumberPattern
 }
 
 /**
@@ -941,7 +939,7 @@ function cssFamily(family: string): string {
 }
 
 function tableHtml(input: HtmlInput): string {
-  const { spec, bands, summary, widths, metrics, theme, ctx, allStats, labelOf, cellLabel, alignOf, targetOf, pattern } = input
+  const { spec, bands, summary, widths, metrics, theme, ctx, allStats, labelOf, cellLabel, alignOf, targetOf } = input
   const digest = createHash("sha256").update(JSON.stringify({ title: spec.title ?? "", columns: spec.columns.map(column => [column.field, column.label ?? "", column.cell ?? "text"]) })).digest("hex").slice(0, 8)
   const tableId = `tbl-${digest}`
   const spannerOf = (index: number) => spec.columns[index]?.spanner

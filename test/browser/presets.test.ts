@@ -294,7 +294,7 @@ describe("responsive layout (A24)", () => {
     const seen: Json[] = []
     for (const viewport of [1024, 720, 480, 320]) {
       await p.page.setViewportSize({ width: viewport, height: 800 })
-      await p.page.waitForFunction((w) => { const host = document.getElementById("chart")!; return Number(document.documentElement.getAttribute("data-chart-width")) === Math.floor(host.clientWidth) || document.documentElement.getAttribute("data-chart-layout") === "unsatisfiable" }, viewport)
+      await p.page.waitForFunction(() => { const host = document.getElementById("chart")!; return Number(document.documentElement.getAttribute("data-chart-width")) === Math.floor(host.clientWidth) || document.documentElement.getAttribute("data-chart-layout") === "unsatisfiable" }, viewport)
       await settle(p.page)
       const state = await p.page.evaluate(() => {
         const svg = document.querySelector("#chart > div > svg")!

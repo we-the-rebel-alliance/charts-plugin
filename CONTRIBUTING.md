@@ -16,8 +16,9 @@ exact `playwright-core` version in `package-lock.json` pins.
 ## The one command
 
 `npm run lint` checks the sources with Biome, and `npm run check` runs, in order: bundle, typecheck, `plugin-kit check`,
-unit, browser, evals, host and pack. Together they are the gate for every commit: never skip, weaken or delete a stage
-to get a green run.
+the brand guard, the recorded fixture, unit, browser, evals, host and pack. Together they are the gate for every
+commit: never skip, weaken or delete a stage to get a green run. The typecheck refuses an unused local and an unused
+parameter, so a dead export or a stale import fails before a release.
 
 - `plugin-kit check` is the contract gate: T0 (the namespace line, the skill descriptions, declared tools, generated
   docs) and T1 (the built plugin on OpenCode 2.4.5, its permissions and its clean refusal of an unsupported host),

@@ -117,7 +117,7 @@ describe("portable CSS motion on any engine's SVG", () => {
   const drawings = { vega: golden("line"), echarts: renderECharts(LINE, theme, fonts, 420, 260, 3) } as const
   for (const mode of ["draw", "stagger", "entrance", "pulse"] as const) {
     test(`${mode}: keyframes, the reduced-motion rule, no script, and the same bytes twice`, () => {
-      for (const [engine, svg] of Object.entries(drawings)) {
+      for (const svg of Object.values(drawings)) {
         const out = animateSvg(svg, { mode })
         expect(out).toBe(animateSvg(svg, { mode }))
         expect(out).toContain(`@keyframes charts-${mode === "stagger" || mode === "entrance" ? "rise" : mode === "draw" ? "draw" : "pulse"}`)

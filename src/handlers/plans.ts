@@ -71,7 +71,7 @@ export function captureCommitHandler(method: string, write: MethodHandler, vault
 }
 
 /** A planning method for the two in-memory theme writes: it checks and resolves without applying. */
-export function themePlanHandler(method: "theme_sync" | "theme_clear", write: MethodHandler, input: Record<string, unknown>, description: string): MethodHandler {
+export function themePlanHandler(method: "theme_sync" | "theme_clear", input: Record<string, unknown>, description: string): MethodHandler {
   return {
     description,
     input,

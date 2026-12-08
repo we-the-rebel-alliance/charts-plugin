@@ -1,5 +1,5 @@
 import type { Json } from "../engines/common.js"
-import { hostThemeName, type HostThemeStore } from "../themes/host.js"
+import type { HostThemeStore } from "../themes/host.js"
 import { THEME_DIR } from "../themes/store.js"
 import { THEME_SYNC_INPUT, THEME_SYNC_OUTPUT } from "./theme-schemas.js"
 import type { MethodHandler } from "./types.js"

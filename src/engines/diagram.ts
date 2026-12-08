@@ -1,4 +1,3 @@
-import * as z from "zod"
 import { parseMermaid, renderMermaidASCII, renderMermaidSVG } from "beautiful-mermaid"
 import { MONO, SANS } from "../constants.js"
 import { ChartsError, pointer, type Issue } from "../errors.js"
@@ -6,7 +5,7 @@ import type { FontBook } from "../fonts.js"
 import { accessible } from "../svg.js"
 import { inkOn } from "../themes/palette.js"
 import type { ThemeTokens } from "../themes/tokens.js"
-import { attr, isUserColour, USER_COLOUR_MESSAGE, USER_COLOUR_PATTERN, userColourHex } from "../themes/user-colour.js"
+import { attr, userColourHex } from "../themes/user-colour.js"
 import { mixColour, withAlpha } from "./table.js"
 
 /**
@@ -25,7 +24,7 @@ import { mixColour, withAlpha } from "./table.js"
 // ---------------------------------------------------------------------------------------------------------------
 // The spec, in its own module (the tool schemas read it without loading the Mermaid layout).
 
-import { DiagramSpecSchema, type DiagramEdge, type DiagramKind, type DiagramNode, type DiagramSpec, type FishboneCategory } from "./diagram-schema.js"
+import { DiagramSpecSchema, type DiagramNode, type DiagramSpec } from "./diagram-schema.js"
 export * from "./diagram-schema.js"
 
 export interface DiagramRenderOptions {

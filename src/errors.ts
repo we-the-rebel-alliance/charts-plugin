@@ -220,8 +220,6 @@ export interface Issue {
   readonly fix?: string
 }
 
-export const isChartsError = (error: unknown): error is ChartsError => error instanceof ChartsError
-
 export function formatIssues(issues: readonly Issue[]): string {
   return issues.map(issue => `- [${issue.level}] ${issue.code}${issue.path ? ` at ${issue.path}` : ""}: ${issue.message}${issue.fix ? ` Fix: ${issue.fix}` : ""}`).join("\n")
 }

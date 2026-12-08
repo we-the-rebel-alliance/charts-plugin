@@ -201,8 +201,9 @@ npm run check
 ```
 
 `npm run lint` checks the sources with Biome. `npm run check` runs the full code gate: bundle, typecheck,
-`plugin-kit check`, the recorded fixture, unit, browser, evals, host and pack. [CONTRIBUTING.md](CONTRIBUTING.md)
-describes the stages, and [Testing](docs/development/testing.md) describes the browser and host suites.
+`plugin-kit check`, the brand guard, the recorded fixture, unit, browser, evals, host and pack. The typecheck refuses
+an unused local and an unused parameter. [CONTRIBUTING.md](CONTRIBUTING.md) describes the stages, and
+[Testing](docs/development/testing.md) describes the browser and host suites.
 
 ## Release
 

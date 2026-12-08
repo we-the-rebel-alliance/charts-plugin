@@ -1,4 +1,3 @@
-import { join } from "node:path"
 import { injectAnnotations, type Annotation } from "./annotations.js"
 import { applyTransforms, describeProfile, loadData, type DataInput, type Profile, type Row } from "./data.js"
 import { compactSpec, isObject, substituteThemeColours, type Json } from "./engines/common.js"

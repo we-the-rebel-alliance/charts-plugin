@@ -201,7 +201,6 @@ function documentSchema(captured: boolean) {
 
 /** The whole contract as one schema, for JSON Schema projection. Validation goes through `parseDocument`. */
 export const ChartDocumentV1Schema = documentSchema(false)
-export const CapturedDocumentV1Schema = documentSchema(true)
 export const documentJsonSchema = () => z.toJSONSchema(ChartDocumentV1Schema, { io: "input", unrepresentable: "any" }) as Record<string, unknown>
 
 // ---------------------------------------------------------------------------------------------------------------

@@ -1,7 +1,7 @@
 import { basename } from "node:path"
 import { loadData } from "./data.js"
 import { isObject, type Json } from "./engines/common.js"
-import { ChartsError, SpecInvalid, formatIssues, type Issue } from "./errors.js"
+import { ChartsError, SpecInvalid, type Issue } from "./errors.js"
 import { DocumentInvalid } from "./document/issues.js"
 import { documentFields, documentFormats, documentRequest, fitDocument, fittedIssues, issueMapper, legacyDocument, pickDelivery, resolveArtifact, resolveFresh, resolveUpdate, selectArm, type Arm, type ChartTool, type ResolvedDocument } from "./document-tool.js"
 import { PATCH_FIELDS } from "./document/patch.js"
@@ -11,7 +11,6 @@ import { renderBoard } from "./board/render-board.js"
 import { renderChart, type Environment, type RenderRequest, type RenderResult } from "./pipeline.js"
 import { quickSpec } from "./quick.js"
 import { figureJson } from "./figure.js"
-import type { ToolName } from "./registry.js"
 
 /**
  * The render core shared by the chart methods: one render path, one document resolution, one update and one board.

@@ -52,9 +52,6 @@ export const CalloutAnnotationSchema = z.strictObject({
 
 export const AnnotationSchema = z.discriminatedUnion("type", [LineAnnotationSchema, BandAnnotationSchema, CalloutAnnotationSchema])
 export type Annotation = z.infer<typeof AnnotationSchema>
-export type LineAnnotation = z.infer<typeof LineAnnotationSchema>
-export type BandAnnotation = z.infer<typeof BandAnnotationSchema>
-export type CalloutAnnotation = z.infer<typeof CalloutAnnotationSchema>
 
 /** A span of time, as ISO dates, that a preset band shades. */
 export interface BandSpan { readonly from: string; readonly to: string; readonly label: string }

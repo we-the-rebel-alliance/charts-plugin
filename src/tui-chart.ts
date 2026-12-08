@@ -563,7 +563,7 @@ function renderBrailleChart(model: TerminalChartModel, width: number, height: nu
   return lines
 }
 
-function renderSparkline(model: TerminalChartModel, width: number, height: number, ansi: boolean): string[] {
+function renderSparkline(model: TerminalChartModel, width: number, ansi: boolean): string[] {
   const points = model.series[0]?.points ?? []
   const lines = headerLines(model, width, ansi)
   if (!points.length) return [...lines, paint("No data", "dim", ansi)]
@@ -595,7 +595,7 @@ function renderPie(model: TerminalChartModel, width: number, height: number, ans
   const shares = positive.map(point => (total === 0 ? 0 : point.y / total))
   let filled = 0
   let strip = ""
-  shares.forEach((share, index) => {
+  shares.forEach((_share, index) => {
     const end = Math.round((shares.slice(0, index + 1).reduce((sum, part) => sum + part, 0)) * stripWidth)
     const cells = Math.max(0, end - filled)
     filled += cells
@@ -685,7 +685,7 @@ export function renderTerminalChart(spec: TerminalChartInput, options: TerminalC
     model.type === "table"
       ? renderTable(model, width, height, ansi)
       : model.type === "sparkline"
-        ? renderSparkline(model, width, height, ansi)
+        ? renderSparkline(model, width, ansi)
         : model.type === "pie" || model.type === "donut"
           ? renderPie(model, width, height, ansi)
           : model.type === "line" || model.type === "multi_line" || model.type === "area" || model.type === "scatter"
