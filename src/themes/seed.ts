@@ -566,7 +566,7 @@ export function parseHostThemeSeed(input: unknown): HostThemeSeed {
 }
 
 /** The light or dark reading of a seed: `mode`, else `scheme`, else the background's own OKLCH lightness at 0.55. */
-export function seedModeOf(seed: HostThemeSeed): "light" | "dark" {
+function seedModeOf(seed: HostThemeSeed): "light" | "dark" {
   const explicit = seed.mode ?? seed.scheme
   if (explicit) return explicit
   const background = firstColour(seed.background, seed.surface, seed.ground) ?? "#FFFFFF"
@@ -591,7 +591,7 @@ const DEFAULT_MARKS: ThemeTokens["marks"] = { strokeWidth: 2, pointSize: 48, cor
 const DEFAULT_LEGEND: ThemeTokens["legend"] = { orient: "right" }
 
 /** The theme name a seed's derivation uses: lowercase letters, digits and dashes, at most 48 characters. */
-export function themeNameFrom(value: string | undefined, fallback: string): string {
+function themeNameFrom(value: string | undefined, fallback: string): string {
   const cleaned = (value ?? fallback).toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/-+/g, "-").replace(/^-+|-+$/g, "").slice(0, 46)
   if (!cleaned) return fallback
   return /^[a-z0-9]/.test(cleaned) ? cleaned : `seed-${cleaned}`.slice(0, 48)

@@ -12,7 +12,7 @@
 // anything else. The wasm and browser runtimes are data files read by path: their SHA-256 is compiled into
 // index.js, so a stale or swapped sibling is refused rather than used.
 import { createHash } from "node:crypto"
-import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs"
+import { copyFileSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { build } from "esbuild"
 import { allowed, HOST } from "./bundle-options.mjs"

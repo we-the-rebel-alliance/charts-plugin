@@ -1,5 +1,4 @@
 import type { ToolClass, ToolName } from "./registry.js"
-export type { ToolName }
 import { toolTable } from "./tool-table-source.js"
 
 /**

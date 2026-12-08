@@ -49,7 +49,6 @@ export interface FontFace {
   readonly fallbackAdvance: number
 }
 
-export { GEIST, GEIST_MONO, MONO, SANS }
 export const BUNDLED_FAMILIES = [SANS, MONO, GEIST, GEIST_MONO] as const
 
 /** The bundled faces, each pinned by the SHA-256 of its TTF and of its WOFF2 web form: a swapped file is refused. */

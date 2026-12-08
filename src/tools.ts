@@ -260,4 +260,3 @@ export async function runChart(env: ToolEnvironment, name: "render" | "quick" | 
 
 /** The exported pieces a handler needs, so one file per method can call the same core. */
 export { run, runBoard, runUpdate }
-export type { Arm }

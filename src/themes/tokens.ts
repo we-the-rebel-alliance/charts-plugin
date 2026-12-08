@@ -3,20 +3,12 @@ import { GEIST, GEIST_MONO, MONO, SANS } from "../constants.js"
 import type { HostThemeSeed } from "./seed.js"
 
 export {
-  deltaEok,
-  deltaEokCvd,
   derivePairedTheme,
   deriveThemeFromSeed,
-  HostThemeSeedSchema,
   normaliseCssColor,
   normaliseThemeColors,
   parseHostThemeSeed,
-  seedModeOf,
-  themeNameFrom,
-  type DeriveThemeOptions,
   type HostThemeSeed,
-  type PairedTheme,
-  type PairedThemeInput,
 } from "./seed.js"
 
 /**

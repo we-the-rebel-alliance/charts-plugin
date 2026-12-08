@@ -19,7 +19,7 @@ exact `playwright-core` version in `package-lock.json` pins.
 the brand guard, the recorded fixture, unit, browser, evals, host and pack. Together they are the gate for every
 commit: never skip, weaken or delete a stage to get a green run. The typecheck refuses an unused local, an unused
 parameter and a stale import, so one fails before a release; an unused `export` declares no local, so a separate test
-holds the removed exports gone.
+holds the removed exports gone and fails on an export, or a re-export, that no other file reads.
 
 - `plugin-kit check` is the contract gate: T0 (the namespace line, the skill descriptions, declared tools, generated
   docs) and T1 (the built plugin on OpenCode 2.4.5, its permissions and its clean refusal of an unsupported host),
