@@ -10,7 +10,7 @@ GitHub-hosted runner.
 | Job | Runs on | Does |
 |---|---|---|
 | `plugin` | `boxd-public` | Calls `reusable-plugin-ci.yml` at the reviewed commit: `check` (lint, typecheck, the committed `dist/`, the unit tests, `plugin-kit check` and the generated docs check), `docs` (`mkdocs build --strict`), `actionlint` and `install` (the OpenCode smoke test). Its checks report as `plugin / check`, `plugin / docs`, `plugin / actionlint`, `plugin / install` and `plugin / ci`. |
-| `suites` | `boxd-public` | Runs the stages the reusable `check` does not: the recorded fixture, the browser, the evals, the host suite on the stock 2.4.1 binary, and the pack test. |
+| `suites` | `boxd-public` | Runs the stages the reusable `check` does not: the recorded fixture, the browser, the evals, the host suite on the stock 2.4.5 binary, and the pack test. |
 | `generated` | `boxd-public` | Runs `npm run bundle` and proves `dist/`, `THIRD_PARTY_NOTICES.md` and `licenses/` are what the build writes. |
 | `docs` | `boxd-public` | Builds the site with `mkdocs build --strict` and proves it carries OpenMono and Inter and asks no font host. |
 | `actionlint` | `boxd-public` | Lints every workflow against the organisation's runner labels. |
@@ -22,13 +22,28 @@ every job cannot pass while a job it needs has failed. A called workflow's check
 calling job is `plugin` and not `ci`.
 
 Actions are pinned by commit in the reusable workflows, and those workflows are pinned to
-`494b0603415be54b4028b4c33e4f64b1a3d98266`. `actionlint` checks every workflow against the organisation's runner labels.
+`9845d9676dc7424f09171cec82ebefa97e77b88a`. `actionlint` checks every workflow against the organisation's runner labels.
+
+The workflow sets `NODE_EXTRA_CA_CERTS` to `/etc/ssl/certs/ca-certificates.crt`, so `actions/setup-node`, `npm ci` and
+the Chromium and stock OpenCode downloads in `suites` trust the certificate of the `boxd-public` runner's egress proxy.
+The called workflow sets its own.
+
+### Bun on the runner
+
+Every `boxd-public` runner brings Bun already, first on `JOB_PATH` at `/opt/bun/bin/bun`, at 1.4.5 or newer. The
+`suites` job uses that copy, because the setup action downloads the release through GitHub Actions' Node HTTP client,
+which refuses the runner's proxy certificate and stops with `self-signed certificate in certificate chain`.
+
+The job reads `bun --version` and compares it with the pin, 1.4.5. A runner with no `bun` on `PATH`, or with one older
+than the pin, gets the pin from `https://bun.sh/install` instead, and `GITHUB_PATH` carries it to the later steps. The
+last line prints the version in use, so the log names the Bun that ran the suites.
 
 ## The documentation site
 
 A push to `master` runs `.github/workflows/docs.yml`, which builds the site with `docs/requirements.txt` and publishes
 it to GitHub Pages. A manual run builds the site and never deploys: only a push to `master` publishes. Pull requests
-build the site in the `docs` job of `ci.yml` and publish nothing.
+build the site in the `docs` job of `ci.yml` and publish nothing. `docs.yml` sets the same `NODE_EXTRA_CA_CERTS`, so the
+Pages actions trust the runner's proxy certificate.
 
 The site is at <https://we-the-rebel-alliance.github.io/charts-plugin/>. `mkdocs.yml` names the site, the Material
 theme, the plugins, the Markdown extensions and the navigation; `docs/requirements.txt` pins every requirement with

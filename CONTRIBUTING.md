@@ -9,7 +9,8 @@ npm run lint
 npm run check
 ```
 
-Node 24 and Bun 1.4.4 are what CI uses. The `browser` stage needs playwright-core's headless Chromium, at the build the
+Node 24 is what CI uses, with the runner's own Bun, 1.4.5 or newer; Bun 1.4.4, the Bun inside stock OpenCode 2.4.5, runs
+the same stages locally. The `browser` stage needs playwright-core's headless Chromium, at the build the
 exact `playwright-core` version in `package-lock.json` pins.
 
 ## The one command
@@ -19,13 +20,13 @@ unit, browser, evals, host and pack. Together they are the gate for every commit
 to get a green run.
 
 - `plugin-kit check` is the contract gate: T0 (the namespace line, the skill descriptions, declared tools, generated
-  docs) and T1 (the built plugin on OpenCode 2.4.1, its permissions and its clean refusal of an unsupported host),
+  docs) and T1 (the built plugin on OpenCode 2.4.5, its permissions and its clean refusal of an unsupported host),
   plus the required doc files and the forbidden-text scan.
 - `bundle` writes `dist/`: the entry, the renderer it loads on first use, the Vega worker, the PNG rasteriser, the TUI
   part and the four browser runtimes. The TUI part is unminified, and the bundle fails if it is minified.
 - `browser` opens interactive HTML made through the built plugin in headless Chromium: each page starts under its own
   CSP with no violation and no request.
-- `host` starts a stock OpenCode 2.4.1 and loads the built plugin from a local path; a missing binary fails in CI,
+- `host` starts a stock OpenCode 2.4.5 and loads the built plugin from a local path; a missing binary fails in CI,
   because a release that did not run is not evidence.
 - `evals` renders every catalogue example and checks the advice gates against the committed baseline.
 

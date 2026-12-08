@@ -19,12 +19,12 @@ or MCP server.
 
 ## Publishes
 
-A release is the GitHub Release `v0.0.9`, created by `.github/workflows/release.yml` from a tag on `master` that names
+A release is the GitHub Release `v0.0.10`, created by `.github/workflows/release.yml` from a tag on `master` that names
 the version in `package.json`. It carries three files:
 
-- `we-the-rebel-alliance-charts-plugin-0.0.9.tgz`: the packed `@we-the-rebel-alliance/charts-plugin` 0.0.9 package from
+- `we-the-rebel-alliance-charts-plugin-0.0.10.tgz`: the packed `@we-the-rebel-alliance/charts-plugin` 0.0.10 package from
   `npm pack`. Its `capabilities` manifest is schema version 1, and its host API supports OpenCode `>=2.4.1 <2.5.0`,
-  tested on 2.4.1.
+  tested on 2.4.5.
 - `conformance.json`: the `plugin-kit check --json` report for that manifest.
 - `SHA256SUMS`: the SHA-256 checksums of the other two files.
 
@@ -33,12 +33,12 @@ Nothing is published to npm. The documentation site is built from `docs/` and pu
 
 ## Consumes
 
-Charts takes `plugin-contract` `v0.4.1` as a development dependency: its manifest, register and conformance kit.
-`package-lock.json` pins it to commit `ae5b758c92cc6652d8738ce130b766026cfbbabd`, and its code is bundled into `dist/`
+Charts takes `plugin-contract` `v0.4.3` as a development dependency: its manifest, register and conformance kit.
+`package-lock.json` pins it to commit `a1c2ddc6f4337d061285081cb70a884ce8891f90`, and its code is bundled into `dist/`
 at build time.
 
-The OpenCode host API is `2.4.1`, `@opencode/plugin` and `@opencode/sdk`, at exact versions and with their lockfile
-integrity. The manifest supports `>=2.4.1 <2.5.0`, and the host suite runs on 2.4.1. OpenCode supplies
+The OpenCode host API is `2.4.5`, `@opencode/plugin` and `@opencode/sdk`, at exact versions and with their lockfile
+integrity. The manifest supports `>=2.4.1 <2.5.0`, and the host suite runs on 2.4.5. OpenCode supplies
 `@opencode/plugin` at runtime; `@opencode/sdk` runs the host tests.
 
 Its chart engines and other third-party packages are at the exact versions in `package.json`, bundled into `dist/` at

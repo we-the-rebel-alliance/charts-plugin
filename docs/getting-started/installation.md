@@ -4,7 +4,7 @@ Charts is an OpenCode plugin. It has no provider, no account and no credentials,
 
 ## Requirements
 
-- OpenCode `>=2.4.1 <2.5.0`, tested on 2.4.1. Outside the range the plugin refuses to start with `HOST_UNTESTED`.
+- OpenCode `>=2.4.1 <2.5.0`, tested on 2.4.5. Outside the range the plugin refuses to start with `HOST_UNTESTED`.
 - A workspace with the data files a call names. Charts reads them and writes its output inside the same workspace.
 
 ## Install
@@ -12,7 +12,7 @@ Charts is an OpenCode plugin. It has no provider, no account and no credentials,
 Install from a release tag:
 
 ```sh
-opencode plugin add github:we-the-rebel-alliance/charts-plugin#v0.0.9
+opencode plugin add github:we-the-rebel-alliance/charts-plugin#v0.0.10
 ```
 
 The package is `@we-the-rebel-alliance/charts-plugin`. It exports the server entry and the terminal UI, and it has no
@@ -25,7 +25,7 @@ Options are read from the plugin's entry in `opencode.json(c)`:
 ```json
 {
   "plugins": [
-    ["github:we-the-rebel-alliance/charts-plugin#v0.0.9", { "theme": "light", "outDir": "outputs/charts" }]
+    ["github:we-the-rebel-alliance/charts-plugin#v0.0.10", { "theme": "light", "outDir": "outputs/charts" }]
   ]
 }
 ```

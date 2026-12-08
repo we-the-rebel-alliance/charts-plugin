@@ -159,14 +159,14 @@ describe("the session store", () => {
 })
 
 describe("the status the dialog shows", () => {
-  const answer = statusAnswer({ manifest, version, hostVersion: "2.4.1", accounts: [], unguardedAgents: { ok: true, agents: [] } })
+  const answer = statusAnswer({ manifest, version, hostVersion: "2.4.5", accounts: [], unguardedAgents: { ok: true, agents: [] } })
 
   test("formats the contract answer with the heading, the connection, the host and the next step", () => {
     expect(formatStatus(answer).split("\n")).toEqual([
       "Charts status",
       "Connection: Ready",
       "Account: none needed; Charts calls no service",
-      "OpenCode: 2.4.1 (tested)",
+      "OpenCode: 2.4.5 (tested)",
       `Version: ${version}`,
       "Agents without default rules: none",
       "Next step: Nothing to do.",
@@ -179,9 +179,9 @@ describe("the status the dialog shows", () => {
   })
 
   test("names an agent the generated rules miss, and a plugin that failed", () => {
-    const guarded = statusAnswer({ manifest, version, hostVersion: "2.4.1", accounts: [], unguardedAgents: { ok: true, agents: ["reviewer"] } })
+    const guarded = statusAnswer({ manifest, version, hostVersion: "2.4.5", accounts: [], unguardedAgents: { ok: true, agents: ["reviewer"] } })
     expect(formatStatus(guarded)).toContain("Agents without default rules: reviewer")
-    const failed = statusAnswer({ manifest, version, hostVersion: "2.4.1", accounts: [], problems: ["the agent list could not be read"], unguardedAgents: { ok: true, agents: [] } })
+    const failed = statusAnswer({ manifest, version, hostVersion: "2.4.5", accounts: [], problems: ["the agent list could not be read"], unguardedAgents: { ok: true, agents: [] } })
     expect(formatStatus(failed)).toContain("Connection: Error")
     expect(formatStatus(failed)).toContain("Next step: the agent list could not be read")
   })

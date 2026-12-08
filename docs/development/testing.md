@@ -11,7 +11,8 @@ npx playwright-core install --only-shell chromium   # once; on Linux add --with-
 npm run check
 ```
 
-Node 24 and Bun 1.4.4 are what CI uses. The browser stage needs playwright-core's headless Chromium, at the build the
+Node 24 is what CI uses, with the runner's own Bun, 1.4.5 or newer; Bun 1.4.4, the Bun inside stock OpenCode 2.4.5, runs
+the same stages locally. The browser stage needs playwright-core's headless Chromium, at the build the
 exact `playwright-core` version in `package-lock.json` pins.
 
 ## The stages
@@ -26,7 +27,7 @@ exact `playwright-core` version in `package-lock.json` pins.
 | `unit` | The unit suites in `test/` and `test/unit/`. |
 | `browser` | Interactive HTML made through the built plugin in headless Chromium: each page starts under its own CSP with no violation and no request. |
 | `evals` | Every catalogue example renders to a checked picture, and the advice gates hold against the committed baseline. |
-| `host` | A stock OpenCode 2.4.1 binary loads the built plugin from a local path. |
+| `host` | A stock OpenCode 2.4.5 binary loads the built plugin from a local path. |
 | `pack` | The packed package holds what it should. |
 
 A stage never skips in CI. A missing Chromium or a missing host binary fails the run, because a release that did not run
@@ -35,7 +36,7 @@ is not evidence.
 ## The browser and host stages
 
 The browser stage installs playwright-core's headless Chromium; the `browser` stage is the run. The host stage needs
-`OPENCODE_BIN_2_4_1`, or the binary under `$OPENCODE_STOCK_ROOT/2.4.1`; CI installs the stock 2.4.1 package itself.
+`OPENCODE_BIN_2_4_5`, or the binary under `$OPENCODE_STOCK_ROOT/2.4.5`; CI installs the stock 2.4.5 package itself.
 
 ## Adding a chart
 

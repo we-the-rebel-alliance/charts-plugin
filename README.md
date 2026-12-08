@@ -28,8 +28,8 @@ network.
 
 - **For:** OpenCode agents and the people who work with them, drawing publication-grade charts, maps, tables, diagrams and dashboards from a spec, a chart document or workspace files, as deterministic SVG, PNG, GIF or offline HTML.
 - **Not for:** publishing, hosting or sharing what it draws, or the plugin contract itself. `artifacts` publishes and shares a page, dashboard or app, and `plugin-contract` holds the manifest, permissions and conformance kit Charts implements. Charts reads no network service and holds no account.
-- **Publishes:** the GitHub Release `v0.0.9`, with the packed `@we-the-rebel-alliance/charts-plugin` 0.0.9 tarball whose `capabilities` manifest is schema version 1 and supports OpenCode `>=2.4.1 <2.5.0`, `conformance.json` from `plugin-kit check --json`, and `SHA256SUMS` over the other two. Nothing is published to npm.
-- **Consumes:** `plugin-contract` `v0.4.1`, pinned by the lockfile to commit `ae5b758c92cc6652d8738ce130b766026cfbbabd` as a development dependency; the OpenCode host API 2.4.1 (`@opencode/plugin` and `@opencode/sdk`, exact and locked); and its chart engines at the exact versions in `package.json`, bundled into `dist/` and recorded in `NOTICE`. It reaches no vendor API or MCP server, and downloads nothing at runtime.
+- **Publishes:** the GitHub Release `v0.0.10`, with the packed `@we-the-rebel-alliance/charts-plugin` 0.0.10 tarball whose `capabilities` manifest is schema version 1 and supports OpenCode `>=2.4.1 <2.5.0`, `conformance.json` from `plugin-kit check --json`, and `SHA256SUMS` over the other two. Nothing is published to npm.
+- **Consumes:** `plugin-contract` `v0.4.3`, pinned by the lockfile to commit `a1c2ddc6f4337d061285081cb70a884ce8891f90` as a development dependency; the OpenCode host API 2.4.5 (`@opencode/plugin` and `@opencode/sdk`, exact and locked); and its chart engines at the exact versions in `package.json`, bundled into `dist/` and recorded in `NOTICE`. It reaches no vendor API or MCP server, and downloads nothing at runtime.
 - **Run by:** a person's own OpenCode, from a release tag; and the managed host, at the release `deploy` pins (`v0.0.8`, through the product's curated pin in `envs/prod.yaml` and `envs/staging.yaml`), until the pin moves to this repository's 0.0.x line (app#8745).
 
 ## Highlights
@@ -54,10 +54,10 @@ network.
 
 ```sh
 # 1. Install from the release tag.
-opencode plugin add github:we-the-rebel-alliance/charts-plugin#v0.0.9
+opencode plugin add github:we-the-rebel-alliance/charts-plugin#v0.0.10
 
 # 2. Optional: set the theme and output folder in opencode.json.
-#    ["github:we-the-rebel-alliance/charts-plugin#v0.0.9", { "theme": "light", "outDir": "outputs/charts" }]
+#    ["github:we-the-rebel-alliance/charts-plugin#v0.0.10", { "theme": "light", "outDir": "outputs/charts" }]
 
 # 3. In a session, ask:
 #    Draw a line chart of data/revenue.csv: month against revenue_eur, coloured by region.
@@ -160,7 +160,7 @@ Every method, its class and its operations come from the installed manifest.
 | `INPUT_INVALID` | the input does not match the method's schema |
 | `SOURCE_UNKNOWN` | the plugin declares no such source |
 | `SCHEMA_VIOLATION` | an answer does not keep the contract's shape |
-| `PERMISSION_DENIED` | the person's grant does not cover the call |
+| `PERMISSION_DENIED` | the person's grant does not cover the call, or the person declined the change |
 | `PLAN_INVALID` | the plan is missing, or belongs to another method |
 | `PLAN_USED` | the plan was already used by an earlier commit |
 | `GRANT_INVALID` | the action grant did not verify, or was already spent |
@@ -190,7 +190,8 @@ at and one next step. [Errors](docs/reference/errors.md) lists them.
 
 ## Development
 
-Charts is TypeScript, built with esbuild and tested with Bun. Node 24 and Bun 1.4.4 are what CI uses.
+Charts is TypeScript, built with esbuild and tested with Bun. CI uses Node 24 and the runner's own Bun, 1.4.5 or newer;
+Bun 1.4.4, the Bun inside stock OpenCode 2.4.5, runs the same stages locally.
 
 ```sh
 npm ci

@@ -79,7 +79,7 @@ describe("the packed tarball", () => {
       const tools = new Map(), asserts = []
       const agents = []
       const ctx = {
-        app: { version: "2.4.1" }, options: {}, location: { directory: ${JSON.stringify(workspace)}, project: { directory: ${JSON.stringify(workspace)} } },
+        app: { version: "2.4.5" }, options: {}, location: { directory: ${JSON.stringify(workspace)}, project: { directory: ${JSON.stringify(workspace)} } },
         agent: { transform: async fn => { fn({ list: () => agents, update() {} }); return { dispose: async () => undefined } }, list: async () => ({ data: agents }), get: async () => ({ data: { id: "build", permissions: [{ action: "*", resource: "*", effect: "allow" }] } }) },
         session: { synthetic: async () => undefined, get: async () => ({ id: "s", agent: "build", permissions: [] }) },
         permission: { assert: async input => { asserts.push(input.action) }, hook: async () => ({ dispose: async () => undefined }) },
@@ -148,7 +148,7 @@ describe("the packed tarball", () => {
     expect(seededSvg).toContain("@media (prefers-color-scheme: dark)")
   }, 180_000)
 
-  test("the packed tarball installs with opencode plugin add from a local path and starts on 2.4.1", async () => {
+  test("the packed tarball installs with opencode plugin add from a local path and starts on 2.4.5", async () => {
     const repo = join(work, "packed-local-repo")
     mkdirSync(repo)
     run("tar", ["-xzf", join(work, pack().filename), "-C", repo, "--strip-components=1"], work)
