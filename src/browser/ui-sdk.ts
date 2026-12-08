@@ -1053,5 +1053,3 @@ const api = {
 }
 
 ;(globalThis as unknown as { ChartsUISdk?: typeof api }).ChartsUISdk = api
-
-export { api as ChartsUISdk }

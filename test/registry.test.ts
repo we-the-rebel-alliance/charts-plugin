@@ -31,7 +31,7 @@ describe("the registry", () => {
     expect(declaredTools.sort()).toEqual([...TOOL_NAMES].sort())
   })
 
-  test("gives every tool one class, a documented anchor and a description a model can read", () => {
+  test("gives every tool one class and a description a model can read", () => {
     for (const descriptor of DESCRIPTORS) {
       expect(["read", "write"]).toContain(descriptor.class)
       expect(descriptor.readOnly).toBe(descriptor.class === "read")

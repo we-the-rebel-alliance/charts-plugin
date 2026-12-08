@@ -27,8 +27,3 @@ const TABLE = toolTable()
 const BY_NAME = new Map(TABLE.tools.map(tool => [tool.name, tool]))
 
 export const toolEntry = (name: ToolName): ToolEntry => BY_NAME.get(name)!
-
-/** The tool names and whether each only reads: what the handler table and `capabilities` iterate. */
-export const TOOLS: Readonly<Record<ToolName, { readonly readOnly: boolean; readonly class: ToolClass }>> = Object.fromEntries(
-  TABLE.tools.map(tool => [tool.name, { readOnly: tool.readOnly, class: tool.class }]),
-) as Readonly<Record<ToolName, { readonly readOnly: boolean; readonly class: ToolClass }>>
