@@ -47,9 +47,9 @@ export type BrowserRuntimeName = "vega" | "echarts" | "plot" | "ui"
 const BROWSER_RUNTIMES: readonly BrowserRuntimeName[] = ["vega", "echarts", "plot", "ui"]
 
 /** How long the page waits for its embedded fonts before it reports `failed` and keeps the static chart. */
-export const FONT_WAIT_MS = 10_000
+const FONT_WAIT_MS = 10_000
 /** At most this many characters of the failure's message reach the page. */
-export const DIAGNOSTIC_MESSAGE_LIMIT = 240
+const DIAGNOSTIC_MESSAGE_LIMIT = 240
 
 // Keyed by package and runtime, so a check of one install never answers for another.
 const runtimes = new Map<string, string>()

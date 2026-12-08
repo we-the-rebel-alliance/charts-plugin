@@ -106,13 +106,13 @@ export const ECHARTS_UNBUNDLED: Readonly<Record<string, string>> = {
 }
 
 /** The interactions the ECharts runtime provides in interactive HTML. */
-export const ECHARTS_INTERACTIONS: readonly RuntimeInteraction[] = [
+const ECHARTS_INTERACTIONS: readonly RuntimeInteraction[] = [
   { engine: "echarts", id: "echarts-tooltip", what: "Tooltips on hover (an axis tooltip for line and bar series, an item tooltip otherwise), added when the option has none." },
   { engine: "echarts", id: "echarts-legend-toggle", what: "Clicking a legend entry shows or hides that series (ECharts' own legend behaviour, when the option has a legend)." },
 ]
 
 /** The interactions the Vega runtime provides in interactive HTML. */
-export const VEGA_INTERACTIONS: readonly RuntimeInteraction[] = [
+const VEGA_INTERACTIONS: readonly RuntimeInteraction[] = [
   { engine: "vega-lite", id: "vega-lite-tooltip", what: "Tooltips from a tooltip encoding or mark.tooltip, via vega-tooltip." },
   { engine: "vega-lite", id: "vega-lite-interval-selection", what: "Interval selections (params with select: interval) authored in the spec: drag to select, as in interactive_brush." },
   { engine: "vega", id: "vega-signals", what: "Signals and event streams authored in a Vega spec, evaluated without code generation." },

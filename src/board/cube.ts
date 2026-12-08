@@ -33,9 +33,9 @@ export interface BoardLocale {
 /** The most rows the page carries, across its datasets, for cross-filtering offline. */
 export const CLIENT_ROW_LIMIT = 25_000
 /** The most choices a filter offers when its options are read from the data. */
-export const FACET_OPTION_LIMIT = 200
+const FACET_OPTION_LIMIT = 200
 /** The most points a sparkline keeps; a longer series is sampled evenly, which keeps its shape. */
-export const SPARK_POINT_LIMIT = 120
+const SPARK_POINT_LIMIT = 120
 
 interface BoardDomain {
   readonly min: number
@@ -259,7 +259,7 @@ interface AppliedFilter {
 }
 
 /** Whether a filter is set at all: an empty choice means every row. */
-export function isFilterActive(control: string, value: unknown): boolean {
+function isFilterActive(control: string, value: unknown): boolean {
   if (value === undefined || value === null) return false
   if (control === "chips") return Array.isArray(value) && value.length > 0
   if (control === "range") return typeof value === "number" && Number.isFinite(value)
@@ -268,7 +268,7 @@ export function isFilterActive(control: string, value: unknown): boolean {
 }
 
 /** Whether one row passes one filter. */
-export function matchesFilter(row: Row, filter: Pick<BoardFilter, "field" | "control">, value: unknown): boolean {
+function matchesFilter(row: Row, filter: Pick<BoardFilter, "field" | "control">, value: unknown): boolean {
   if (!isFilterActive(filter.control, value)) return true
   if (filter.control === "chips") {
     const chosen = new Set((Array.isArray(value) ? value : [value]).map(text))
@@ -299,7 +299,7 @@ export function filterRows(rows: readonly Row[], filters: readonly AppliedFilter
 }
 
 /** A filter's initial value: an empty choice, an empty chip set, the domain's top, or an empty search. */
-export function normaliseFilterValue(filter: Pick<BoardFilter, "control">, raw: unknown, domain: BoardDomain): unknown {
+function normaliseFilterValue(filter: Pick<BoardFilter, "control">, raw: unknown, domain: BoardDomain): unknown {
   if (filter.control === "chips") {
     if (Array.isArray(raw)) return raw.map(text)
     if (raw === undefined || raw === null || raw === "") return []

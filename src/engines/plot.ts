@@ -298,7 +298,7 @@ function transformedNames(mark: PlotMarkSpec): Set<string> {
 }
 
 /** Warnings for channel values that name no field in the rows the mark draws. */
-export function fieldIssues(spec: PlotSpec, rows: readonly Row[] | undefined): Issue[] {
+function fieldIssues(spec: PlotSpec, rows: readonly Row[] | undefined): Issue[] {
   if (!rows || rows.length === 0) return []
   const known = new Set<string>()
   for (const row of rows) for (const key of Object.keys(row)) known.add(key)
@@ -348,7 +348,7 @@ const escapeAttribute = (value: string) => value.replace(/&/g, "&amp;").replace(
  * block is dropped: it only restates display rules a static SVG does not need, and a static chart carries no style
  * sheet at all.
  */
-export function finalisePlotSvg(raw: string, theme: ThemeTokens, family: string, fallbackWidth: number, fallbackHeight: number, headings: { title?: string; subtitle?: string } = {}): string {
+function finalisePlotSvg(raw: string, theme: ThemeTokens, family: string, fallbackWidth: number, fallbackHeight: number, headings: { title?: string; subtitle?: string } = {}): string {
   const c = theme.colors
   const svg = raw.replace(/<style\b[^>]*>[\s\S]*?<\/style>/g, "")
   const root = /^<svg\b([^>]*)>/.exec(svg)

@@ -15,6 +15,8 @@ import { ROOT } from "./helpers.ts"
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8")
 const TSC = join(ROOT, "node_modules", ".bin", "tsc")
 const SELF = join(ROOT, "test", "dead-code.test.ts")
+/** A build stub: esbuild's `alias` names its `parse` export, so the build reads it though no import names the file. */
+const BUILD_STUB = join(ROOT, "scripts", "empty.mjs")
 
 /** Every source a build reads: the reach of a dead-export sweep. */
 const SOURCE_DIRS = ["src", "test", "scripts", "eval"]
@@ -40,24 +42,33 @@ const resolveTarget = (from: string, specifier: string): string | undefined => {
   return undefined
 }
 
-/** Every name a file exports: a declaration, or a re-export inside `export { … }` / `export type { … }`. */
-const exportedNames = (text: string): Set<string> => {
-  const names = new Set<string>()
-  for (const match of text.matchAll(/^export\s+(?:async\s+)?(?:function|const|let|class|type|interface|enum)\s+([A-Za-z_$][\w$]*)/gm)) names.add(match[1]!)
-  for (const match of text.matchAll(/^export\s+(?:type\s+)?\{([^}]*)\}/gm)) {
-    for (const entry of match[1]!.split(",")) {
-      const parts = entry.trim().replace(/^type\s+/, "").split(/\s+as\s+/)
+/**
+ * The names a file exports, split by whether the export costs code: a declaration of a function, const, let, class or
+ * enum is a value; a `type`, `interface` or `export type { … }` is erased. A `export { … }` entry counts as a value
+ * unless it carries `type`.
+ */
+const exportedNames = (text: string): { name: string; value: boolean }[] => {
+  const out: { name: string; value: boolean }[] = []
+  for (const match of text.matchAll(/^export\s+(async\s+)?(function|const|let|class|enum)\s+([A-Za-z_$][\w$]*)/gm)) out.push({ name: match[3]!, value: true })
+  for (const match of text.matchAll(/^export\s+type\s+(?:function|const|let|class|enum)\s+([A-Za-z_$][\w$]*)/gm)) out.push({ name: match[1]!, value: false })
+  for (const match of text.matchAll(/^export\s+(?:type\s+)?(?:interface|type)\s+([A-Za-z_$][\w$]*)/gm)) out.push({ name: match[1]!, value: false })
+  for (const match of text.matchAll(/^export\s+(type\s+)?\{([^}]*)\}/gm)) {
+    const bare = match[1] !== undefined
+    for (const entry of match[2]!.split(",")) {
+      const raw = entry.trim()
+      if (!raw) continue
+      const typed = bare || /^type\s/.test(raw)
+      const parts = raw.replace(/^type\s+/, "").split(/\s+as\s+/)
       const name = (parts[1] ?? parts[0] ?? "").trim()
-      if (/^[A-Za-z_$][\w$]*$/.test(name)) names.add(name)
+      if (/^[A-Za-z_$][\w$]*$/.test(name)) out.push({ name, value: !typed })
     }
   }
-  return names
+  // `export * from` names nothing itself; its names belong to the module it stars.
+  const seen = new Set<string>()
+  return out.filter(entry => (seen.has(entry.name) ? false : (seen.add(entry.name), true)))
 }
 
-/**
- * A module's named re-exports: `export { … }` with or without `from`, each entry's exported name. `export * from`
- * carries names without naming them, so it is not one of these.
- */
+/** A module's named re-exports: `export { … }` with or without `from`, each entry's exported name. */
 const reexports = (text: string): { name: string; from?: string }[] => {
   const out: { name: string; from?: string }[] = []
   for (const match of text.matchAll(/^export\s+(?:type\s+)?\{([^}]*)\}(?:\s*from\s*"([^"]+)")?/gm)) {
@@ -71,18 +82,22 @@ const reexports = (text: string): { name: string; from?: string }[] => {
 }
 
 /**
- * Who reads what: the names taken from each module by name (an `import { X }` or an `export { X } from`, both of which
- * read X from it), the modules a file loads whole, and the modules a barrel carries with `export * from`.
+ * What every file reads: the names it takes from each module (a static import, a re-export with `from`, a destructured
+ * `await import(…)` or a member of `import("…")`), the modules it names them all from (a namespace import or a
+ * `typeof import`), and the barrels that carry a module with `export * from`. A `.d.mts` companion declares the types of
+ * the `.mjs` beside it, so an importer of the module reads its declarations too.
  */
 interface Readers {
-  readonly byFile: Map<string, Set<string>>
-  readonly wholeModule: Set<string>
-  /** The modules that carry this one's exports with `export * from`, transitively. */
+  /** The names read from a module, by the module's path. */
+  readonly names: Map<string, Set<string>>
+  /** The modules a reader names in full: `import * as m`, `typeof import("m")`. Its exports are all read. */
+  readonly all: Set<string>
+  /** The barrels that carry a module with `export * from`, transitively. */
   readonly starParents: Map<string, Set<string>>
 }
 const readers = (files: readonly string[]): Readers => {
-  const byFile = new Map<string, Set<string>>()
-  const wholeModule = new Set<string>()
+  const names = new Map<string, Set<string>>()
+  const all = new Set<string>()
   const starParents = new Map<string, Set<string>>()
   const add = (map: Map<string, Set<string>>, key: string, value: string) => {
     if (!map.has(key)) map.set(key, new Set())
@@ -90,30 +105,49 @@ const readers = (files: readonly string[]): Readers => {
   }
   for (const path of files) {
     const text = readFileSync(path, "utf8")
-    for (const match of text.matchAll(/^(?:import|export)\s+(?:type\s+)?\{([^}]*)\}\s*from\s+"([^"]+)"/gm)) {
+    for (const match of text.matchAll(/^(?:import|export)\s+(?:type\s+)?\{([^}]*)\}\s*from\s*"([^"]+)"/gm)) {
       const target = resolveTarget(path, match[2]!)
       if (target === undefined) continue
       for (const entry of match[1]!.split(",")) {
         const name = entry.trim().replace(/^type\s+/, "").split(/\s+as\s+/)[0]?.trim() ?? ""
-        if (/^[A-Za-z_$][\w$]*$/.test(name)) add(byFile, target, name)
+        if (/^[A-Za-z_$][\w$]*$/.test(name)) add(names, target, name)
       }
     }
-    // A whole-module read: `import * as m`, `typeof import("./m.js")`, or a dynamic `import("./m.js")`.
+    // A destructured dynamic import reads the names it takes, not the whole module.
+    for (const match of text.matchAll(/(?:const|let|var)\s*\{([^}]*)\}\s*=\s*(?:await\s+)?import\(\s*"([^"]+)"\s*\)/g)) {
+      const target = resolveTarget(path, match[2]!)
+      if (target === undefined) continue
+      for (const entry of match[1]!.split(",")) {
+        const name = entry.trim().split(":").pop()?.trim() ?? ""
+        if (/^[A-Za-z_$][\w$]*$/.test(name)) add(names, target, name)
+      }
+    }
+    // A member of a dynamic import reads that name: `import("m").Thing`.
+    for (const match of text.matchAll(/import\(\s*"([^"]+)"\s*\)\s*\.\s*([A-Za-z_$][\w$]*)/g)) {
+      const target = resolveTarget(path, match[1]!)
+      if (target !== undefined) add(names, target, match[2]!)
+    }
+    // A whole-module read: a namespace import, or a `typeof import` that names every export by type.
     for (const match of text.matchAll(/import\s+\*\s+as\s+[\w$]+\s+from\s+"([^"]+)"/g)) {
       const target = resolveTarget(path, match[1]!)
-      if (target !== undefined) wholeModule.add(target)
+      if (target !== undefined) all.add(target)
     }
-    for (const match of text.matchAll(/import\(\s*"([^"]+)"\s*\)/g)) {
+    for (const match of text.matchAll(/typeof\s+import\(\s*"([^"]+)"\s*\)/g)) {
       const target = resolveTarget(path, match[1]!)
-      if (target !== undefined) wholeModule.add(target)
+      if (target !== undefined) all.add(target)
     }
-    // A barrel carries the names of the modules it stars, so a reader of the barrel reads them too.
-    for (const match of text.matchAll(/^export\s+\*\s+from\s+"([^"]+)"/gm)) {
+    for (const match of text.matchAll(/^export\s+(?:type\s+)?\*\s+from\s+"([^"]+)"/gm)) {
       const target = resolveTarget(path, match[1]!)
       if (target !== undefined) add(starParents, target, path)
     }
   }
-  return { byFile, wholeModule, starParents }
+  // A `.d.mts` companion is the module's declarations: every name its `.mjs` is imported for is read from the partner.
+  for (const path of files) {
+    if (!path.endsWith(".d.mts")) continue
+    const partner = path.replace(/\.d\.mts$/, ".mjs")
+    if (existsSync(partner)) for (const name of names.get(partner) ?? []) add(names, path, name)
+  }
+  return { names, all, starParents }
 }
 
 /** Every module a barrel chain carries this one into: what a reader of the outermost barrel reads. */
@@ -125,6 +159,28 @@ const starChain = (start: string, parents: Map<string, Set<string>>): Set<string
     queue.push(parent)
   }
   return seen
+}
+
+/** A name is read when a reader names it, or names its module in full, or names either through a star barrel. */
+const isRead = (path: string, name: string, model: Readers): boolean => {
+  for (const module of [path, ...starChain(path, model.starParents)]) {
+    if (model.names.get(module)?.has(name) === true || model.all.has(module)) return true
+  }
+  return false
+}
+
+/** The exports no other file reads: a value export is dead weight, a type export is dead shape. */
+const unreadExports = (files: readonly string[], model: Readers): { path: string; name: string; value: boolean }[] => {
+  const dead: { path: string; name: string; value: boolean }[] = []
+  for (const path of files) for (const entry of exportedNames(readFileSync(path, "utf8"))) if (!isRead(path, entry.name, model)) dead.push({ path, ...entry })
+  return dead
+}
+
+/** The re-exports no other file reads through the module that makes them: a barrel nobody asks, or a local alias. */
+const unreadReexports = (files: readonly string[], model: Readers): { path: string; name: string }[] => {
+  const dead: { path: string; name: string }[] = []
+  for (const path of files) for (const { name } of reexports(readFileSync(path, "utf8"))) if (!isRead(path, name, model)) dead.push({ path, name })
+  return dead
 }
 
 describe("the typecheck refuses dead code", () => {
@@ -219,15 +275,16 @@ describe("the exports a sweep removed stay removed", () => {
   ] as const
 
   for (const [file, name] of REMOVED) {
-    test(`${file} does not export ${name}`, () => expect(exportedNames(read(file)).has(name)).toBe(false))
+    test(`${file} does not export ${name}`, () => expect(exportedNames(read(file)).some(entry => entry.name === name)).toBe(false))
   }
 
   test("the reader sees a declaration, a re-export that renames, and one over several lines", () => {
     // Proven on text of each shape, so a green run means absence, not a regex that never matches.
-    expect([...exportedNames("export const Dropped = 1\n")]).toEqual(["Dropped"])
-    expect([...exportedNames("export { api as Dropped }\n")]).toEqual(["Dropped"])
-    expect([...exportedNames("export type {\n  Kept,\n  type AlsoKept,\n  api as Dropped,\n} from \"./m.js\"\n")]).toEqual(["Kept", "AlsoKept", "Dropped"])
-    expect(exportedNames("export * from \"./m.js\"\n").size).toBe(0)
+    expect(exportedNames("export const Dropped = 1\n")).toEqual([{ name: "Dropped", value: true }])
+    expect(exportedNames("export { api as Dropped }\n")).toEqual([{ name: "Dropped", value: true }])
+    expect(exportedNames("export type {\n  Kept,\n  type AlsoKept,\n  api as Dropped,\n} from \"./m.js\"\n").map(entry => entry.name)).toEqual(["Kept", "AlsoKept", "Dropped"])
+    expect(exportedNames("export * from \"./m.js\"\n")).toEqual([])
+    expect(exportedNames("export interface Shape {}\nexport type Alias = 1\n")).toEqual([{ name: "Shape", value: false }, { name: "Alias", value: false }])
   })
 
   test("a re-export is told apart from a declaration, with and without `from`", () => {
@@ -236,56 +293,53 @@ describe("the exports a sweep removed stay removed", () => {
     expect(reexports("export const A = 1\n")).toEqual([])
   })
 
-  test("every export is read from a file other than the one that declares it", () => {
-    // A name the declaring file uses only itself is dead weight, whichever way it is exported: the readers below count
-    // imports by name from the file, a whole-module load, or a member read in a file that loads it whole.
-    const files = sourceFiles().filter(path => path !== SELF)
-    const { byFile, starParents } = readers(files)
-    const texts = files.map(path => ({ path, text: readFileSync(path, "utf8") }))
-    const all = texts.map(entry => entry.text).join("\n")
-    const dead: string[] = []
-    for (const { path, text } of texts) {
-      for (const name of exportedNames(text)) {
-        // A named import from the file, or two or more mentions anywhere (a declaration plus at least one reader).
-        const uses = all.match(new RegExp(`\\b${name.replace(/\$/g, "\\$")}\\b`, "g"))?.length ?? 0
-        // A named import from the file or from a barrel that stars it, or two or more mentions anywhere.
-        const imported = [path, ...starChain(path, starParents)].some(module => byFile.get(module)?.has(name) === true)
-        if (!imported && uses <= 1) dead.push(`${relative(ROOT, path)}: ${name}`)
-      }
+  test("the gate refuses a value export no other file reads, and proves it on a fixture", () => {
+    // The fixture is what the repository must not contain: a function exported with no reader, and one read only by its
+    // own file. Both are dead weight, so the predicate that the whole-tree check runs must refuse both.
+    const model = readers([SELF])
+    expect(unreadExports([SELF], model).length).toBe(0)
+    const dead = "export function Lonely() { return 1 }\nexport const Hidden = 2\nfunction used() { return Hidden }\nused()\n"
+    const fixture = join(ROOT, ".tmp", "dead-code-fixture.ts")
+    mkdirSync(join(ROOT, ".tmp"), { recursive: true })
+    try {
+      writeFileSync(fixture, dead)
+      const found = unreadExports([fixture], readers([SELF, fixture]))
+      expect(found.map(entry => [relative(ROOT, entry.path), entry.name, entry.value]).sort()).toEqual([[".tmp/dead-code-fixture.ts", "Hidden", true], [".tmp/dead-code-fixture.ts", "Lonely", true]])
+    } finally {
+      rmSync(fixture, { force: true })
     }
-    expect(dead).toEqual([])
+  })
+
+  test("the gate refuses a re-export no other file asks for, and proves it on a fixture", () => {
+    // A barrel offering a name no importer asks for, and a local alias whose name only its own file names: both are the
+    // second path the re-export gate exists to refuse.
+    const fixture = join(ROOT, ".tmp", "dead-code-barrel.ts")
+    mkdirSync(join(ROOT, ".tmp"), { recursive: true })
+    try {
+      writeFileSync(fixture, "export { Offer } from \"./nowhere.js\"\nconst Held = 1\nexport { Held }\n")
+      const found = unreadReexports([fixture], readers([SELF, fixture]))
+      expect(found.map(entry => entry.name).sort()).toEqual(["Held", "Offer"])
+    } finally {
+      rmSync(fixture, { force: true })
+    }
+  })
+
+  test("no export is read by no other file: every value export is imported somewhere", () => {
+    // A name the declaring file uses only itself is dead weight. The readers count a static import, a re-export with
+    // `from`, a destructured or member read of a dynamic import, a whole-module load, and a read through a star barrel.
+    const files = sourceFiles().filter(path => path !== SELF && path !== BUILD_STUB)
+    const dead = unreadExports(files, readers(files))
+    // A type export costs no code, and a type a public function's signature names is read by whoever calls that
+    // function; only a value export is a defect here, because it is code esbuild would keep.
+    expect(dead.filter(entry => entry.value).map(entry => `${relative(ROOT, entry.path)}: ${entry.name}`)).toEqual([])
   })
 
   test("no barrel re-exports a name nothing asks it for", () => {
     // A named re-export is a second path to a symbol: `src/recipes/index.ts` offering `AGGREGATES` that every caller
-    // takes from `./types.js` directly is dead weight. So each re-exported name must be read through the module that
-    // re-exports it: named in a static import from it, or, when it is a barrel a caller loads whole, read as one of its
-    // members. Local `export { X }` (no `from`) is checked the same way, because it is the same second path.
-    const files = sourceFiles().filter(path => path !== SELF)
-    const { byFile, wholeModule, starParents } = readers(files)
-    const dead: string[] = []
-    for (const path of files) {
-      const text = readFileSync(path, "utf8")
-      const elsewhere = files.filter(other => other !== path).map(other => readFileSync(other, "utf8")).join("\n")
-      for (const { name } of reexports(text)) {
-        // Taken from it or from a barrel that stars it by name, or, for a module a caller loads whole, read as a member.
-        const named = [path, ...starChain(path, starParents)].some(module => byFile.get(module)?.has(name) === true)
-        const read = named || (wholeModule.has(path) && new RegExp(`\\b${name.replace(/\$/g, "\\$")}\\b`).test(elsewhere))
-        if (!read) dead.push(`${relative(ROOT, path)}: ${name}`)
-      }
-    }
-    expect(dead).toEqual([])
-  })
-
-  test("the gate fails a dead re-export and a re-export only its own file names", () => {
-    // The reader is proven on fixtures: a barrel offering a name no importer asks for, and a local re-export whose name
-    // the declaring file alone mentions. Both are what the gate above refuses.
-    const barrel = "export { Offer } from \"./m.js\"\n"
-    const local = "const Held = 1\nexport { Held }\n"
-    expect(reexports(barrel).map(entry => entry.name)).toEqual(["Offer"])
-    expect(reexports(local).map(entry => entry.name)).toEqual(["Held"])
-    const { byFile } = readers([SELF])
-    expect(byFile.get(join(ROOT, "src", "recipes", "index.ts"))).toBeUndefined()
+    // takes from `./types.js` directly is dead weight. Local `export { X }` (no `from`) is checked the same way.
+    const files = sourceFiles().filter(path => path !== SELF && path !== BUILD_STUB)
+    const dead = unreadReexports(files, readers(files))
+    expect(dead.map(entry => `${relative(ROOT, entry.path)}: ${entry.name}`)).toEqual([])
   })
 })
 

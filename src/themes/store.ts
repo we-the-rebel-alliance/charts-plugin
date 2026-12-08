@@ -135,7 +135,7 @@ const derivePair: PairedSeedDeriver | undefined = oklchPairedDeriver
  * One polarity of a seed: the installed deriver runs over `base`, and the result is merged onto the base so a partial
  * derivation still makes a complete theme.
  */
-export function deriveSeedTokens(seed: Record<string, unknown>, options: SeedDeriveOptions = {}): ThemeTokens {
+function deriveSeedTokens(seed: Record<string, unknown>, options: SeedDeriveOptions = {}): ThemeTokens {
   const base = options.base ?? builtinThemes().light!
   const derived = derive(seed, { ...options, base })
   const merged = mergeTokens(base, derived as ThemeOverrides)
@@ -147,7 +147,7 @@ export function deriveSeedTokens(seed: Record<string, unknown>, options: SeedDer
 }
 
 /** Both polarities of a seed, from the paired deriver when one is installed, or derived twice over the two bases. */
-export function deriveSeedPair(seed: Record<string, unknown>, bases: SeedPairBases): { light: ThemeTokens; dark: ThemeTokens } {
+function deriveSeedPair(seed: Record<string, unknown>, bases: SeedPairBases): { light: ThemeTokens; dark: ThemeTokens } {
   if (derivePair) return derivePair(seed, bases)
   const options = { ...(bases.name !== undefined ? { name: bases.name } : {}), ...(bases.description !== undefined ? { description: bases.description } : {}) }
   return { light: deriveSeedTokens(seed, { ...options, base: bases.light }), dark: deriveSeedTokens(seed, { ...options, base: bases.dark }) }

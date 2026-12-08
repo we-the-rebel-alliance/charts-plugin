@@ -71,7 +71,7 @@ const px = (value: number) => String(Math.round(value * 100) / 100)
 const isObject = (value: unknown): value is Json => !!value && typeof value === "object" && !Array.isArray(value)
 
 /** The row marker a panel spec carries where its rows go: the page swaps it for the dataset's rows. */
-export const BOARD_ROWS = "__boardRows"
+const BOARD_ROWS = "__boardRows"
 const rowMarker = () => [{ [BOARD_ROWS]: true }]
 
 /**

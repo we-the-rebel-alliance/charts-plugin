@@ -109,7 +109,7 @@ export function captureLayoutDefaults(layout: RecipeLayoutV1 | undefined): Captu
 }
 
 /** The revision: exactly the inputs that define the chart's content. */
-export function computeRevision(document: CapturedDocumentV1, captured: CapturedStateV1): string {
+function computeRevision(document: CapturedDocumentV1, captured: CapturedStateV1): string {
   const content = {
     document,
     defaults: captured.defaults,

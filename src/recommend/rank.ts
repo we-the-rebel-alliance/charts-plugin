@@ -84,7 +84,7 @@ function words(text: string): string[] {
 }
 
 /** Which tasks the request names, and why. */
-export function inferTasks(request: string, known: readonly string[] = []): { tasks: { task: Task; evidence: string[] }[]; unmatched: string[]; ambiguous: string[] } {
+function inferTasks(request: string, known: readonly string[] = []): { tasks: { task: Task; evidence: string[] }[]; unmatched: string[]; ambiguous: string[] } {
   const text = fold(request)
   const tokens = words(request)
   const tasks: { task: Task; evidence: string[] }[] = []
@@ -336,7 +336,7 @@ export async function recommend(input: RecommendInput, env: Pick<Environment, "w
 }
 
 /** The model-facing text: the shortlist, one reason each, and the call that draws it. */
-export function describe(r: RecommendResult, compact = false): string {
+function describe(r: RecommendResult, compact = false): string {
   const head = [`Which chart for: "${r.request.text}"`, `Tasks: ${r.request.tasks.length ? r.request.tasks.map(t => `${t.task} (${t.evidence.join(", ")})`).join("; ") : "none recognised"}. Medium: ${r.medium}${r.mediumAssumed ? " (assumed)" : ""}.`]
   if (r.abstain) return [...head, `No recommendation: ${r.abstain.reason.replaceAll("_", " ")}. ${r.abstain.suggestion}`].join("\n")
   const lines = r.recommendations.map(s => {

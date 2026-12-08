@@ -81,7 +81,7 @@ const SHADES = ["█", "▓", "▒", "░", "▙", "▚", "▞", "▛"] as const
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value)
 
 /** A finite number from a number or a numeric string; undefined for anything else. */
-export function toNumber(value: unknown): number | undefined {
+function toNumber(value: unknown): number | undefined {
   if (typeof value === "number") return Number.isFinite(value) ? value : undefined
   if (typeof value === "string" && value.trim() !== "") {
     const parsed = Number(value)
@@ -91,7 +91,7 @@ export function toNumber(value: unknown): number | undefined {
 }
 
 /** 1234 becomes "1.23k"; the exact number when it is short. */
-export function formatCompact(value: number): string {
+function formatCompact(value: number): string {
   const abs = Math.abs(value)
   const units: readonly [number, string][] = [
     [1e12, "T"],
@@ -126,7 +126,7 @@ const pad = (text: string, width: number, side: "start" | "end" = "end"): string
 }
 
 /** The text without its ANSI styling, for measuring. */
-export const stripAnsi = (text: string): string => text.replace(/\u001b\[[0-9;]*m/g, "")
+const stripAnsi = (text: string): string => text.replace(/\u001b\[[0-9;]*m/g, "")
 
 const paint = (text: string, style: "bold" | "dim" | number, ansi: boolean): string => {
   if (!ansi) return text
@@ -135,7 +135,7 @@ const paint = (text: string, style: "bold" | "dim" | number, ansi: boolean): str
 }
 
 /** The one-line result of a chart: its text, never wider than the requested width. */
-export const textWidth = (text: string): number => stripAnsi(text).length
+const textWidth = (text: string): number => stripAnsi(text).length
 
 /* ---------------------------------------------------------------------------------------------- Braille canvas */
 
@@ -147,7 +147,7 @@ const RIGHT_BITS = [0x08, 0x10, 0x20, 0x80] as const
  * cell holds one Braille character (U+2800 plus the bits of its dots). Each cell also carries a colour index, so a
  * multi-series curve keeps its series' colour wherever two curves pass through the same cell.
  */
-export class BrailleCanvas {
+class BrailleCanvas {
   readonly columns: number
   readonly rows: number
   readonly pixelWidth: number
@@ -289,7 +289,7 @@ const TYPE_ALIASES: Readonly<Record<string, TerminalChartType>> = {
 }
 
 /** The chart kind a spec asks for, with Vega-Lite marks mapped onto it. */
-export function chartType(input: TerminalChartInput): TerminalChartType {
+function chartType(input: TerminalChartInput): TerminalChartType {
   const mark = input.mark
   const raw = typeof input.type === "string" ? input.type : typeof mark === "string" ? mark : isRecord(mark) && typeof mark.type === "string" ? mark.type : undefined
   const key = (raw ?? "bar").toLowerCase().replace(/[\s_-]/g, "")
@@ -384,7 +384,7 @@ function recordSeries(input: TerminalChartInput): TerminalChartSeries[] | undefi
 }
 
 /** The chart as its renderers need it. */
-export function normalizeChart(input: TerminalChartInput): TerminalChartModel {
+function normalizeChart(input: TerminalChartInput): TerminalChartModel {
   const type = chartType(input)
   const title = titleText(input.title)
   const unit = input.unit ?? axisTitle(input.encoding?.y) ?? ""
@@ -675,7 +675,7 @@ function renderTable(model: TerminalChartModel, width: number, height: number, a
  * Draws a chart as terminal text. Width and height are the only layout inputs; colour is off by default so the text
  * can be logged, diffed or sent as a tool result, and on for a live terminal.
  */
-export function renderTerminalChart(spec: TerminalChartInput, options: TerminalChartOptions = {}): string {
+function renderTerminalChart(spec: TerminalChartInput, options: TerminalChartOptions = {}): string {
   const model = normalizeChart(spec)
   const width = Math.max(12, Math.min(140, Math.floor(options.width ?? spec.width ?? 64)))
   const ansi = options.ansi ?? spec.ansi ?? false
@@ -717,7 +717,7 @@ function fenceBody(code: string): string {
  * The chart a fenced block asks for. Accepts this renderer's own shape and the Vega-Lite shape a model often writes
  * (`mark`, `data.values`, `encoding.x/y/color`), and returns undefined for anything that is not one JSON object.
  */
-export function parseChartFence(code: string): TerminalChartInput | undefined {
+function parseChartFence(code: string): TerminalChartInput | undefined {
   const body = fenceBody(code)
   if (!body) return undefined
   let parsed: unknown

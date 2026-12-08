@@ -22,7 +22,7 @@ import { mergeTokens, type ThemeTokens } from "../themes/tokens.js"
  */
 
 /** The theme's font sizes that draw text on a chart, with the override path each one has. */
-export const FONT_SIZE_TOKENS = ["labelSize", "size", "subtitleSize", "titleSize"] as const
+const FONT_SIZE_TOKENS = ["labelSize", "size", "subtitleSize", "titleSize"] as const
 type FontSizeToken = (typeof FONT_SIZE_TOKENS)[number]
 
 const half = (n: number) => Math.round(n * 2) / 2
@@ -37,7 +37,7 @@ const MAX_DISPLAY_SCALE = 1.4
  * smaller (so `inline` returns a theme unchanged), rising with the square root of the canvas's area and capped, so a
  * report's 900 × 540 gets 1.27 and paper's 1000 × 650 the full 1.4.
  */
-export function displayScale(profile: LayoutProfile): number {
+function displayScale(profile: LayoutProfile): number {
   const ratio = Math.sqrt((profile.width * profile.height) / TYPE_REFERENCE_AREA)
   return ratio <= 1 ? 1 : Math.min(MAX_DISPLAY_SCALE, Math.round(ratio * 100) / 100)
 }

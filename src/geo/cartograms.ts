@@ -230,7 +230,7 @@ export interface FlowArc {
   readonly segments: readonly (readonly (readonly [number, number])[])[]
 }
 
-export const FLOW_ARC_STEPS = 32
+const FLOW_ARC_STEPS = 32
 
 const finiteNumber = (value: unknown, name: string, index: number): number => {
   if (typeof value !== "number" || !Number.isFinite(value)) throw new ChartsError("DATA_INVALID", `Flow ${index} has no finite ${name}.`, "Give every flow numeric originLat, originLon, destLat and destLon in degrees.")

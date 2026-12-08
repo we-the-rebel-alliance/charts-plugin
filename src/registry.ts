@@ -296,7 +296,7 @@ const OUTPUTS: Record<string, Record<string, unknown>> = {
 /** The descriptors as written: `output` is attached from `OUTPUTS` below, so the schema lives beside the input's. */
 type DeclaredTool = Omit<ToolDescriptor, "output">
 
-export const DECLARED: readonly DeclaredTool[] = [
+const DECLARED: readonly DeclaredTool[] = [
   {
     name: "render", class: "write", readOnly: false, stability: "stable",
     description: "Render any chart from a spec: Vega-Lite for statistical charts (bar, line, area, scatter, facets, layers, maps), Vega for treemap, sunburst, tree, force network and word cloud, ECharts for Sankey, chord, gauge, funnel, calendar, candlestick, radar and parallel. Validates first and explains each problem with its JSON path and a fix; lints for misleading or unreadable charts; writes SVG, PNG (and optional interactive HTML) under outputs/charts and returns a markdown image line to show it inline. Start from tools.charts.catalogue's examples, or ask tools.charts.recommend which chart fits. Instead of spec, pass document (a chart document: a recipe, or a raw engine spec with its data) or documentPath (a saved .chart.json, drawn again from its captured data and theme); one of the three per call.",
@@ -513,7 +513,7 @@ export type ToolName = BaseToolName | PlanName
 const PLAN_NAMES = new Set<string>(PLAN_WRITES.map(({ plan }) => plan))
 
 /** The output schema of a tool, by name. */
-export const outputSchema = (name: string): Record<string, unknown> =>
+const outputSchema = (name: string): Record<string, unknown> =>
   PLAN_NAMES.has(name) ? structuredClone(PLAN_OUTPUT) as unknown as Record<string, unknown> : OUTPUTS[name] ?? { type: "object", additionalProperties: true }
 
 const WRITE_NAMES = new Set<string>(COMMIT_DECLARED.map(t => t.name))
@@ -526,7 +526,7 @@ export const DESCRIPTORS: readonly ToolDescriptor[] = [
 ].map(t => ({ ...t, output: outputSchema(t.name) }))
 export const TOOL_NAMES = DESCRIPTORS.map(t => t.name) as readonly ToolName[]
 const byName = new Map(DESCRIPTORS.map(t => [t.name, t]))
-export const descriptor = (name: ToolName): ToolDescriptor => byName.get(name)!
+const descriptor = (name: ToolName): ToolDescriptor => byName.get(name)!
 
 /** The full input a write takes when it is planned; the unit/eval seam drives the write through that shape. */
 const INPUTS_BY_NAME = new Map([...DECLARED, ...PLAN_DECLARED].map(t => [t.name, t.input] as const))

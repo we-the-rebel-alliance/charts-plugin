@@ -64,7 +64,7 @@ export function hostThemeName(theme: HostThemeValue): string {
 }
 
 /** The most sessions whose synced theme is remembered: the least recently used is dropped first. */
-export const MAX_SYNCED_THEMES = 256
+const MAX_SYNCED_THEMES = 256
 
 /**
  * The in-memory registry of synced themes. Themes are held least-recently-used first, so the oldest session is

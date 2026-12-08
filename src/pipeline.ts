@@ -155,7 +155,7 @@ export { detectEngine }
  * `plot`, a column list with no mark is a `table`, Mermaid source or a diagram kind is a `diagram`, and anything else
  * follows the chart engines' own rule.
  */
-export function detectSpecEngine(spec: Json): PipelineEngine {
+function detectSpecEngine(spec: Json): PipelineEngine {
   const schema = typeof spec.$schema === "string" ? spec.$schema : ""
   const isVega = /vega\/v\d/.test(schema) || Array.isArray(spec.scales) || Array.isArray(spec.signals)
   if (spec.plotRecipe !== undefined || (!isVega && Array.isArray(spec.marks) && spec.marks.some(mark => isObject(mark) && (typeof (mark as Json).mark === "string" || (typeof (mark as Json).type === "string" && (mark as Json).from === undefined && (mark as Json).encode === undefined))))) return "plot"
@@ -551,7 +551,7 @@ const FIT_FIX = "Autosize \"fit\" works only for a single or layered view with a
  * silent miss. A size that is not a pixel count (a signal, a step, "container") is quoted as written, never turned
  * into a number. Equal sizes say nothing.
  */
-export function sizeOverrides(request: RenderRequest, engine: PipelineEngine): Issue[] {
+function sizeOverrides(request: RenderRequest, engine: PipelineEngine): Issue[] {
   const issues: Issue[] = []
   for (const dim of ["width", "height"] as const) {
     const own = request.spec[dim]

@@ -77,7 +77,7 @@ function buildMark(mark: BrowserPlotMark, rows: readonly unknown[] | undefined):
  * Draws a spec in `container`, replacing whatever it held, and returns the element Plot made. Rows given here are the
  * plot's data; marks may carry their own. `tip: true` is on every mark, so a pointer over a mark shows its values.
  */
-export function render(container: Element, spec: BrowserPlotSpec, rows?: readonly unknown[], theme?: BrowserPlotTheme): Element {
+function render(container: Element, spec: BrowserPlotSpec, rows?: readonly unknown[], theme?: BrowserPlotTheme): Element {
   const width = spec.width ?? (container.clientWidth > 0 ? container.clientWidth : 640)
   const height = spec.height ?? (container.clientHeight > 0 ? container.clientHeight : 360)
   const categorical = theme ? [...theme.colors.categorical] : undefined

@@ -80,7 +80,7 @@ export const PresentationTokenOverridesSchema = partialTokens(ThemeTokensSchema,
  */
 const SeedValueSchema = z.union([z.string().min(1).max(200), z.strictObject({ colorSpace: z.string().min(1).max(40), components: z.array(z.union([z.number(), z.literal("none")])).min(3).max(4), alpha: z.number().min(0).max(1).optional(), hex: z.string().max(16).optional() }), z.strictObject({ $type: z.literal("color").optional(), $value: z.record(z.string(), z.unknown()) })])
 
-export const StrictThemeSeedSchema = z.strictObject({
+const StrictThemeSeedSchema = z.strictObject({
   mode: z.enum(["light", "dark"]).optional(),
   scheme: z.enum(["light", "dark"]).optional(),
   background: SeedValueSchema.optional(),
@@ -128,7 +128,7 @@ export const ThemeDefinitionOverridesSchema = BaseThemeVariantSchema
 
 const COLOR = z.string().trim().regex(/^(#[0-9a-fA-F]{3,8}|rgba?\([\d\s.,%]+\)|transparent|theme:[a-z]+)$/, "a colour is #rgb, #rrggbb, #rrggbbaa, rgb(), rgba(), transparent or a theme token such as theme:negative")
 const CATEGORY = z.union([z.string().max(1000), z.number(), z.boolean(), z.null()])
-export const CategoryColorV1Schema = z.strictObject({ value: CATEGORY.describe("The category, typed: 1 and \"1\" are different categories."), color: COLOR })
+const CategoryColorV1Schema = z.strictObject({ value: CATEGORY.describe("The category, typed: 1 and \"1\" are different categories."), color: COLOR })
 
 export const AppearanceV1Schema = z.strictObject({
   theme: z.string().trim().min(1).max(64).optional().describe("A named theme: light, dark, high-contrast, print, presentation, or a saved one. Default: the configured theme."),
@@ -144,13 +144,13 @@ export const InteractionsV1Schema = z.strictObject({
 })
 
 const SIZE = z.number().int().min(20).max(LIMITS.dimension)
-export const RecipeLayoutV1Schema = z.strictObject({
+const RecipeLayoutV1Schema = z.strictObject({
   target: z.enum(LAYOUT_TARGETS).optional().describe("Where it is read: inline (default), analysis, report, presentation or paper. Sets the default size and the smallest label."),
   mode: z.enum(LAYOUT_MODES).optional().describe("fixed, or responsive (width is the export width; the live view takes its container's width)."),
   width: SIZE.optional().describe("Outer width in logical pixels, including title, axes, legend and padding."),
   height: SIZE.optional().describe("Outer height in logical pixels."),
 })
-export const NativeLayoutV1Schema = z.strictObject({ mode: z.literal("native") })
+const NativeLayoutV1Schema = z.strictObject({ mode: z.literal("native") })
 
 const ROW = z.record(z.string(), z.unknown())
 const ROWS = z.array(ROW).max(LIMITS.dataRows).describe("Inline rows: [{\"region\":\"North\",\"revenue\":12}, …].")
@@ -159,10 +159,10 @@ const DATA_FORMAT = z.enum(["csv", "tsv", "json", "jsonl", "parquet"])
 const DATA_NAME = z.string().regex(/^[A-Za-z][\w-]{0,63}$/).describe("The name the spec uses for these rows; default table.")
 
 const dataShape = { rows: ROWS.optional(), path: z.string().min(1).max(1024).optional().describe("A workspace file: .csv, .tsv, .json, .jsonl or .parquet."), format: DATA_FORMAT.optional(), transform: TRANSFORM.optional() }
-export const DataInputV1Schema = z.strictObject(dataShape).describe("Exactly one of rows or path.")
-export const EngineDataInputV1Schema = z.strictObject({ ...dataShape, name: DATA_NAME.optional() })
-export const CapturedDataV1Schema = z.strictObject({ rows: ROWS, transform: TRANSFORM.optional() })
-export const CapturedEngineDataV1Schema = z.strictObject({ rows: ROWS, transform: TRANSFORM.optional(), name: DATA_NAME.optional() })
+const DataInputV1Schema = z.strictObject(dataShape).describe("Exactly one of rows or path.")
+const EngineDataInputV1Schema = z.strictObject({ ...dataShape, name: DATA_NAME.optional() })
+const CapturedDataV1Schema = z.strictObject({ rows: ROWS, transform: TRANSFORM.optional() })
+const CapturedEngineDataV1Schema = z.strictObject({ rows: ROWS, transform: TRANSFORM.optional(), name: DATA_NAME.optional() })
 
 const ENGINE = z.enum(["vega-lite", "vega", "echarts"])
 const SPEC = ROW.describe("A Vega-Lite spec, a Vega spec or an ECharts option, with data left out (see data).")
@@ -270,7 +270,7 @@ const at = (issues: Issue[]) => ({ error: (code: ChartsCode, message: string, pa
 // The validator.
 
 /** Raises DOCUMENT_VERSION_UNSUPPORTED for anything but version 1; never reads a newer document as an older one. */
-export function assertDocumentVersion(version: unknown, path = "/version") {
+function assertDocumentVersion(version: unknown, path = "/version") {
   if (version === DOCUMENT_VERSION) return
   if (version === undefined) throw new ChartsError("DOCUMENT_INVALID", "The document has no version.", `Add "version": ${DOCUMENT_VERSION}, the chart document version this plugin reads.`, path)
   throw new ChartsError("DOCUMENT_VERSION_UNSUPPORTED", `Chart document version ${JSON.stringify(version)} is not supported; this plugin reads version ${DOCUMENT_VERSION} only.`, `Rewrite the document as version ${DOCUMENT_VERSION} (tools.charts.capabilities lists its schema), or use a plugin release that reads version ${JSON.stringify(version)}. Nothing is converted automatically.`, path)

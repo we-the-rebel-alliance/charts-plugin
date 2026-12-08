@@ -71,7 +71,7 @@ export const BOARD_COOKBOOK_EXAMPLE = {
 } as const
 
 /** The recipe section of the cookbook: each recipe's contract and one example document, with a shape-example row pair. */
-export function recipeSection(): string {
+function recipeSection(): string {
   const entries = RECIPE_IDS.map(id => {
     const c = recipeContract(id)
     const example = recipeExamples(id)[0]!
@@ -107,7 +107,7 @@ ${entries.join("\n\n")}`
 }
 
 /** The recipe table of docs/guides/documents.md, between its generated markers. */
-export function recipeTable(): string {
+function recipeTable(): string {
   const rows = RECIPE_IDS.map(id => {
     const c = recipeContract(id)
     const agg = (c.options as { aggregate?: { values: readonly string[] } }).aggregate
@@ -117,8 +117,8 @@ export function recipeTable(): string {
   return ["| Recipe | Bindings | Aggregate | One mark per | Colour domain | Interaction presets |", "| --- | --- | --- | --- | --- | --- |", ...rows].join("\n")
 }
 
-export const TABLE_START = "<!-- generated:recipes -->"
-export const TABLE_END = "<!-- /generated:recipes -->"
+const TABLE_START = "<!-- generated:recipes -->"
+const TABLE_END = "<!-- /generated:recipes -->"
 
 /** docs/guides/documents.md with its recipe table regenerated. */
 export function documentsDoc(current: string): string {

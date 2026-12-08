@@ -232,7 +232,7 @@ export class SpecInvalid extends ChartsError {
 }
 
 /** Levenshtein distance, for "did you mean". */
-export function distance(a: string, b: string): number {
+function distance(a: string, b: string): number {
   const m = a.length, n = b.length
   const row = Array.from({ length: n + 1 }, (_, j) => j)
   for (let i = 1; i <= m; i++) {

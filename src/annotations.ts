@@ -16,7 +16,7 @@ const colour = z.string().trim().regex(/^(#[0-9a-fA-F]{3,8}|rgba?\([\d\s.,%]+\)|
 const finite = z.number().finite()
 
 /** A reference line across the plot at one value on one axis. */
-export const LineAnnotationSchema = z.strictObject({
+const LineAnnotationSchema = z.strictObject({
   type: z.literal("line"),
   axis: z.enum(["x", "y"]),
   value: finite,
@@ -27,7 +27,7 @@ export const LineAnnotationSchema = z.strictObject({
 })
 
 /** A shaded span on one axis: an explicit from/to, or a bundled preset (US recessions, covid lockdowns). */
-export const BandAnnotationSchema = z.strictObject({
+const BandAnnotationSchema = z.strictObject({
   type: z.literal("band"),
   axis: z.enum(["x", "y"]),
   from: z.union([finite, z.string().trim().min(4).max(40)]).optional(),
@@ -39,7 +39,7 @@ export const BandAnnotationSchema = z.strictObject({
 })
 
 /** A focal point with a leader line and wrapped text: the "what happened here" note. */
-export const CalloutAnnotationSchema = z.strictObject({
+const CalloutAnnotationSchema = z.strictObject({
   type: z.literal("callout"),
   x: finite,
   y: finite,
@@ -67,7 +67,7 @@ export const US_RECESSIONS: readonly BandSpan[] = [
 ]
 
 /** The first covid lockdowns in the large western economies, February–June 2020. */
-export const COVID_LOCKDOWNS: readonly BandSpan[] = [
+const COVID_LOCKDOWNS: readonly BandSpan[] = [
   { from: "2020-03-01", to: "2020-06-01", label: "Lockdowns" },
 ]
 
@@ -82,7 +82,7 @@ const round = (n: number) => Math.round(n * 100) / 100
 const escapeXml = (text: string) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;")
 
 /** A data value as a number: a number as it is, an ISO date or time as its epoch milliseconds, anything else NaN. */
-export function numericValue(value: number | string): number {
+function numericValue(value: number | string): number {
   if (typeof value === "number") return value
   const text = value.trim()
   const date = Date.parse(text)

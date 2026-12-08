@@ -6,7 +6,7 @@ import { renderRecipe, type Delivery } from "../../src/layout/fit.ts"
 import type { Environment } from "../../src/pipeline.ts"
 import { BUILTIN_THEMES } from "../../src/themes/tokens.ts"
 
-export function creation(theme = "light", over: Partial<CreationEnvironment> = {}): CreationEnvironment {
+function creation(theme = "light", over: Partial<CreationEnvironment> = {}): CreationEnvironment {
   return {
     locale: "en-US", seed: 1,
     theme: { name: theme, tokens: BUILTIN_THEMES[theme]! },

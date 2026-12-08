@@ -10356,7 +10356,6 @@ function setupView(context) {
 __name(setupView, "setupView");
 var tui_default = Plugin.define({ id: `${PLUGIN_ID}.tui`, setup: setupView });
 export {
-  chartBlockWidth,
   tui_default as default,
   setupView,
   viewMessage

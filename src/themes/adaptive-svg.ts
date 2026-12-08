@@ -36,7 +36,7 @@ const RAMP_SLOTS = ["categorical", "sequential", "diverging"] as const
  * The slot pairs of two polarities of one theme. A ramp is paired index by index up to the longer of the two, and a
  * side that has no colour at an index borrows the other's, so every property a rule declares has a value.
  */
-export function adaptiveSlotPairs(light: ThemeTokens, dark: ThemeTokens): readonly AdaptiveSlot[] {
+function adaptiveSlotPairs(light: ThemeTokens, dark: ThemeTokens): readonly AdaptiveSlot[] {
   const pairs: AdaptiveSlot[] = []
   for (const slot of SCALAR_SLOTS) pairs.push({ name: slot, light: light.colors[slot], dark: dark.colors[slot] })
   for (const slot of RAMP_SLOTS) {
@@ -52,7 +52,7 @@ export function adaptiveSlotPairs(light: ThemeTokens, dark: ThemeTokens): readon
 }
 
 /** The scope a drawing's hash gives its class and its custom properties: `cs-a1b2c3d4`. */
-export function adaptiveScope(svg: string): string {
+function adaptiveScope(svg: string): string {
   return `cs-${createHash("sha256").update(svg).digest("hex").slice(0, 8)}`
 }
 

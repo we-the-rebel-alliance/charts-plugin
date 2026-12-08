@@ -404,7 +404,7 @@ function mermaidOptions(theme: ThemeTokens) {
  * every CSS variable in an attribute becomes the theme token it stood for (an SVG rasteriser resolves neither), and the
  * bundled families are named instead. The markup between the root tags is returned with the drawing's own size.
  */
-export function sanitiseMermaidSvg(raw: string, theme: ThemeTokens): { inner: string; width: number; height: number } {
+function sanitiseMermaidSvg(raw: string, theme: ThemeTokens): { inner: string; width: number; height: number } {
   const open = /<svg\b([^>]*)>/.exec(raw)
   if (!open) throw new ChartsError("RENDER_FAILED", "The Mermaid renderer returned no SVG element.", "Check the dsl and render again.")
   const attrs = open[1] ?? ""

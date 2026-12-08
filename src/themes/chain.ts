@@ -171,7 +171,7 @@ export async function approveThemeChain(sources: ThemeSources, theme: string | T
  * The workspace's own theme file, read with permission. It is only touched when the file exists, so a workspace
  * without it pays no permission ask; a folder where it should be is ignored rather than failing every render.
  */
-export async function readHostTheme(sources: ThemeSources, assertRead?: AssertRead): Promise<ThemeDefinition | undefined> {
+async function readHostTheme(sources: ThemeSources, assertRead?: AssertRead): Promise<ThemeDefinition | undefined> {
   const file = confine(sources.workspace, DEFAULT_HOST_THEME_FILE, "write")
   if (!existsSync(file.absolute)) return undefined
   let info: ReturnType<typeof statSync>

@@ -67,7 +67,7 @@ const HEX_INPUT = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i
 const FUNCTIONAL_INPUT = /^(?:rgba?|hsla?|oklch)\(\s*[0-9a-z%.,\s/+-]+\)$/i
 
 /** A colour a page may use, normalised to an uppercase hex where that is lossless, or undefined. */
-export function safeColour(value: unknown): string | undefined {
+function safeColour(value: unknown): string | undefined {
   if (typeof value !== "string") return undefined
   const text = value.trim()
   if (!text || text.length > 64) return undefined

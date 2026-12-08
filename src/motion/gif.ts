@@ -14,8 +14,8 @@ import { initPng } from "../png.js"
 
 /** Frames per file, and the size of a frame: more than this is a video, not a chart. */
 export const MAX_GIF_FRAMES = 60
-export const MAX_GIF_WIDTH = 1280
-export const MAX_GIF_HEIGHT = 960
+const MAX_GIF_WIDTH = 1280
+const MAX_GIF_HEIGHT = 960
 
 export interface GifOptions {
   /** Zoom applied before the caps, as a PNG's scale is. */

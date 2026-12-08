@@ -6,13 +6,6 @@ export interface NoticedPackage {
   dir: string
   repo: string
 }
-export interface Licence {
-  file: string
-  target: string
-  text: string
-  note: string
-  copied: boolean
-}
 export function packageAt(dir: string): NoticedPackage
 export function collectPackages(root: string, inputs: Iterable<string>): NoticedPackage[]
 export function writeLicenceFiles(root: string, packages: NoticedPackage[]): void

@@ -62,7 +62,7 @@ export const BUNDLED: readonly { file: string; family: string; weight: number; s
 ]
 /** Per custom file, and for all of a theme's custom files together: each is embedded in HTML and embedded SVG. */
 export const MAX_CUSTOM_FONT_BYTES = 8 * 1024 * 1024
-export const MAX_CUSTOM_FONTS_TOTAL_BYTES = 24 * 1024 * 1024
+const MAX_CUSTOM_FONTS_TOTAL_BYTES = 24 * 1024 * 1024
 
 const sha256 = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex")
 
@@ -103,7 +103,7 @@ export function parseFontStack(familyList: string | undefined): { named: string[
 }
 
 /** The sfnt flavour from the first four bytes: TrueType outlines (`0x00010000`, `true`) or CFF (`OTTO`). */
-export function sfntKind(bytes: Uint8Array): { mime: "font/ttf" | "font/otf"; format: "truetype" | "opentype" } | undefined {
+function sfntKind(bytes: Uint8Array): { mime: "font/ttf" | "font/otf"; format: "truetype" | "opentype" } | undefined {
   if (bytes.byteLength < 12) return undefined
   const tag = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(0)
   if (tag === 0x00010000 || tag === 0x74727565) return { mime: "font/ttf", format: "truetype" }

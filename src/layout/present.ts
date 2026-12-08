@@ -204,7 +204,7 @@ export interface Alternatives {
  * fits, then the size the other recipe needs when it does not fit here. The server checks each by drawing it before
  * a refusal names it (fit.ts).
  */
-export function layoutAlternatives(context: AlternativeContext, width: number, height: number, measured: boolean): Alternatives {
+function layoutAlternatives(context: AlternativeContext, width: number, height: number, measured: boolean): Alternatives {
   const fits = (planner: Omit<PlannerInput, "width">, w: number, h: number) => planLayout({ ...planner, width: w, height: h }, context.measure).ok
   // A drawing that failed its check at this size needs more room than the planner's estimate of it.
   const sizes = (planner: Omit<PlannerInput, "width">, above: boolean) => ({
@@ -220,7 +220,7 @@ export function layoutAlternatives(context: AlternativeContext, width: number, h
 }
 
 /** The alternatives as the refusal's next step, in the order to try them; each sentence once. */
-export function alternativesText(a: Alternatives, recipe: string, width: number, height: number): string[] {
+function alternativesText(a: Alternatives, recipe: string, width: number, height: number): string[] {
   const phrase = (need: { w?: number; h?: number }) => [need.w !== undefined ? `${need.w} px wide at ${height} px tall` : undefined, need.h !== undefined ? `${need.h} px tall at ${width} px wide` : undefined].filter(Boolean) as string[]
   const first: string[] = [], last: string[] = []
   if (a.swap?.here) first.push(`A ${a.swap.recipe} of the same data fits ${width}×${height} px: send the same document with chart.recipe "${a.swap.recipe}" to keep this size (bindings and options stay; xTitle and yTitle name the physical axes, so swap them if set).`)

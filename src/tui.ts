@@ -54,7 +54,7 @@ export interface ViewContext {
  * How wide a `chart` block draws: a little inside the renderer, which is measured in terminal columns, and never so
  * wide that the plot's axis labels crowd the curve.
  */
-export function chartBlockWidth(columns: number): number {
+function chartBlockWidth(columns: number): number {
   return Math.max(24, Math.min(88, Math.floor(columns) - 12))
 }
 

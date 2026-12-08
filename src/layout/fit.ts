@@ -84,7 +84,7 @@ export function touchingLabels(nodes: readonly FigureNode[]): [FigureNode, Figur
  * Below this share of the canvas, the plot is reported: there is no minimum plot area beyond the planner's 64 × 48 px,
  * so a chart whose labels take most of the room still fits, and the result says so.
  */
-export const SMALL_PLOT_SHARE = 0.25
+const SMALL_PLOT_SHARE = 0.25
 
 function smallPlot(plot: PlotBounds | undefined, width: number, height: number): { path: string; reason: string }[] {
   if (!plot) return []

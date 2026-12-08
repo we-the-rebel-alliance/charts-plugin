@@ -54,7 +54,7 @@ const MAX_FOOTER_LINES = 3
 const round = (n: number) => Math.round(n * 100) / 100
 
 /** XML text: the five characters that would otherwise change the document. */
-export function escapeXml(text: string): string {
+function escapeXml(text: string): string {
   return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&apos;")
 }
 
