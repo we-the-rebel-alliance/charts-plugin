@@ -1,5 +1,5 @@
 import { LAYOUT_PROFILES } from "../document/defaults.js"
-import { compileRecipe, RECIPE_DATA_NAME } from "./compile.js"
+import { compileRecipe } from "./compile.js"
 import { DEFINITIONS, optionDefaults, recipeDefinition } from "./definitions.js"
 import { RECIPE_IDS, type RecipeDefinition, type RecipeId } from "./types.js"
 
@@ -14,7 +14,7 @@ export const RECIPE_COMPILER_VERSION = 1
 
 export const RECIPES: readonly RecipeDefinition[] = DEFINITIONS
 export const isRecipeId = (value: unknown): value is RecipeId => typeof value === "string" && (RECIPE_IDS as readonly string[]).includes(value)
-export { compileRecipe, optionDefaults, recipeDefinition, RECIPE_DATA_NAME, RECIPE_IDS }
+export { compileRecipe, optionDefaults, recipeDefinition, RECIPE_IDS }
 
 /** One recipe's contract as data: what tools.charts.catalogue and tools.charts.capabilities report. */
 export function recipeContract(id: RecipeId) {

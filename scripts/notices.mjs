@@ -6,7 +6,7 @@ import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync } from "node
 
 const LICENCE_FILE = /^(licen[cs]e|copying)(\.|$)/i
 const NOTICE_FILE = /^notice(\.|$)/i
-export const NOTICE_DESIGN_HEADING = "## Design adapted from other projects"
+const NOTICE_DESIGN_HEADING = "## Design adapted from other projects"
 // Inlined in every plugin even when esbuild reports its code under another input path (or not at all): its block is
 // never omitted from NOTICE. The version and licence text still come from the installed package.
 const ALWAYS_INLINED = ["@we-the-rebel-alliance/plugin-contract"]
@@ -45,7 +45,7 @@ export function collectPackages(root, inputs) {
 // MPL-2.0 text kept in licenses/ is used, and MPL asks that the Source Code Form be available: it is
 // github.com/thx/resvg-js at the same version (the wasm is built from it). EPL-2.0 (elkjs, the layout engine the
 // diagrams use) also asks that the Source Code be available: the package's own repository at the version's tag.
-export function licenceFor(root, pkg) {
+function licenceFor(root, pkg) {
   const file = readdirSync(pkg.dir).find(name => LICENCE_FILE.test(name))
   const target = `licenses/packages/${pkg.name.replace("/", "__")}@${pkg.version}.txt`
   if (file) {

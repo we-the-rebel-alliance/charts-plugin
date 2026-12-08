@@ -15,7 +15,7 @@ import { createHash } from "node:crypto"
 import { copyFileSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { build } from "esbuild"
-import { allowed, HOST } from "./bundle-options.mjs"
+import { allowed, BROWSER_RUNTIMES, browserOptions, DATA_INPUTS, NODE_ENTRIES, nodeOptions } from "./bundle-options.mjs"
 import { collectPackages, notice, thirdPartyNotices, writeLicenceFiles } from "./notices.mjs"
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url))
@@ -32,14 +32,13 @@ mkdirSync(`${ROOT}dist/browser`, { recursive: true })
 //    (released from the same Vega commit as vega 6.4.0), so the page evaluates expressions without generating code;
 //    Plot answers the pointer itself (`tip: true`); and the dashboard runtime is the dashboard controller.
 // The dashboard answers to `ui`, and its entry file is `ui-sdk.ts`; the chart engines' entries are named after them.
-const browserEntry = name => name === "ui" ? `${ROOT}src/browser/ui-sdk.ts` : `${ROOT}src/browser/${name}.ts`
+// The entries and their options come from scripts/bundle-options.mjs, which the NOTICE audit builds with too.
 const browserHashes = {}
 const bundledInputs = new Set()
-for (const name of ["vega", "echarts", "plot", "ui"]) {
-  const outfile = `${ROOT}dist/browser/${name}.js`
-  const r = await build({ entryPoints: [browserEntry(name)], absWorkingDir: ROOT, bundle: true, format: "iife", platform: "browser", target: "es2020", minify: true, legalComments: "none", outfile, logLevel: "warning", metafile: true })
+for (const name of BROWSER_RUNTIMES) {
+  const r = await build(browserOptions(ROOT, name))
   for (const input of Object.keys(r.metafile.inputs)) bundledInputs.add(input)
-  browserHashes[name] = sha256(outfile)
+  browserHashes[name] = sha256(`${ROOT}dist/browser/${name}.js`)
 }
 
 // 2. resvg's wasm.
@@ -61,38 +60,20 @@ const builtToolTable = {
 
 // 4. The plugin, its worker and the TUI part. The plugin and worker are minified; the TUI part is not, because OpenCode
 //    cannot load the minified form of its host imports from a local-path install ("Cannot find package 'solid-js'").
-const shared = {
-  absWorkingDir: ROOT,
-  outdir: "dist",
-  bundle: true,
-  splitting: false,
-  format: "esm",
-  platform: "node",
-  target: "es2022",
-  external: HOST,
-  define: { RESVG_WASM_SHA256: JSON.stringify(sha256(`${ROOT}dist/resvg.wasm`)), BROWSER_RUNTIME_SHA256: JSON.stringify(browserHashes), RESVG_VERSION: JSON.stringify(JSON.parse(readFileSync(`${ROOT}node_modules/@resvg/resvg-wasm/package.json`, "utf8")).version) },
-  // Vega's optional node-canvas is never used (text is measured with the bundled fonts); keep it out. `cssomnom`'s
-  // parser is only reached by a CSS path the chart engines never take, and its module is a large one: an empty stub
-  // keeps the same exports (`parse`) without carrying it.
-  alias: { canvas: `${ROOT}scripts/empty.mjs`, "cssomnom/parse": `${ROOT}scripts/empty.mjs` },
-  keepNames: true,
-  legalComments: "none",
-  metafile: true,
-  logLevel: "warning",
-}
+const shared = nodeOptions(ROOT, { RESVG_WASM_SHA256: JSON.stringify(sha256(`${ROOT}dist/resvg.wasm`)), BROWSER_RUNTIME_SHA256: JSON.stringify(browserHashes), RESVG_VERSION: JSON.stringify(JSON.parse(readFileSync(`${ROOT}node_modules/@resvg/resvg-wasm/package.json`, "utf8")).version) })
 // Minified: the bundle carries the chart engines; names stay so stack traces still read. The plugin is split: index.js
 // is what an engine start evaluates, and renderer.js, with every engine, is a second entry that index.js reaches only
 // through its one dynamic import (src/renderer-load.ts), so the first call pays for the engines and a start does not.
 // Code both use goes to dist/chunks/, so each module is evaluated once. The worker stays one file of its own.
 // The YAML parser is CommonJS and reads `process` with require(); the plugin is ESM, so give the entry a real require.
 const requireBanner = { js: `import { createRequire } from "node:module";\nconst require = createRequire(import.meta.url);` }
-const plugin = await build({ ...shared, entryPoints: { index: "src/index.ts", renderer: "src/renderer.ts" }, splitting: true, chunkNames: "chunks/[name]-[hash]", plugins: [builtToolTable], banner: requireBanner, minify: true })
-const worker = await build({ ...shared, entryPoints: { "vega-worker": "src/engines/vega-worker.ts" }, minify: true })
-const tui = await build({ ...shared, entryPoints: { tui: "src/tui.ts" }, minify: false })
+const plugin = await build({ ...shared, entryPoints: { index: NODE_ENTRIES.index, renderer: NODE_ENTRIES.renderer }, splitting: true, chunkNames: "chunks/[name]-[hash]", plugins: [builtToolTable], banner: requireBanner, minify: true })
+const worker = await build({ ...shared, entryPoints: { "vega-worker": NODE_ENTRIES["vega-worker"] }, minify: true })
+const tui = await build({ ...shared, entryPoints: { tui: NODE_ENTRIES.tui }, minify: false })
 const metafiles = [plugin.metafile, worker.metafile, tui.metafile]
 for (const metafile of metafiles) for (const input of Object.keys(metafile.inputs)) bundledInputs.add(input)
 if (MINIFIED_IMPORT.test(readFileSync(`${ROOT}dist/tui.js`, "utf8"))) throw new Error("build: dist/tui.js is minified. OpenCode cannot load its host imports from a local-path install, so build the TUI part with minify: false.")
-for (const data of ["@resvg/resvg-wasm/index_bg.wasm", "world-atlas/package.json", "us-atlas/package.json", "i18n-iso-countries/package.json"]) bundledInputs.add(`node_modules/${data}`)
+for (const data of DATA_INPUTS) bundledInputs.add(`node_modules/${data}`)
 writeNotices([...bundledInputs])
 const outputs = metafiles.flatMap((metafile) => Object.keys(metafile.outputs)).sort()
 const named = outputs.filter(file => !file.startsWith("dist/chunks/"))

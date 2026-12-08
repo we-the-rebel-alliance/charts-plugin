@@ -1,5 +1,5 @@
 import { injectAnnotations, type Annotation } from "./annotations.js"
-import { applyTransforms, describeProfile, loadData, type DataInput, type Profile, type Row } from "./data.js"
+import { describeProfile, loadData, type DataInput, type Profile, type Row } from "./data.js"
 import { compactSpec, isObject, substituteThemeColours, type Json } from "./engines/common.js"
 import { prepareECharts, renderECharts, serialisableOption } from "./engines/echarts.js"
 import { extractTimelineFrameSvgOptions } from "./engines/echarts-custom.js"
@@ -584,5 +584,3 @@ function uncoveredGlyphs(svg: string, fonts: FontBook): string[] {
   }
   return [...seen].slice(0, 40)
 }
-
-export { applyTransforms }

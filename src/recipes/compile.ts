@@ -21,7 +21,7 @@ import { finiteNumber, isMissing, isoInstant, parseTemporal, showValue } from ".
  */
 
 type Row = Record<string, unknown>
-export const RECIPE_DATA_NAME = "table"
+const RECIPE_DATA_NAME = "table"
 const VEGA_LITE_SCHEMA = "https://vega.github.io/schema/vega-lite/v6.json"
 const bindingPath = (role: string) => pointer(["chart", "bindings", role])
 const optionPath = (name: string) => pointer(["chart", "options", name])

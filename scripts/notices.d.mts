@@ -13,10 +13,8 @@ export interface Licence {
   note: string
   copied: boolean
 }
-export const NOTICE_DESIGN_HEADING: string
 export function packageAt(dir: string): NoticedPackage
 export function collectPackages(root: string, inputs: Iterable<string>): NoticedPackage[]
-export function licenceFor(root: string, pkg: NoticedPackage): Licence
 export function writeLicenceFiles(root: string, packages: NoticedPackage[]): void
 export function thirdPartyNotices(root: string, packages: NoticedPackage[]): string
 export function notice(existing: string, root: string, packages: NoticedPackage[]): string
