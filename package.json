@@ -1383,7 +1383,7 @@
             },
             "nodes": {
               "title": "Nodes",
-              "description": "Nodes: id, label, subtitle, parent, group and colour.",
+              "description": "Nodes: id, label, subtitle, parent, group and color.",
               "type": "array",
               "maxItems": 200,
               "items": {
@@ -1725,7 +1725,6 @@
     "@opencode/plugin": "2.4.5",
     "@opencode/sdk": "2.4.5",
     "@opentui/core": "0.8.0",
-    "@opentui/solid": "0.8.0",
     "@resvg/resvg-wasm": "2.6.2",
     "@types/bun": "1.4.4",
     "@types/d3-geo": "3.1.1",

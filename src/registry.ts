@@ -390,7 +390,7 @@ const DECLARED: readonly DeclaredTool[] = [
       direction: z.enum(["TD", "TB", "LR", "BT", "RL"]).optional().describe("The flow direction of a graph, flowchart or architecture diagram."),
       effect: z.string().min(1).max(200).optional().describe("The question a fishbone explains, such as \"Late deliveries\"."),
       root: z.strictObject({ id: z.string().min(1).max(80).optional(), label: z.string().min(1).max(200) }).optional().describe("A mindmap's centre, when the nodes do not already name a root."),
-      nodes: z.array(DiagramNodeSchema).max(200).optional().describe("Nodes: id, label, subtitle, parent, group and colour."),
+      nodes: z.array(DiagramNodeSchema).max(200).optional().describe("Nodes: id, label, subtitle, parent, group and color."),
       edges: z.array(DiagramEdgeSchema).max(400).optional().describe("Edges: from, to, label and style (solid, dotted, thick)."),
       groups: z.array(DiagramGroupSchema).max(30).optional().describe("Architecture groups, drawn as subgraphs: id, label and the node ids inside."),
       categories: z.array(FishboneCategorySchema).max(12).optional().describe("A fishbone's categories, each with its causes."),

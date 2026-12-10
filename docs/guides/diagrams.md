@@ -51,7 +51,7 @@ A mindmap:
 ```
 
 `direction` (`TD`, `TB`, `LR`, `BT` or `RL`) sets the flow of a graph, flowchart or architecture diagram. A node takes
-`id`, `label`, an optional `subtitle`, `parent`, `group` and `colour`. An edge takes `from`, `to`, an optional `label`
+`id`, `label`, an optional `subtitle`, `parent`, `group` and `color`. An edge takes `from`, `to`, an optional `label`
 and a `style` of `solid`, `dotted` or `thick`.
 
 ## The outline
