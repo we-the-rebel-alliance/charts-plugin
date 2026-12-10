@@ -83,7 +83,7 @@ Every method is a tool in Code Mode and an RPC method under the one id `charts`;
 ## Classes
 
 The contract's `export` class means data that leaves the provider. Charts has no provider and writes only local files,
-so its nine writes are `write`; the 4a registry called them `export`, and the manifest is the authority now. Every write
+so its nine writes are `write`, and the manifest is the authority. Every write
 has a `plan_<write>` read that previews it and a commit that takes the plan's id. The three theme writes set
 `effect: "ask"` even under `all`.
 
