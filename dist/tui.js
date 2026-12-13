@@ -9,14 +9,34 @@ import { createSignal } from "solid-js";
 // src/client.ts
 import { Rpc } from "@opencode/plugin/rpc";
 
-// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-Z2HZIRBK.js
+// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-JENR6R2W.js
+var SUBJECT_KINDS = ["tenant", "acct", "org", "host", "agent", "session", "turn", "call", "routine", "device"];
+var PSEUDONYM_KINDS = ["tenant", "acct", "org", "host", "agent", "session", "turn", "call", "routine", "device", "ip", "ref"];
+var TRACEPARENT = /^([0-9a-f]{2})-([0-9a-f]{32})-([0-9a-f]{16})-([0-9a-f]{2})$/;
+var ZERO_TRACE = /^0{32}$/;
+var ZERO_SPAN = /^0{16}$/;
+var TRACESTATE_TEXT = /^[\x21-\x7e](?:[\x20-\x7e]{0,510}[\x21-\x7e])?$/;
+function isTraceparent(value) {
+  if (typeof value !== "string") return false;
+  const match = TRACEPARENT.exec(value);
+  if (match === null) return false;
+  const [, version3, traceId, spanId] = match;
+  return version3 !== "ff" && !ZERO_TRACE.test(traceId) && !ZERO_SPAN.test(spanId);
+}
+__name(isTraceparent, "isTraceparent");
+function isTracestate(value) {
+  return typeof value === "string" && TRACESTATE_TEXT.test(value);
+}
+__name(isTracestate, "isTracestate");
+
+// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-XHLKZLCA.js
 var __defProp2 = Object.defineProperty;
 var __export = /* @__PURE__ */ __name((target, all) => {
   for (var name in all)
     __defProp2(target, name, { get: all[name], enumerable: true });
 }, "__export");
 
-// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-WCYLXFXK.js
+// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-QRRIK3CO.js
 var schemas_exports2 = {};
 __export(schemas_exports2, {
   ZodAny: /* @__PURE__ */ __name(() => ZodAny, "ZodAny"),
@@ -3196,14 +3216,14 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
     const shape = zod.def.shape;
     const propValues = {};
     for (const key in shape) {
-      const field2 = shape[key]._zod;
-      if (field2.values) {
+      const field = shape[key]._zod;
+      if (field.values) {
         if (!Object.prototype.hasOwnProperty.call(propValues, key)) {
           assignProp(propValues, key, /* @__PURE__ */ new Set());
         }
-        for (const v of field2.values)
+        for (const v of field.values)
           propValues[key].add(v);
-        if (field2.optin !== void 0)
+        if (field.optin !== void 0)
           propValues[key].add(void 0);
       }
     }
@@ -6976,8 +6996,8 @@ var objectProcessor = /* @__PURE__ */ __name((schema, ctx, _json, params) => {
   }
   const requiredKeys = [];
   for (const key of Object.keys(shape)) {
-    const field2 = def.shape[key];
-    if (ctx.io === "input" ? inputOptin(field2) === void 0 : field2._zod.optout === void 0) {
+    const field = def.shape[key];
+    if (ctx.io === "input" ? inputOptin(field) === void 0 : field._zod.optout === void 0) {
       requiredKeys.push(key);
     }
   }
@@ -9056,7 +9076,7 @@ var z = {
   iso: iso_exports
 };
 
-// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-4RNXXYWX.js
+// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-LWGPV2QF.js
 function pathText(path) {
   if (path.length === 0) return "the value";
   return path.map((part, index) => typeof part === "number" ? `[${part}]` : index === 0 ? String(part) : `.${String(part)}`).join("");
@@ -9089,7 +9109,7 @@ function validator(name, schema) {
 }
 __name(validator, "validator");
 
-// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-PLIGXT35.js
+// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-QGBHBWMH.js
 var SHAPED = Object.freeze([
   // At a word start, with a key-like tail: 20 or more key characters, letters and digits.
   ["api key", /(?<![A-Za-z0-9_-])sk-[A-Za-z0-9_-]{20,}/g, (match) => /\d/.test(match.slice(3)) && /[A-Za-z]/.test(match.slice(3))],
@@ -9116,118 +9136,724 @@ var PROSE_WORDS = new Set(
   "a an the is are was were be been must should shall will can may not no never always every each at least most of to in on for and or with by from via see use uses used set stored managed rotated rotate required policy characters chars minimum maximum change changed expires expire reset same as one this that it its".split(" ")
 );
 
-// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-RYXFJ53Z.js
-var TELEMETRY_FIELD_CLASSES = ["metadata", "personal", "content"];
-function declared(event) {
-  return Object.freeze({ ...event, fields: Object.freeze({ ...event.fields }) });
+// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-YSP4ZL22.js
+import { isIPv4, isIPv6 } from "node:net";
+var TIME = /^(\d{4})-(\d{2})-(\d{2})[Tt](\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,9}))?(?:[Zz]|([+-])(\d{2}):(\d{2}))$/;
+var NANOS_PER_SECOND = 1000000000n;
+var SECONDS_PER_DAY = 86400n;
+var NANOS_PER_DAY = SECONDS_PER_DAY * NANOS_PER_SECOND;
+var INT64_MIN = -9223372036854775808n;
+var INT64_MAX = 9223372036854775807n;
+function daysFromCivil(year, month, day) {
+  const shifted = year - (month <= 2 ? 1 : 0);
+  const era = Math.floor(shifted / 400);
+  const yearOfEra = shifted - era * 400;
+  const dayOfYear = Math.floor((153 * (month + (month > 2 ? -3 : 9)) + 2) / 5) + day - 1;
+  const dayOfEra = yearOfEra * 365 + Math.floor(yearOfEra / 4) - Math.floor(yearOfEra / 100) + dayOfYear;
+  return era * 146097 + dayOfEra - 719468;
 }
-__name(declared, "declared");
-var CALL_FIELDS = {
-  method: { class: "metadata" },
-  method_class: { class: "metadata" },
-  effect: { class: "metadata" },
-  account: { class: "metadata" },
-  consumer: { class: "metadata" },
-  allowed_by: { class: "metadata" },
-  outcome: { class: "metadata" },
-  duration_ms: { class: "metadata" }
-};
-var ACCOUNT_FIELDS = {
-  account: { class: "metadata" },
-  state: { class: "metadata" },
-  reason: { class: "metadata", optional: true }
-};
-var TELEMETRY_CATALOGUE = Object.freeze([
-  declared({
-    type: "plugin.read",
-    version: 1,
-    class: "audit",
-    note: "A read through a door returned, with the count of events and the provider's cost.",
-    fields: {
-      ...CALL_FIELDS,
-      count: { class: "metadata" },
-      cost_usd: { class: "metadata", optional: true }
-    }
-  }),
-  declared({
-    type: "plugin.plan",
-    version: 1,
-    class: "audit",
-    note: "A planning call returned a plan, without writing anything.",
-    fields: CALL_FIELDS
-  }),
-  declared({
-    type: "plugin.commit",
-    version: 1,
-    class: "audit",
-    note: "A commit ran the plan it was given.",
-    fields: CALL_FIELDS
-  }),
-  declared({
-    type: "plugin.refused",
-    version: 1,
-    class: "audit",
-    note: "A call was refused before it reached the provider; `outcome` is the contract's error-table code that explains why.",
-    fields: CALL_FIELDS
-  }),
-  declared({
-    type: "account.signed_in",
-    version: 1,
-    class: "audit",
-    note: "An account signed in and became ready.",
-    fields: ACCOUNT_FIELDS
-  }),
-  declared({
-    type: "account.signed_out",
-    version: 1,
-    class: "audit",
-    note: "An account signed out.",
-    fields: ACCOUNT_FIELDS
-  }),
-  declared({
-    type: "account.needs_sign_in",
-    version: 1,
-    class: "audit",
-    note: "An account needs a person to sign in again.",
-    fields: ACCOUNT_FIELDS
-  })
-]);
-var TRACEPARENT = /^([0-9a-f]{2})-([0-9a-f]{32})-([0-9a-f]{16})-([0-9a-f]{2})$/;
-var ZERO = /^0+$/;
-function isTraceparent(value) {
-  if (typeof value !== "string") return false;
-  const match = TRACEPARENT.exec(value);
-  if (match === null) return false;
-  const [, version3, traceId, spanId] = match;
-  return version3 !== "ff" && !ZERO.test(traceId) && !ZERO.test(spanId);
+__name(daysFromCivil, "daysFromCivil");
+function isLeapYear(year) {
+  return year % 4 === 0 && year % 100 !== 0 || year % 400 === 0;
 }
-__name(isTraceparent, "isTraceparent");
-var EVENT_NAME = "[a-z][a-z0-9]*(?:[._-][a-z0-9]+)+";
-var EVENT_TYPE = new RegExp(`^${EVENT_NAME}\\.v[1-9][0-9]*$`);
-var SOURCE = /^plugin:\/\/[^/\s?#]+\/[^/\s?#]+\/[^/\s?#]+$/;
-var FIELD_NAME = /^[a-z][a-z0-9_]*$/;
-var TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
-var TRACEPARENT2 = /^[\da-f]{2}-[\da-f]{32}-[\da-f]{16}-[\da-f]{2}$/;
-var SUBJECT_PART = "(?:person|agent|session|trace)=[^;=\\s]+";
-var SUBJECT = new RegExp(`^${SUBJECT_PART}(?:;${SUBJECT_PART})*$`);
-var field = strictObject({
-  class: _enum([...TELEMETRY_FIELD_CLASSES]),
-  value: json()
+__name(isLeapYear, "isLeapYear");
+function daysInMonth(year, month) {
+  const lengths = [31, isLeapYear(year) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return lengths[month - 1] ?? 0;
+}
+__name(daysInMonth, "daysInMonth");
+function isEventTime(time3) {
+  if (typeof time3 !== "string") return false;
+  try {
+    parseTimeToUnixNano(time3);
+    return true;
+  } catch {
+    return false;
+  }
+}
+__name(isEventTime, "isEventTime");
+function parseTimeToUnixNano(time3) {
+  if (typeof time3 !== "string") throw new TypeError("telemetry: time is not text");
+  const match = TIME.exec(time3);
+  if (match === null) throw new TypeError(`telemetry: "${time3}" is not an RFC 3339 instant`);
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const hour = Number(match[4]);
+  const minute = Number(match[5]);
+  const second = Number(match[6]);
+  const fraction = match[7] ?? "";
+  const sign = match[8];
+  const offsetHour = Number(match[9] ?? "0");
+  const offsetMinute = Number(match[10] ?? "0");
+  if (month < 1 || month > 12) throw new TypeError(`telemetry: "${time3}" names a month outside 1..12`);
+  if (day < 1 || day > daysInMonth(year, month)) throw new TypeError(`telemetry: "${time3}" names a non-existent calendar day`);
+  if (hour > 23 || minute > 59 || second > 59) throw new TypeError(`telemetry: "${time3}" names a non-existent time of day`);
+  if (offsetHour > 23 || offsetMinute > 59) throw new TypeError(`telemetry: "${time3}" names an invalid offset`);
+  const offsetSeconds = sign === void 0 ? 0 : (sign === "-" ? -1 : 1) * (offsetHour * 3600 + offsetMinute * 60);
+  const seconds = BigInt(daysFromCivil(year, month, day)) * SECONDS_PER_DAY + BigInt(hour * 3600 + minute * 60 + second - offsetSeconds);
+  const nanos = BigInt(fraction.padEnd(9, "0") || "0");
+  const total = seconds * NANOS_PER_SECOND + nanos;
+  if (total < INT64_MIN || total > INT64_MAX) throw new TypeError(`telemetry: "${time3}" exceeds the signed 64-bit nanosecond range`);
+  return total;
+}
+__name(parseTimeToUnixNano, "parseTimeToUnixNano");
+var GENESIS_PREV_HASH = "0".repeat(64);
+var AT_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z$/;
+var ACTION_PATTERN = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/;
+var REQUEST_ID_PATTERN = /^[A-Za-z0-9_-]{8,64}$/;
+var HEX64_PATTERN = /^[0-9a-f]{64}$/;
+var principalSchema = strictObject({
+  kind: _enum(["person", "agent", "service", "operator"]),
+  id: string2().min(1)
 });
+var auditRecordZod = strictObject({
+  chain: string2().min(1),
+  seq: number2().int().min(1),
+  at: string2().regex(AT_PATTERN, { error: "must be an RFC 3339 UTC timestamp" }).refine(isEventTime, { error: "must be a valid instant" }),
+  actor: principalSchema,
+  on_behalf_of: principalSchema.nullable().optional(),
+  action: string2().regex(ACTION_PATTERN, { error: "must be a dotted lowercase action such as plugin.demo.send" }),
+  resource: strictObject({ type: string2().min(1), id: string2().min(1) }),
+  outcome: _enum(["allowed", "denied", "failed"]),
+  reason: string2().nullable().optional(),
+  request_id: string2().regex(REQUEST_ID_PATTERN, { error: "must be 8 to 64 request-id characters" }).nullable().optional(),
+  prev_hash: string2().regex(HEX64_PATTERN, { error: "must be 64 lower-case hex digits" }),
+  hash: string2().regex(HEX64_PATTERN, { error: "must be 64 lower-case hex digits" })
+});
+var AUDIT_RECORD_SCHEMA = validator("telemetry.audit-record", auditRecordZod);
+var nonEmptyNullable = string2().min(1).nullable().optional();
+var costLineZod = strictObject({
+  payer: nonEmptyNullable,
+  org: nonEmptyNullable,
+  plan: nonEmptyNullable,
+  app: nonEmptyNullable,
+  service: string2().min(1),
+  meter: string2().min(1),
+  quantity: number2().finite(),
+  unit_price: number2().finite().nullable().optional(),
+  cost: number2().finite().min(0),
+  currency: string2().regex(/^[a-z]{3}$/, { error: "must be three lower-case letters such as usd" }),
+  provider: nonEmptyNullable,
+  sub_provider: nonEmptyNullable,
+  model: nonEmptyNullable,
+  price_version: string2().min(1),
+  request_id: nonEmptyNullable,
+  host: nonEmptyNullable,
+  agent: nonEmptyNullable,
+  session: nonEmptyNullable
+});
+var COST_LINE_SCHEMA = validator("telemetry.cost-line", costLineZod);
+var CONTRACT_RULES = Object.freeze({
+  version: 1,
+  scrub: Object.freeze({
+    denied_keys: Object.freeze([
+      "account",
+      "account_id",
+      "acct",
+      "person",
+      "user",
+      "user_id",
+      "end_user",
+      "payer",
+      "org",
+      "org_id",
+      "organisation_id",
+      "organization_id",
+      "tenant",
+      "tenant_id",
+      "workspace_id",
+      "key_id",
+      "host",
+      "host_id",
+      "email",
+      "name",
+      "ip",
+      "user_agent"
+    ]),
+    denied_suffix: "_id",
+    raw_id_patterns: Object.freeze(["^[a-z]{2,8}_[0-9A-Za-z]{16,}$"]),
+    alias_subjects: Object.freeze({
+      agent_id: "agent_p",
+      session_id: "session_p",
+      device_id: "device_p"
+    }),
+    correlation_keys: Object.freeze(["request_id", "trace_id", "span_id", "audit_id"]),
+    stripped_span_attributes: Object.freeze([
+      "gen_ai.prompt",
+      "gen_ai.completion",
+      "gen_ai.request.messages",
+      "gen_ai.response.text",
+      "gen_ai.input.messages",
+      "gen_ai.output.messages",
+      "gen_ai.system_instructions",
+      "gen_ai.tool.call.arguments",
+      "gen_ai.tool.call.result",
+      "url.full",
+      "url.query",
+      "http.url",
+      "http.target",
+      "client.address",
+      "net.peer.ip",
+      "network.peer.address",
+      "user_agent.original",
+      "http.user_agent"
+    ]),
+    stripped_span_prefixes: Object.freeze(["gen_ai.prompt.", "gen_ai.completion."]),
+    allowed_resource_attributes: Object.freeze([
+      "service.name",
+      "service.version",
+      "service.namespace",
+      "service.instance.id",
+      "deployment.environment.name",
+      "deployment.environment",
+      "telemetry.sdk.name",
+      "telemetry.sdk.version",
+      "telemetry.sdk.language"
+    ]),
+    redacted_placeholder: "[redacted]"
+  }),
+  reduced: Object.freeze({
+    max_body_bytes: 16384,
+    max_depth: 3,
+    max_members: 64,
+    max_array_items: 16,
+    key_pattern: "^[a-z][a-z0-9_]{0,47}$",
+    scalar_pattern: "^[a-z0-9][a-z0-9_.-]{0,47}$",
+    max_digit_part_length: 12,
+    max_part_length: 16,
+    redacted_placeholder: "[redacted]"
+  }),
+  collector_address: Object.freeze({
+    allowed_schemes: Object.freeze(["http", "https"]),
+    metadata_ips: Object.freeze(["169.254.169.254", "169.254.170.2", "100.100.100.200", "fd00:ec2::254"]),
+    link_local_cidrs: Object.freeze(["169.254.0.0/16", "fe80::/10"]),
+    private_cidrs: Object.freeze(["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "100.64.0.0/10", "fc00::/7"]),
+    disallowed_cidrs: Object.freeze(["0.0.0.0/8", "224.0.0.0/4", "240.0.0.0/4", "::/128", "ff00::/8"]),
+    loopback_hosts: Object.freeze(["localhost", "127.0.0.1", "::1"])
+  })
+});
+var DENIED_KEYS = new Set(CONTRACT_RULES.scrub.denied_keys);
+var CORRELATION_KEYS = new Set(CONTRACT_RULES.scrub.correlation_keys);
+var ALIAS_SUBJECTS = CONTRACT_RULES.scrub.alias_subjects;
+var DEFAULT_RAW_ID_REGEXES = CONTRACT_RULES.scrub.raw_id_patterns.map((pattern) => new RegExp(pattern, "u"));
+var REDUCED_KEY_RE = new RegExp(CONTRACT_RULES.reduced.key_pattern, "u");
+var REDUCED_SCALAR_RE = new RegExp(CONTRACT_RULES.reduced.scalar_pattern, "u");
+function parseIpv4Int(ip) {
+  if (!isIPv4(ip)) return void 0;
+  const parts = ip.split(".").map(Number);
+  if (parts.length !== 4 || parts.some((n) => Number.isNaN(n) || n < 0 || n > 255)) return void 0;
+  return ((parts[0] ?? 0) << 24 | (parts[1] ?? 0) << 16 | (parts[2] ?? 0) << 8 | (parts[3] ?? 0)) >>> 0;
+}
+__name(parseIpv4Int, "parseIpv4Int");
+function parseIpv6Bytes(raw) {
+  const ip = raw.startsWith("[") && raw.endsWith("]") ? raw.slice(1, -1) : raw;
+  const zoneIdx = ip.indexOf("%");
+  const clean = zoneIdx >= 0 ? ip.slice(0, zoneIdx) : ip;
+  if (!isIPv6(clean)) return void 0;
+  const halves = clean.split("::");
+  if (halves.length > 2) return void 0;
+  const expandPart = /* @__PURE__ */ __name((part) => {
+    if (part === "") return [];
+    const tokens = part.split(":");
+    const groups2 = [];
+    for (let i = 0; i < tokens.length; i += 1) {
+      const tok = tokens[i] ?? "";
+      if (tok.includes(".")) {
+        if (i !== tokens.length - 1) return void 0;
+        const v4 = parseIpv4Int(tok);
+        if (v4 === void 0) return void 0;
+        groups2.push(v4 >>> 16 & 65535, v4 & 65535);
+      } else {
+        const val = Number.parseInt(tok, 16);
+        if (Number.isNaN(val) || val < 0 || val > 65535) return void 0;
+        groups2.push(val);
+      }
+    }
+    return groups2;
+  }, "expandPart");
+  const left = expandPart(halves[0] ?? "");
+  if (left === void 0) return void 0;
+  const right = halves.length === 2 ? expandPart(halves[1] ?? "") : [];
+  if (right === void 0) return void 0;
+  const missing = 8 - (left.length + right.length);
+  if (halves.length === 1 && missing !== 0 || halves.length === 2 && missing < 0) return void 0;
+  const groups = [...left, ...new Array(missing).fill(0), ...right];
+  const bytes = new Uint8Array(16);
+  for (let i = 0; i < 8; i += 1) {
+    const g = groups[i] ?? 0;
+    bytes[i * 2] = g >>> 8 & 255;
+    bytes[i * 2 + 1] = g & 255;
+  }
+  return bytes;
+}
+__name(parseIpv6Bytes, "parseIpv6Bytes");
+function canonicalIpv6(bytes) {
+  const groups = [];
+  for (let i = 0; i < 16; i += 2) groups.push(((bytes[i] ?? 0) << 8 | (bytes[i + 1] ?? 0)).toString(16));
+  return groups.join(":");
+}
+__name(canonicalIpv6, "canonicalIpv6");
+var METADATA_V4 = new Set(CONTRACT_RULES.collector_address.metadata_ips.filter((ip) => isIPv4(ip)));
+var METADATA_V6_CANONICAL = new Set(
+  CONTRACT_RULES.collector_address.metadata_ips.filter((ip) => isIPv6(ip)).map((ip) => {
+    const bytes = parseIpv6Bytes(ip);
+    return bytes ? canonicalIpv6(bytes) : ip;
+  })
+);
+var TELEMETRY_FIELD_CLASSES = ["metadata", "personal", "content"];
+var TELEMETRY_FIELD_TYPES = ["string", "number", "boolean", "object", "array"];
+var EVENT_STAGES = ["s1", "s2", "s3", "s4"];
+var CONTENT_LEVELS = ["none", "metadata", "content"];
+var EVENT_TYPE_PATTERN = /^[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)+@[1-9][0-9]*$/;
+var NAMESPACE_PATTERN = /^[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)*$/;
+var POINTER_PATTERN = /^(\/([^~/]|~[01])*)+$/;
+var ALIAS_NAME_PATTERN = /^[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)+$/;
+var fieldSchema = strictObject({
+  pointer: string2().regex(POINTER_PATTERN, { error: "must be a JSON Pointer starting with /" }),
+  type: _enum(TELEMETRY_FIELD_TYPES),
+  class: _enum(TELEMETRY_FIELD_CLASSES),
+  pseudonym: _enum(PSEUDONYM_KINDS).optional()
+}).superRefine((field, context) => {
+  if (field.class !== "personal" && field.pseudonym !== void 0) {
+    context.addIssue({ code: "custom", path: ["pseudonym"], message: "pseudonym may only be set on a personal field" });
+  }
+});
+var catalogueEventZod = strictObject({
+  type: string2().regex(EVENT_TYPE_PATTERN, { error: "must be <name>@<version>" }),
+  stage: _enum(EVENT_STAGES),
+  public: boolean2().optional(),
+  summary: string2().min(1).optional(),
+  aliases: array(string2().regex(ALIAS_NAME_PATTERN, { error: "must be a dotted lowercase event name" })).optional(),
+  fields: array(fieldSchema)
+});
+var brickCatalogueZod = strictObject({
+  format: literal(1),
+  namespace: string2().regex(NAMESPACE_PATTERN, { error: "must be a dotted lowercase namespace such as plugin.demo" }),
+  events: array(catalogueEventZod).min(1)
+});
+var BRICK_CATALOGUE_SCHEMA = validator("telemetry.catalogue", brickCatalogueZod);
+var BRAND_PARTS = [
+  ["jel", "ly"],
+  ["to", "qan"]
+];
+var VENDOR_WORDS = [
+  ...BRAND_PARTS.map((parts) => parts.join("")),
+  "metal",
+  "opencode",
+  "boxd",
+  "prosus",
+  "nova",
+  "bigquery",
+  "clickhouse",
+  "duckdb",
+  "sqlite",
+  "postgres",
+  "mysql",
+  "aws",
+  "gcp",
+  "azure",
+  "google",
+  "amazon",
+  "microsoft",
+  "openai",
+  "anthropic",
+  "minio",
+  "gcs",
+  "s3"
+];
+var VENDOR_PATTERN = new RegExp(`\\b(?:${VENDOR_WORDS.join("|")})\\b`, "iu");
+function freezeCatalogue(catalogue) {
+  return Object.freeze({
+    ...catalogue,
+    events: Object.freeze(catalogue.events.map((event) => Object.freeze({ ...event, fields: Object.freeze(event.fields.map((f) => Object.freeze({ ...f }))) })))
+  });
+}
+__name(freezeCatalogue, "freezeCatalogue");
+var CALL_FIELDS = [
+  { pointer: "/method", type: "string", class: "metadata" },
+  { pointer: "/method_class", type: "string", class: "metadata" },
+  { pointer: "/effect", type: "string", class: "metadata" },
+  { pointer: "/account", type: "string", class: "personal", pseudonym: "ref" },
+  { pointer: "/consumer", type: "string", class: "metadata" },
+  { pointer: "/allowed_by", type: "string", class: "metadata" },
+  { pointer: "/outcome", type: "string", class: "metadata" },
+  { pointer: "/duration_ms", type: "number", class: "metadata" }
+];
+var ACCOUNT_FIELDS = [
+  { pointer: "/account", type: "string", class: "personal", pseudonym: "ref" },
+  { pointer: "/state", type: "string", class: "metadata" },
+  { pointer: "/reason", type: "string", class: "metadata" }
+];
+var PLUGIN_CATALOGUE = freezeCatalogue({
+  format: 1,
+  namespace: "plugin",
+  events: [
+    {
+      type: "plugin.read@1",
+      stage: "s1",
+      summary: "One read through a plugin door returned, with the count of events and call metadata.",
+      fields: [...CALL_FIELDS, { pointer: "/count", type: "number", class: "metadata" }]
+    },
+    {
+      type: "plugin.plan@1",
+      stage: "s1",
+      summary: "One planning call through a plugin door returned a plan without writing anything.",
+      fields: CALL_FIELDS
+    },
+    {
+      type: "plugin.commit@1",
+      stage: "s1",
+      summary: "One act or commit through a plugin door completed.",
+      fields: CALL_FIELDS
+    },
+    {
+      type: "plugin.refused@1",
+      stage: "s1",
+      summary: "One plugin call was refused with a contract error code.",
+      fields: CALL_FIELDS
+    }
+  ]
+});
+var ACCOUNT_CATALOGUE = freezeCatalogue({
+  format: 1,
+  namespace: "account",
+  events: [
+    {
+      type: "account.signed_in@1",
+      stage: "s1",
+      summary: "One plugin account became ready.",
+      fields: ACCOUNT_FIELDS
+    },
+    {
+      type: "account.signed_out@1",
+      stage: "s1",
+      summary: "One plugin account signed out.",
+      fields: ACCOUNT_FIELDS
+    },
+    {
+      type: "account.needs_sign_in@1",
+      stage: "s1",
+      summary: "One plugin account needs a person to sign in again.",
+      fields: ACCOUNT_FIELDS
+    }
+  ]
+});
+var CORE_CATALOGUE = freezeCatalogue({
+  format: 1,
+  namespace: "core",
+  events: [
+    {
+      type: "agent.turn@1",
+      stage: "s2",
+      public: false,
+      aliases: ["turn.used"],
+      summary: "One agent turn: the provider and model, the token counts, the latency and the outcome.",
+      fields: [
+        { pointer: "/provider", type: "string", class: "metadata" },
+        { pointer: "/sub_provider", type: "string", class: "metadata" },
+        { pointer: "/model", type: "string", class: "metadata" },
+        { pointer: "/surface", type: "string", class: "metadata" },
+        { pointer: "/outcome", type: "string", class: "metadata" },
+        { pointer: "/error_code", type: "string", class: "metadata" },
+        { pointer: "/error_class", type: "string", class: "metadata" },
+        { pointer: "/duration_ms", type: "number", class: "metadata" },
+        { pointer: "/ttft_ms", type: "number", class: "metadata" },
+        { pointer: "/tokens", type: "object", class: "metadata" },
+        { pointer: "/tokens/input", type: "number", class: "metadata" },
+        { pointer: "/tokens/output", type: "number", class: "metadata" },
+        { pointer: "/tokens/reasoning", type: "number", class: "metadata" },
+        { pointer: "/tokens/cached", type: "number", class: "metadata" },
+        { pointer: "/prompt", type: "string", class: "content" },
+        { pointer: "/completion", type: "string", class: "content" }
+      ]
+    },
+    {
+      type: "audit.record@1",
+      stage: "s1",
+      public: false,
+      summary: "One hash-chained audit record committed with a mutation and stored write-once.",
+      fields: [
+        { pointer: "/chain", type: "string", class: "metadata" },
+        { pointer: "/seq", type: "number", class: "metadata" },
+        { pointer: "/at", type: "string", class: "metadata" },
+        { pointer: "/actor", type: "object", class: "metadata" },
+        { pointer: "/on_behalf_of", type: "object", class: "metadata" },
+        { pointer: "/action", type: "string", class: "metadata" },
+        { pointer: "/resource", type: "object", class: "metadata" },
+        { pointer: "/outcome", type: "string", class: "metadata" },
+        { pointer: "/reason", type: "string", class: "metadata" },
+        { pointer: "/request_id", type: "string", class: "metadata" },
+        { pointer: "/prev_hash", type: "string", class: "metadata" },
+        { pointer: "/hash", type: "string", class: "metadata" }
+      ]
+    },
+    {
+      type: "audit.recorded@1",
+      stage: "s1",
+      public: false,
+      summary: "One collector-derived audit shadow with pseudonymised actor and no resource identifier.",
+      fields: [
+        { pointer: "/chain", type: "string", class: "metadata" },
+        { pointer: "/seq", type: "number", class: "metadata" },
+        { pointer: "/at", type: "string", class: "metadata" },
+        { pointer: "/actor_kind", type: "string", class: "metadata" },
+        { pointer: "/actor_p", type: "string", class: "metadata" },
+        { pointer: "/on_behalf_of_kind", type: "string", class: "metadata" },
+        { pointer: "/on_behalf_of_p", type: "string", class: "metadata" },
+        { pointer: "/action", type: "string", class: "metadata" },
+        { pointer: "/resource_type", type: "string", class: "metadata" },
+        { pointer: "/outcome", type: "string", class: "metadata" },
+        { pointer: "/reason", type: "string", class: "metadata" },
+        { pointer: "/request_id", type: "string", class: "metadata" }
+      ]
+    },
+    {
+      type: "auth.pkce_failed@1",
+      stage: "s1",
+      public: true,
+      summary: "One failed PKCE sign-in attempt before a person receives a session.",
+      fields: [
+        { pointer: "/reason", type: "string", class: "metadata" },
+        { pointer: "/surface", type: "string", class: "metadata" }
+      ]
+    },
+    {
+      type: "client.boot_failed@1",
+      stage: "s1",
+      public: true,
+      summary: "One client boot failure before authentication or telemetry preferences load.",
+      fields: [
+        { pointer: "/stage", type: "string", class: "metadata" },
+        { pointer: "/error_class", type: "string", class: "metadata" },
+        { pointer: "/error_code", type: "string", class: "metadata" },
+        { pointer: "/surface", type: "string", class: "metadata" }
+      ]
+    },
+    {
+      type: "client.error@1",
+      stage: "s1",
+      public: true,
+      summary: "One client crash or unhandled error report.",
+      fields: [
+        { pointer: "/error_class", type: "string", class: "metadata" },
+        { pointer: "/error_code", type: "string", class: "metadata" },
+        { pointer: "/fatal", type: "boolean", class: "metadata" },
+        { pointer: "/surface", type: "string", class: "metadata" }
+      ]
+    },
+    {
+      type: "client.started@1",
+      stage: "s2",
+      public: true,
+      summary: "One client launch reporting app surface, release, platform and architecture.",
+      fields: [
+        { pointer: "/app", type: "string", class: "metadata" },
+        { pointer: "/surface", type: "string", class: "metadata" },
+        { pointer: "/release", type: "string", class: "metadata" },
+        { pointer: "/platform", type: "string", class: "metadata" },
+        { pointer: "/arch", type: "string", class: "metadata" }
+      ]
+    },
+    {
+      type: "client.vitals@1",
+      stage: "s3",
+      public: true,
+      summary: "One client performance measurement such as frame timing or web vital.",
+      fields: [
+        { pointer: "/metric", type: "string", class: "metadata" },
+        { pointer: "/value", type: "number", class: "metadata" },
+        { pointer: "/rating", type: "string", class: "metadata" }
+      ]
+    },
+    {
+      type: "cost.line@2",
+      stage: "s2",
+      public: false,
+      aliases: ["models.cost"],
+      summary: "One cost line: the quantity of one meter, priced once, in one currency, by one provider, under one version of the price list.",
+      fields: [
+        { pointer: "/payer", type: "string", class: "personal", pseudonym: "acct" },
+        { pointer: "/org", type: "string", class: "personal", pseudonym: "org" },
+        { pointer: "/plan", type: "string", class: "metadata" },
+        { pointer: "/app", type: "string", class: "metadata" },
+        { pointer: "/service", type: "string", class: "metadata" },
+        { pointer: "/meter", type: "string", class: "metadata" },
+        { pointer: "/quantity", type: "number", class: "metadata" },
+        { pointer: "/unit_price", type: "number", class: "metadata" },
+        { pointer: "/cost", type: "number", class: "metadata" },
+        { pointer: "/currency", type: "string", class: "metadata" },
+        { pointer: "/provider", type: "string", class: "metadata" },
+        { pointer: "/sub_provider", type: "string", class: "metadata" },
+        { pointer: "/model", type: "string", class: "metadata" },
+        { pointer: "/price_version", type: "string", class: "metadata" },
+        { pointer: "/request_id", type: "string", class: "metadata" },
+        { pointer: "/host", type: "string", class: "personal", pseudonym: "host" },
+        { pointer: "/agent", type: "string", class: "personal", pseudonym: "agent" },
+        { pointer: "/session", type: "string", class: "personal", pseudonym: "session" }
+      ]
+    },
+    {
+      type: "host.health@1",
+      stage: "s1",
+      public: false,
+      summary: "One periodic host health reading: resource buckets, awake engines, telemetry queue depth and failed flushes.",
+      fields: [
+        { pointer: "/calls_open", type: "number", class: "metadata" },
+        { pointer: "/cpu_pct_bucket", type: "number", class: "metadata" },
+        { pointer: "/disk_free_pct_bucket", type: "number", class: "metadata" },
+        { pointer: "/engines_awake", type: "number", class: "metadata" },
+        { pointer: "/engines_limit", type: "number", class: "metadata" },
+        { pointer: "/memory_state", type: "string", class: "metadata" },
+        { pointer: "/rss_mb_bucket", type: "number", class: "metadata" },
+        { pointer: "/sse_streams", type: "number", class: "metadata" },
+        { pointer: "/telemetry_failed_flushes", type: "number", class: "metadata" },
+        { pointer: "/telemetry_oldest_s", type: "number", class: "metadata" },
+        { pointer: "/telemetry_queue", type: "number", class: "metadata" },
+        { pointer: "/turns_without_trace", type: "number", class: "metadata" }
+      ]
+    },
+    {
+      type: "host.loop_measured@1",
+      stage: "s1",
+      public: false,
+      summary: "One host event-loop measurement window: the longest block duration and the count of slow blocks.",
+      fields: [
+        { pointer: "/blocks", type: "object", class: "metadata" },
+        { pointer: "/blocks/over_10", type: "number", class: "metadata" },
+        { pointer: "/max_ms", type: "number", class: "metadata" }
+      ]
+    },
+    {
+      type: "rpc.call@1",
+      stage: "s1",
+      public: false,
+      aliases: ["rpc.called"],
+      summary: "One remote procedure call: the method, the arguments and result, the duration, retries and the outcome.",
+      fields: [
+        { pointer: "/service", type: "string", class: "metadata" },
+        { pointer: "/kind", type: "string", class: "metadata" },
+        { pointer: "/tool", type: "string", class: "metadata" },
+        { pointer: "/method", type: "string", class: "metadata" },
+        { pointer: "/outcome", type: "string", class: "metadata" },
+        { pointer: "/error_code", type: "string", class: "metadata" },
+        { pointer: "/error_class", type: "string", class: "metadata" },
+        { pointer: "/duration_ms", type: "number", class: "metadata" },
+        { pointer: "/confirmed", type: "boolean", class: "metadata" },
+        { pointer: "/retry", type: "boolean", class: "metadata" },
+        { pointer: "/retries", type: "number", class: "metadata" },
+        { pointer: "/arguments", type: "array", class: "content" },
+        { pointer: "/result", type: "object", class: "content" }
+      ]
+    },
+    {
+      type: "session.started@1",
+      stage: "s2",
+      public: false,
+      summary: "A person started a session in a product surface.",
+      fields: [
+        { pointer: "/surface", type: "string", class: "metadata" },
+        { pointer: "/platform", type: "string", class: "metadata" },
+        { pointer: "/arch", type: "string", class: "metadata" },
+        { pointer: "/device_class", type: "string", class: "metadata" }
+      ]
+    },
+    {
+      type: "slo.check@1",
+      stage: "s1",
+      public: false,
+      summary: "One service-objective check: the objective, the measured value and whether it was met.",
+      fields: [
+        { pointer: "/slo", type: "string", class: "metadata" },
+        { pointer: "/objective", type: "number", class: "metadata" },
+        { pointer: "/value", type: "number", class: "metadata" },
+        { pointer: "/good", type: "boolean", class: "metadata" },
+        { pointer: "/service", type: "string", class: "metadata" },
+        { pointer: "/release", type: "string", class: "metadata" },
+        { pointer: "/check_p", type: "string", class: "metadata" }
+      ]
+    },
+    {
+      type: "slo.missed@1",
+      stage: "s1",
+      public: false,
+      summary: "One service-objective miss: the objective and the measured value that missed it.",
+      fields: [
+        { pointer: "/slo", type: "string", class: "metadata" },
+        { pointer: "/objective", type: "number", class: "metadata" },
+        { pointer: "/value", type: "number", class: "metadata" },
+        { pointer: "/service", type: "string", class: "metadata" }
+      ]
+    },
+    {
+      type: "telemetry.dropped@1",
+      stage: "s1",
+      public: false,
+      summary: "One drop report: the number of telemetry events dropped before reaching the collector.",
+      fields: [
+        { pointer: "/count", type: "number", class: "metadata" },
+        { pointer: "/reason", type: "string", class: "metadata" }
+      ]
+    },
+    {
+      type: "tool.call@1",
+      stage: "s1",
+      public: false,
+      aliases: ["tool.called"],
+      summary: "One tool call: the tool, the arguments and result, the duration, confirmations, retries and the outcome.",
+      fields: [
+        { pointer: "/service", type: "string", class: "metadata" },
+        { pointer: "/kind", type: "string", class: "metadata" },
+        { pointer: "/tool", type: "string", class: "metadata" },
+        { pointer: "/plugin", type: "string", class: "metadata" },
+        { pointer: "/outcome", type: "string", class: "metadata" },
+        { pointer: "/error_code", type: "string", class: "metadata" },
+        { pointer: "/error_class", type: "string", class: "metadata" },
+        { pointer: "/duration_ms", type: "number", class: "metadata" },
+        { pointer: "/confirmed", type: "boolean", class: "metadata" },
+        { pointer: "/retry", type: "boolean", class: "metadata" },
+        { pointer: "/retries", type: "number", class: "metadata" },
+        { pointer: "/confirmations", type: "number", class: "metadata" },
+        { pointer: "/arguments", type: "object", class: "content" },
+        { pointer: "/result", type: "string", class: "content" }
+      ]
+    }
+  ]
+});
+var TELEMETRY_CATALOGUE = Object.freeze([
+  ...PLUGIN_CATALOGUE.events,
+  ...ACCOUNT_CATALOGUE.events
+]);
+var CONTRACT_CATALOGUES = Object.freeze([
+  PLUGIN_CATALOGUE,
+  ACCOUNT_CATALOGUE,
+  CORE_CATALOGUE
+]);
+var SOURCE = /^(?:plugin|host|service|client):\/\/[^/\s?#]+\/[^/\s?#]+(?:\/[^/\s?#]+)?$/;
+var TRACEPARENT2 = /^[\da-f]{2}-[\da-f]{32}-[\da-f]{16}-[\da-f]{2}$/;
+var subjectsSchema = strictObject(
+  Object.fromEntries(SUBJECT_KINDS.map((kind) => [kind, string2().min(1).refine((v) => !/[\u0000-\u001f\u007f]/.test(v), { error: "must not carry a control character" }).optional()]))
+);
 var envelope = strictObject({
   specversion: literal("1.0"),
   id: string2().min(1).max(200).refine((value) => !/[\u0000-\u001f\u007f]/.test(value), { error: "must not carry a control character" }),
-  time: string2().regex(TIME, { error: "must be an ISO 8601 UTC time, such as 2026-11-28T10:00:00.000Z" }),
-  type: string2().regex(EVENT_TYPE, { error: "must be an event name and version, such as plugin.read.v1" }),
-  source: string2().regex(SOURCE, { error: "must be plugin://<component>/<version>/<deployment>" }),
-  subject: string2().regex(SUBJECT, { error: "must be person=\u2026;agent=\u2026;session=\u2026;trace=\u2026" }).optional(),
+  time: string2().refine(isEventTime, { error: "must be an RFC 3339 instant inside the signed 64-bit nanosecond range, such as 2026-12-03T16:12:00.123456789Z" }),
+  type: string2().regex(EVENT_TYPE_PATTERN, { error: "must be <name>@<version>, such as plugin.read@1" }),
+  source: string2().regex(SOURCE, { error: "must be plugin://<component>/<version>[/<deployment>]" }),
+  subjects: subjectsSchema.optional(),
   traceparent: string2().regex(TRACEPARENT2, { error: "must be a W3C traceparent" }).refine(isTraceparent, { error: "must name a real trace and span" }).optional(),
-  datacontenttype: literal("application/json"),
-  data: record(string2().regex(FIELD_NAME, { error: "must be a lowercase field name" }), field)
+  tracestate: string2().refine(isTracestate, { error: "must be a valid W3C tracestate string" }).optional(),
+  content: _enum(CONTENT_LEVELS).optional(),
+  data: record(string2(), json())
+}).superRefine((value, context) => {
+  if (value.tracestate !== void 0 && value.traceparent === void 0) {
+    context.addIssue({ code: "custom", path: ["tracestate"], message: "tracestate requires traceparent" });
+  }
 });
 var TELEMETRY_EVENT_SCHEMA = validator("telemetry.event", envelope);
+var SUBJECT_SET = new Set(SUBJECT_KINDS);
 
-// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-5T6HLVLS.js
+// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-F7CDJPSS.js
 var ACCOUNT_STATES = ["ready", "needs_sign_in", "error"];
 var SHORTFALL_FIXES = ["sign_in", "settings", "provider_admin", "none"];
 var IDENTITY_MAX = 320;
@@ -9827,9 +10453,9 @@ function recordSeries(input) {
   const keys = Object.keys(first);
   const xField = axisField(input.encoding?.x) ?? input.x ?? keys.find((key) => typeof first[key] === "string") ?? keys[0] ?? "x";
   const requested = axisField(input.encoding?.y);
-  const declared2 = Array.isArray(input.y) ? input.y : input.y ? [input.y] : [];
+  const declared = Array.isArray(input.y) ? input.y : input.y ? [input.y] : [];
   const numeric = keys.filter((key) => objects.some((row) => toNumber(row[key]) !== void 0));
-  const yFields = requested ? [requested] : declared2.length ? [...declared2] : [numeric[0] ?? keys[1] ?? "y"];
+  const yFields = requested ? [requested] : declared.length ? [...declared] : [numeric[0] ?? keys[1] ?? "y"];
   const seriesField = axisField(input.encoding?.color) ?? (typeof input.series === "string" ? input.series : void 0);
   const label = /* @__PURE__ */ __name((row, index) => {
     const value = row[xField];
@@ -9837,19 +10463,19 @@ function recordSeries(input) {
     return String(value);
   }, "label");
   if (seriesField && keys.includes(seriesField) && yFields.length === 1) {
-    const field2 = yFields[0];
+    const field = yFields[0];
     const groups = /* @__PURE__ */ new Map();
     objects.forEach((row, index) => {
       const name = row[seriesField] === void 0 || row[seriesField] === null ? "\u2014" : String(row[seriesField]);
       const points = groups.get(name) ?? [];
-      points.push({ x: label(row, index), y: toNumber(row[field2]) ?? 0 });
+      points.push({ x: label(row, index), y: toNumber(row[field]) ?? 0 });
       groups.set(name, points);
     });
     return [...groups].map(([name, points]) => ({ name, points }));
   }
-  return yFields.map((field2) => ({
-    name: yFields.length > 1 ? field2 : seriesName(input) ?? field2,
-    points: objects.map((row, index) => ({ x: label(row, index), y: toNumber(row[field2]) ?? 0 }))
+  return yFields.map((field) => ({
+    name: yFields.length > 1 ? field : seriesName(input) ?? field,
+    points: objects.map((row, index) => ({ x: label(row, index), y: toNumber(row[field]) ?? 0 }))
   }));
 }
 __name(recordSeries, "recordSeries");

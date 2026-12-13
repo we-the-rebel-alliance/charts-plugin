@@ -25,7 +25,7 @@ export default Plugin.define({
       options: options(ctx.options),
       permission: ctx.permission,
     })
-    const registration = await register(ctx, manifest, handlers)
+    const registration = await register(ctx, manifest, handlers, { telemetry: { version } })
     let skills: Awaited<ReturnType<typeof registerSkills>>
     try {
       // No module filter: every directory under skills/ is this plugin's, so both charts and charts-cookbook register.
