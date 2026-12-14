@@ -8,8 +8,7 @@ silent, they decide.
 ## What this plugin is
 
 Charts draws charts, maps, tables, diagrams and dashboards from specs, chart documents and workspace files. It is a
-tools-only plugin: no provider and no accounts; one snapshot source, `charts.state`, and the `changed` nudge. The renderer is local and deterministic and
-never touches the network; every file it writes stays inside the workspace.
+tools-only plugin with no provider, no accounts and no network; every file it writes stays inside the workspace.
 
 ## Names
 
@@ -49,8 +48,6 @@ skills/             charts and charts-cookbook
 test/               unit, browser, host, pack
 ```
 
-There is no `src/provider/`: Charts has no external provider. The workspace is its only input and output.
-
 ## Rules
 
 1. **The manifest is the source of truth.** Add or change a method in `package.json` `capabilities` first, then its
@@ -69,7 +66,7 @@ There is no `src/provider/`: Charts has no external provider. The workspace is i
 8. **Greenfield:** no compatibility code, legacy paths, deprecated aliases, dead code or app-specific code.
 9. **No network.** Nothing is fetched, at runtime or in an output. The bundled fonts, atlases and locales are the only
    runtime data.
-10. **Public OpenCode API only** (`@opencode/plugin` 2.4.5); the kit's forbidden list is final.
+10. **Public OpenCode API only** (`@opencode/plugin` 2.5.1); the kit's forbidden list is final.
 
 ## Contract wiring
 
@@ -110,3 +107,14 @@ not the section. Hand-written text is plain English: short sentences, one term p
 - Adding runtime dependencies, peer dependencies or lifecycle scripts.
 - Naming any app in code, manifest or docs, except in an `x-<app>` key.
 - Copying contract code into this repository.
+
+<!-- org-baseline:start -->
+## Organisation baseline
+
+- **House style:** British English, short sentences, zero contractions and zero em or en dashes in prose.
+- **Brand neutrality:** standalone platforms, services, plugins and contracts never name a client brand.
+- **Pull requests:** branch from `master`, keep one concern per pull request and pass `ci` before merge.
+- **No direct pushes or unapproved tags:** never push directly to `master` and never tag a release without approval.
+- **Secrets:** never commit, log or print credentials, tokens or private keys.
+- **Standards:** [repository-style.md](https://github.com/we-the-rebel-alliance/principles/blob/master/how-we-work/repository-style.md).
+<!-- org-baseline:end -->

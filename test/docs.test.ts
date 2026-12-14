@@ -33,7 +33,7 @@ const CONTRACT = ["For", "Not for", "Publishes", "Consumes", "Run by"]
 
 /** The organisation's reusable workflows, and the commit reviewed for this repository. */
 const REUSABLE = "we-the-rebel-alliance/.github/.github/workflows"
-const REUSABLE_COMMIT = "9845d9676dc7424f09171cec82ebefa97e77b88a"
+const RELEASE_COMMIT = "df619fa03ec7fcd69cf0c415170edc204c6418b9"
 
 const prose = (text: string) => text.replace(/```[\s\S]*?```/g, "").replace(/`[^`\n]*`/g, "")
 
@@ -130,8 +130,11 @@ describe("the docs set", () => {
     // The canonical check and the suites it does not run. A called workflow's checks report as `<caller> / <callee>`,
     // so the calling job is `plugin` and the required `ci` is a top-level job of this workflow.
     const plugin = workflow.jobs.plugin!
-    expect(plugin.uses).toBe(`${REUSABLE}/reusable-plugin-ci.yml@${REUSABLE_COMMIT}`)
-    expect(plugin.with).toEqual({ runner: "boxd-public", install: true })
+    expect(plugin.uses).toBe(`${REUSABLE}/reusable-plugin-ci.yml@master`)
+    expect(plugin.with).toEqual({ runner: "boxd-public", install: true, "opencode-version": "2.5.1" })
+    const repoCheck = workflow.jobs["repo-check"]!
+    expect(repoCheck.uses).toBe(`${REUSABLE}/reusable-repository-check.yml@master`)
+    expect(repoCheck.with).toEqual({ runner: "boxd-public" })
     expect(workflow.jobs.suites!["runs-on"]).toBe("boxd-public")
     expect(workflow.jobs.generated!["runs-on"]).toBe("boxd-public")
     expect(workflow.jobs.docs!["runs-on"]).toBe("boxd-public")
@@ -148,7 +151,7 @@ describe("the docs set", () => {
 
     // A skipped required check counts as passing, so ci runs even when a job it needs has failed.
     const ci = workflow.jobs.ci!
-    expect(ci.needs?.slice().sort()).toEqual(["actionlint", "brand", "docs", "generated", "plugin", "suites"])
+    expect(ci.needs?.slice().sort()).toEqual(["actionlint", "brand", "docs", "generated", "plugin", "repo-check", "suites"])
     expect(ci.if?.trim()).toBe("always()")
 
     // The step fails unless every needed job succeeded, and it does so for every result that is not success.
@@ -156,8 +159,8 @@ describe("the docs set", () => {
     expect(step).toBeDefined()
     expect(step!.env).toEqual({ RESULTS: "${{ join(needs.*.result, ' ') }}" })
     const status = (results: string) => spawnSync("bash", ["-c", step!.run!], { env: { ...process.env, RESULTS: results } }).status
-    expect(status("success success success success success success")).toBe(0)
-    for (const results of ["failure success success success success success", "success failure success success success success", "success success cancelled success success success", "success skipped success success success success"]) {
+    expect(status("success success success success success success success")).toBe(0)
+    for (const results of ["failure success success success success success success", "success failure success success success success success", "success success cancelled success success success success", "success skipped success success success success success"]) {
       expect({ results, status: status(results) }).toEqual({ results, status: 1 })
     }
   })
@@ -167,10 +170,15 @@ describe("the docs set", () => {
     const calls = files.flatMap(name => [...read(`.github/workflows/${name}`).matchAll(/^\s+uses:\s*(\S+\.ya?ml@\S+)$/gm)]
       .map(match => ({ file: name, uses: match[1]! })))
       .filter(call => call.uses.startsWith("we-the-rebel-alliance/.github/"))
-    expect(calls.length).toBe(2)
-    for (const call of calls) expect({ call, pinned: call.uses.endsWith(`@${REUSABLE_COMMIT}`) }).toEqual({ call, pinned: true })
+    expect(calls.length).toBe(3)
+    for (const call of calls) {
+      const pinned = call.uses.split("@")[1]!
+      expect({ call, pinned: pinned === "master" || /^[0-9a-f]{40}$/.test(pinned) }).toEqual({ call, pinned: true })
+    }
+    expect(calls.find(call => call.uses.includes("reusable-plugin-release.yml"))!.uses)
+      .toBe(`${REUSABLE}/reusable-plugin-release.yml@${RELEASE_COMMIT}`)
     expect(calls.map(call => call.uses.split("/").pop()!.split("@")[0]).sort())
-      .toEqual(["reusable-plugin-ci.yml", "reusable-plugin-release.yml"])
+      .toEqual(["reusable-plugin-ci.yml", "reusable-plugin-release.yml", "reusable-repository-check.yml"])
     for (const name of files) expect({ file: name, insteadOf: read(`.github/workflows/${name}`).includes("insteadOf") }).toEqual({ file: name, insteadOf: false })
   })
 
@@ -212,7 +220,7 @@ describe("the docs set", () => {
     const text = read(".github/workflows/release.yml")
     const workflow = parse(text) as { jobs: Record<string, Job> }
     const release = workflow.jobs.release!
-    expect(release.uses).toBe(`${REUSABLE}/reusable-plugin-release.yml@${REUSABLE_COMMIT}`)
+    expect(release.uses).toBe(`${REUSABLE}/reusable-plugin-release.yml@${RELEASE_COMMIT}`)
     expect(release.permissions).toEqual({ contents: "write" })
     expect(release.with).toEqual({ runner: "boxd-public" })
     // The reusable workflow checks the tag and the version and writes bare-name SHA256SUMS; this repository runs no
@@ -295,8 +303,8 @@ describe("the docs set", () => {
 })
 
 describe("the tested hosts", () => {
-  test("every \"tested on\" list is TESTED_HOSTS, which is 2.4.5 alone", () => {
-    expect([...TESTED_HOSTS]).toEqual(["2.4.5"])
+  test("every \"tested on\" list is TESTED_HOSTS, which is 2.5.1 alone", () => {
+    expect([...TESTED_HOSTS]).toEqual(["2.5.1"])
     expect(TESTED_HOST).toBe(TESTED_HOSTS[0]!)
     expect(HOST_RANGE).toBe(manifest.plugin.host.opencode)
     const expected = TESTED_HOSTS.join(", ")
@@ -311,8 +319,9 @@ describe("the tested hosts", () => {
     expect(found).toBeGreaterThan(0)
     // Inside the range but untested, and outside it.
     expect(hostInRange("2.4.99")).toBe(true)
-    expect(hostInRange("2.5.0")).toBe(false)
+    expect(hostInRange("2.4.4")).toBe(false)
     expect(hostInRange("2.3.2")).toBe(false)
+    expect(hostInRange("2.6.0")).toBe(false)
     expect(TESTED_HOSTS).not.toContain("2.4.99")
   })
 })

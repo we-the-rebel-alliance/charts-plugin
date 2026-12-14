@@ -19,12 +19,12 @@ or MCP server.
 
 ## Publishes
 
-A release is the GitHub Release `v0.0.10`, created by `.github/workflows/release.yml` from a tag on `master` that names
+A release is the GitHub Release `v0.0.11`, created by `.github/workflows/release.yml` from a tag on `master` that names
 the version in `package.json`. It carries three files:
 
-- `we-the-rebel-alliance-charts-plugin-0.0.10.tgz`: the packed `@we-the-rebel-alliance/charts-plugin` 0.0.10 package from
-  `npm pack`. Its `capabilities` manifest is schema version 1, and its host API supports OpenCode `>=2.4.1 <2.5.0`,
-  tested on 2.4.5.
+- `we-the-rebel-alliance-charts-plugin-0.0.11.tgz`: the packed `@we-the-rebel-alliance/charts-plugin` 0.0.11 package from
+  `npm pack`. Its `capabilities` manifest is schema version 1, and its host API supports OpenCode `>=2.4.5 <2.6.0`,
+  tested on 2.5.1.
 - `conformance.json`: the `plugin-kit check --json` report for that manifest.
 - `SHA256SUMS`: the SHA-256 checksums of the other two files.
 
@@ -33,12 +33,12 @@ Nothing is published to npm. The documentation site is built from `docs/` and pu
 
 ## Consumes
 
-Charts takes `plugin-contract` `v0.5.0` as a development dependency: its manifest, register and conformance kit.
-`package-lock.json` pins it to commit `998140ecede77730e394dbde4dbdbc5fdb253557`, and its code is bundled into `dist/`
+Charts takes `plugin-contract` `v0.6.0` as a development dependency: its manifest, register and conformance kit.
+`package-lock.json` pins it to commit `b3af392c48abf670a85706b13230af0db119d63e`, and its code is bundled into `dist/`
 at build time.
 
-The OpenCode host API is `2.4.5`, `@opencode/plugin` and `@opencode/sdk`, at exact versions and with their lockfile
-integrity. The manifest supports `>=2.4.1 <2.5.0`, and the host suite runs on 2.4.5. OpenCode supplies
+The OpenCode host API is `2.5.1`, `@opencode/plugin` and `@opencode/sdk`, at exact versions and with their lockfile
+integrity. The manifest supports `>=2.4.5 <2.6.0`, and the host suite runs on 2.5.1. OpenCode supplies
 `@opencode/plugin` at runtime; `@opencode/sdk` runs the host tests.
 
 Its chart engines and other third-party packages are at the exact versions in `package.json`, bundled into `dist/` at
