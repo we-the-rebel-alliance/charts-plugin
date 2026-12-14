@@ -134,7 +134,7 @@ describe("the docs set", () => {
     expect(plugin.with).toEqual({ runner: "boxd-public", install: true, "opencode-version": "2.5.1" })
     const repoCheck = workflow.jobs["repo-check"]!
     expect(repoCheck.uses).toBe(`${REUSABLE}/reusable-repository-check.yml@master`)
-    expect(repoCheck.with).toEqual({ runner: "boxd-public" })
+    expect(repoCheck.with).toEqual({ runner: "boxd-public", kind: "plugin" })
     expect(workflow.jobs.suites!["runs-on"]).toBe("boxd-public")
     expect(workflow.jobs.generated!["runs-on"]).toBe("boxd-public")
     expect(workflow.jobs.docs!["runs-on"]).toBe("boxd-public")
