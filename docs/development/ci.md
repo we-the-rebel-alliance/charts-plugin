@@ -9,11 +9,12 @@ GitHub-hosted runner.
 
 | Job | Runs on | Does |
 |---|---|---|
-| `plugin` | `boxd-public` | Calls `reusable-plugin-ci.yml` at the reviewed commit: `check` (lint, typecheck, the committed `dist/`, the unit tests, `plugin-kit check` and the generated docs check), `docs` (`mkdocs build --strict`), `actionlint` and `install` (the OpenCode smoke test). Its checks report as `plugin / check`, `plugin / docs`, `plugin / actionlint`, `plugin / install` and `plugin / ci`. |
-| `suites` | `boxd-public` | Runs the stages the reusable `check` and the `brand` job do not: the recorded fixture, the browser, the evals, the host suite on the stock 2.4.5 binary, and the pack test. |
+| `plugin` | `boxd-public` | Calls `reusable-plugin-ci.yml` at `master`: `check` (lint, typecheck, the committed `dist/`, the unit tests, `plugin-kit check` and the generated docs check), `docs` (`mkdocs build --strict`), `actionlint` and `install` (the OpenCode 2.5.1 smoke test). Its checks report as `plugin / check`, `plugin / docs`, `plugin / actionlint`, `plugin / install` and `plugin / ci`. |
+| `suites` | `boxd-public` | Runs the stages the reusable `check` and the `brand` job do not: the recorded fixture, the browser, the evals, the host suite on the stock 2.5.1 binary, and the pack test. |
 | `generated` | `boxd-public` | Runs `npm run bundle` and proves `dist/`, `THIRD_PARTY_NOTICES.md` and `licenses/` are what the build writes. |
 | `docs` | `boxd-public` | Builds the site with `mkdocs build --strict` and proves it carries OpenMono and Inter and asks no font host. |
 | `actionlint` | `boxd-public` | Lints every workflow against the organisation's runner labels. |
+| `repo-check` | `boxd-public` | Calls `reusable-repository-check.yml` at `master`: the managed README header, AGENTS.md baseline, CODEOWNERS, workflow pins and house style. |
 | `brand` | `boxd-public` | Runs `npm run check:brand`: no product name in the docs, skills, source, tests, scripts or changelog. |
 | `ci` | `boxd-public` | Needs every job above; it fails when any of them did not pass. |
 
@@ -21,8 +22,9 @@ GitHub-hosted runner.
 every job cannot pass while a job it needs has failed. A called workflow's checks carry a ` / ` prefix, which is why the
 calling job is `plugin` and not `ci`.
 
-Actions are pinned by commit in the reusable workflows, and those workflows are pinned to
-`9845d9676dc7424f09171cec82ebefa97e77b88a`. `actionlint` checks every workflow against the organisation's runner labels.
+Actions are pinned by commit. The reusable plugin and repository workflows are called at `master`; the release workflow
+is pinned to the reviewed commit `df619fa03ec7fcd69cf0c415170edc204c6418b9`. `actionlint` checks every workflow against
+the organisation's runner labels.
 
 The workflow sets `NODE_EXTRA_CA_CERTS` to `/etc/ssl/certs/ca-certificates.crt`, so `actions/setup-node`, `npm ci` and
 the Chromium and stock OpenCode downloads in `suites` trust the certificate of the `boxd-public` runner's egress proxy.

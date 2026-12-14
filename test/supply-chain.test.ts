@@ -1,6 +1,7 @@
 // GHSA-ghv9-86vm-4v8m (CVE-2026-137199) covers cross-spawn >=7.0.0 <7.1.0: on Windows it runs a batch file's arguments
-// as a command line. `@opencode/util` pins 7.0.6 exactly and no release of it carries the fix, so package.json overrides
-// cross-spawn. `npm ci` installs from the lockfile, so the floor is asserted there, and the override is held to it too.
+// as a command line. `@opencode/util` pins 7.1.2 exactly, the first release with the fix, and package.json overrides
+// cross-spawn so no lower range can reintroduce the advisory. `npm ci` installs from the lockfile, so the floor is
+// asserted there, and the override is held to it too.
 import { describe, expect, test } from "bun:test"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
@@ -39,7 +40,7 @@ describe("the supply chain", () => {
     expect(atLeast(override!, FLOOR)).toBe(true)
   })
 
-  test("the override is still needed, because @opencode/util pins cross-spawn exactly", () => {
-    expect(lock.packages["node_modules/@opencode/util"]?.dependencies?.["cross-spawn"]).toBe("7.0.6")
+  test("the override holds the floor, and @opencode/util pins cross-spawn exactly at it", () => {
+    expect(lock.packages["node_modules/@opencode/util"]?.dependencies?.["cross-spawn"]).toBe(FLOOR)
   })
 })

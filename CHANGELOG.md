@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.0.11 (2026-12-14)
+
+The move to OpenCode 2.5.1, `plugin-contract` `v0.6.0` and Decision 0058; nothing the plugin declares changed.
+
+- **Tested host**: the tested OpenCode release moves to 2.5.1. `@opencode/plugin` and `@opencode/sdk` are `2.5.1`, and
+  the manifest's tested list, which `TESTED_HOSTS` reads, is `["2.5.1"]`. The supported range moves to `>=2.4.5 <2.6.0`,
+  so 2.4.5 to 2.5.1 are in range and only 2.5.1 is tested. The host suite spawns the stock 2.5.1 binary, from
+  `OPENCODE_BIN_2_5_1` or `$OPENCODE_STOCK_ROOT/2.5.1`, and CI installs that release.
+- **Contract pin**: `plugin-contract` moves to `v0.6.0`, commit `b3af392c48abf670a85706b13230af0db119d63e`, over
+  `git+https://`. `dist/`, `NOTICE`, `THIRD_PARTY_NOTICES.md`, `licenses/`, `fixtures/conformance.json` and the
+  generated docs are rebuilt from it.
+- **Reusable workflows**: `ci.yml` calls `reusable-plugin-ci.yml` at `master` with `opencode-version: "2.5.1"`, and adds
+  the organisation's `repo-check` job; `release.yml` pins `reusable-plugin-release.yml` to the reviewed commit
+  `df619fa03ec7fcd69cf0c415170edc204c6418b9`.
+- **Repository standard**: Decision 0058 adds the managed README header, the AGENTS.md organisation baseline, the
+  standard CODEOWNERS and a 120-line AGENTS.md budget. `LICENSE` names `we-the-rebel-alliance` as the copyright holder.
+- **Version**: `package.json`, `package-lock.json`, the bundle, the conformance fixture and the install pins in the
+  README and the docs move to `0.0.11`.
+
 ## 0.0.10 (2026-12-08)
 
 The move to OpenCode 2.4.5 and `plugin-contract` `v0.4.3`; nothing the plugin declares changed.
