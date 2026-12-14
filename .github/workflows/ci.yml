@@ -183,6 +183,7 @@ jobs:
     uses: we-the-rebel-alliance/.github/.github/workflows/reusable-repository-check.yml@master
     with:
       runner: boxd-public
+      kind: plugin
 
   # No product name reaches the docs, skills, source, tests, scripts or changelog (principle 4.5).
   brand:
