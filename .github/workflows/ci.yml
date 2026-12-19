@@ -100,10 +100,10 @@ jobs:
       - name: Stock OpenCode 2.6.4 binary
         run: |
           platform="$(node -p 'process.platform')-$(node -p 'process.arch')"
-          dir="$RUNNER_TEMP/stock-2.5.1"
+          dir="$RUNNER_TEMP/stock-2.6.4"
           mkdir -p "$dir"
-          (cd "$dir" && npm init -y >/dev/null && npm install "@opencode/cli@2.6.4" "@opencode/cli-$platform@2.5.1" --omit=optional --ignore-scripts --no-audit --no-fund)
-          echo "OPENCODE_BIN_2_5_1=$dir/node_modules/@opencode/cli-$platform/bin/opencode" >> "$GITHUB_ENV"
+          (cd "$dir" && npm init -y >/dev/null && npm install "@opencode/cli@2.6.4" "@opencode/cli-$platform@2.6.4" --omit=optional --ignore-scripts --no-audit --no-fund)
+          echo "OPENCODE_BIN_2_6_4=$dir/node_modules/@opencode/cli-$platform/bin/opencode" >> "$GITHUB_ENV"
       - name: The suites the reusable check does not run
         run: node scripts/check.mjs record browser evals host pack
 
