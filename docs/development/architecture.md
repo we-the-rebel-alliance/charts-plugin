@@ -66,7 +66,7 @@ answer validation at setup, which is part of the contract, not the chart rendere
 
 ## OpenCode APIs used
 
-- `Plugin.define` and `setup` from `@opencode/plugin` 2.5.1.
+- `Plugin.define` and `setup` from `@opencode/plugin` 2.6.4.
 - `register`, `assertHost`, `statusAnswer`, `NO_ACCOUNTS`, `STATUS_SCHEMA`, `rulesFor`/`applyAccess` (through
   `register`) from `@we-the-rebel-alliance/plugin-contract`.
 - `ctx.skill.transform`, for the two skills only.

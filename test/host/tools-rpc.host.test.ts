@@ -1,4 +1,4 @@
-// Host tests for the plugin's one RPC, on the isolated stock OpenCode 2.5.1 binary.
+// Host tests for the plugin's one RPC, on the isolated stock OpenCode 2.6.4 binary.
 //
 // These are the tests the unit suite cannot be: the permission rules are the host's, the session is the host's, and the
 // plugin is installed from the built package rather than called through a fake context. The plugin is loaded only in
@@ -46,7 +46,7 @@ describe(`the Charts RPC on stock ${TESTED_HOST}`, () => {
     expect(status.status).toBe(200)
     expect(unwrap(status.data)).toMatchObject({
       name: "charts",
-      host: { version: "2.5.1", range: ">=2.4.5 <2.6.0", tested: ["2.5.1"] },
+      host: { version: "2.6.4", range: ">=2.5.1 <2.7.0", tested: ["2.6.4"] },
       state: "ready",
       accounts: [],
       nextStep: null,

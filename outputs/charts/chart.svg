@@ -1,0 +1,20 @@
+<svg role="img" aria-labelledby="c8f4f5579-0 c8f4f5579-1" xmlns="http://www.w3.org/2000/svg" width="226" height="119" viewBox="0 0 226 119"><title id="c8f4f5579-0">Chart</title><desc id="c8f4f5579-1">Chart. A diagram: ┌───┐     ┌───┐.</desc><title id="c8f4f5579-2">Diagram</title><desc id="c8f4f5579-3">A diagram, drawn at 226×119 pixels.</desc><style>text{font-family:"Inter",sans-serif}.mono{font-family:"JetBrains Mono",monospace}</style><rect x="0" y="0" width="226" height="119" fill="#FFFFFF"/><g transform="translate(16,16)">
+
+<defs>
+  <marker id="c8f4f5579-4" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="#4477AA" stroke="#4477AA" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="c8f4f5579-5" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="#4477AA" stroke="#4477AA" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="a" data-to="b" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="80,38.45 114,38.45" fill="none" stroke="#9AA1A9" stroke-width="1" marker-end="url(#c8f4f5579-4)" />
+<g class="node" data-id="a" data-label="a" data-shape="rectangle">
+  <rect x="20" y="20" width="60" height="36.900000000000006" rx="0" ry="0" fill="#f5f5f5" stroke="#E8EAED" stroke-width="0.75" />
+  <text x="50" y="38.45" text-anchor="middle" font-size="13" font-weight="500" fill="#1F2328" dy="4.55">a</text>
+</g>
+<g class="node" data-id="b" data-label="b" data-shape="rectangle">
+  <rect x="114" y="20" width="60" height="36.900000000000006" rx="0" ry="0" fill="#f5f5f5" stroke="#E8EAED" stroke-width="0.75" />
+  <text x="144" y="38.45" text-anchor="middle" font-size="13" font-weight="500" fill="#1F2328" dy="4.55">b</text>
+</g>
+</g></svg>

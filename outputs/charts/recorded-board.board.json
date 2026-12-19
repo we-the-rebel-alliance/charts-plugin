@@ -1,0 +1,33 @@
+{
+ "version": 1,
+ "kind": "board",
+ "title": "Recorded board",
+ "width": 1200,
+ "columns": 12,
+ "datasets": {
+  "rows": {
+   "rows": [
+    {
+     "k": "a",
+     "v": 1
+    }
+   ]
+  }
+ },
+ "panels": [
+  {
+   "id": "p",
+   "title": "Recorded",
+   "dataset": "rows",
+   "span": 6,
+   "height": 300,
+   "chart": {
+    "quick": {
+     "type": "bar",
+     "x": "k",
+     "y": "v"
+    }
+   }
+  }
+ ]
+}

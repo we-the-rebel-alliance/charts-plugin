@@ -9,7 +9,7 @@ GitHub-hosted runner.
 
 | Job | Runs on | Does |
 |---|---|---|
-| `plugin` | `boxd-public` | Calls `reusable-plugin-ci.yml` at `master`: `check` (lint, typecheck, the committed `dist/`, the unit tests, `plugin-kit check` and the generated docs check), `docs` (`mkdocs build --strict`), `actionlint` and `install` (the OpenCode 2.5.1 smoke test). Its checks report as `plugin / check`, `plugin / docs`, `plugin / actionlint`, `plugin / install` and `plugin / ci`. |
+| `plugin` | `boxd-public` | Calls `reusable-plugin-ci.yml` at `master`: `check` (lint, typecheck, the committed `dist/`, the unit tests, `plugin-kit check` and the generated docs check), `docs` (`mkdocs build --strict`), `actionlint` and `install` (the OpenCode 2.6.4 smoke test). Its checks report as `plugin / check`, `plugin / docs`, `plugin / actionlint`, `plugin / install` and `plugin / ci`. |
 | `suites` | `boxd-public` | Runs the stages the reusable `check` and the `brand` job do not: the recorded fixture, the browser, the evals, the host suite on the stock 2.5.1 binary, and the pack test. |
 | `generated` | `boxd-public` | Runs `npm run bundle` and proves `dist/`, `THIRD_PARTY_NOTICES.md` and `licenses/` are what the build writes. |
 | `docs` | `boxd-public` | Builds the site with `mkdocs build --strict` and proves it carries OpenMono and Inter and asks no font host. |

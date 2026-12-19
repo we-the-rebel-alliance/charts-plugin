@@ -79,7 +79,7 @@ describe("the packed tarball", () => {
       const tools = new Map(), asserts = []
       const agents = []
       const ctx = {
-        app: { version: "2.5.1" }, options: {}, location: { directory: ${JSON.stringify(workspace)}, project: { directory: ${JSON.stringify(workspace)} } },
+        app: { version: "2.6.4" }, options: {}, location: { directory: ${JSON.stringify(workspace)}, project: { directory: ${JSON.stringify(workspace)} } },
         agent: { transform: async fn => { fn({ list: () => agents, update() {} }); return { dispose: async () => undefined } }, list: async () => ({ data: agents }), get: async () => ({ data: { id: "build", permissions: [{ action: "*", resource: "*", effect: "allow" }] } }) },
         session: { synthetic: async () => undefined, get: async () => ({ id: "s", agent: "build", permissions: [] }) },
         permission: { assert: async input => { asserts.push(input.action) }, hook: async () => ({ dispose: async () => undefined }) },

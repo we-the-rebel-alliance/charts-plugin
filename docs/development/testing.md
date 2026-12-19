@@ -27,7 +27,7 @@ stages locally. The browser stage needs playwright-core's headless Chromium, at 
 | `unit` | The unit suites in `test/` and `test/unit/`. |
 | `browser` | Interactive HTML made through the built plugin in headless Chromium: each page starts under its own CSP with no violation and no request. |
 | `evals` | Every catalogue example renders to a checked picture, and the advice gates hold against the committed baseline. |
-| `host` | A stock OpenCode 2.5.1 binary loads the built plugin from a local path. |
+| `host` | A stock OpenCode 2.6.4 binary loads the built plugin from a local path. |
 | `pack` | The packed package holds what it should. |
 
 A stage never skips in CI. A missing Chromium or a missing host binary fails the run, because a release that did not run
