@@ -43,7 +43,7 @@ const heading = (pkg: (typeof packages)[number]) => `## ${pkg.name} ${pkg.versio
 describe("NOTICE", () => {
   test("the audit finds the packages the bundle inlines, including the contract and yaml", () => {
     const names = packages.map(pkg => `${pkg.name}@${pkg.version}`)
-    expect(names).toContain("@we-the-rebel-alliance/plugin-contract@0.6.0")
+    expect(names).toContain("@we-the-rebel-alliance/plugin-contract@0.9.0")
     expect(names).toContain("yaml@2.9.1")
   })
 
@@ -51,7 +51,7 @@ describe("NOTICE", () => {
     const contract = packages.find(pkg => pkg.name === "@we-the-rebel-alliance/plugin-contract")
     expect(contract).toBeDefined()
     expect(notice).toContain(`## @we-the-rebel-alliance/plugin-contract ${contract!.version} (MIT)`)
-    expect(notice).toContain("Copyright (c) 2026 Joe Broadhead")
+    expect(notice).toContain("Copyright (c) 2026 we-the-rebel-alliance")
   })
 
   test("zod is carried only when its code is in the bundle", () => {

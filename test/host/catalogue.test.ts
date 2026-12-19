@@ -102,13 +102,13 @@ describe("the Code Mode catalogue", () => {
     const session = await (host as { session: { create: (input: unknown) => Promise<{ id: string }>; prompt: (input: unknown) => Promise<unknown> } }).session.create({ location: { directory: work }, agent: "build" })
     await (host as { session: { prompt: (input: unknown) => Promise<unknown> } }).session.prompt({ sessionID: session.id, text: "Reply with ok." })
     const deadline = Date.now() + 30_000
-    while (!mock.text().includes("- charts (") && Date.now() < deadline) await Bun.sleep(50)
+    while (!mock.text().includes("- charts ") && Date.now() < deadline) await Bun.sleep(50)
     const lines = mock.text().split("\n")
-    const start = lines.findIndex(line => line.startsWith("- charts ("))
+    const start = lines.findIndex(line => line.startsWith("- charts //") || line.startsWith("- charts ("))
     const taken = start < 0 ? [] : [lines[start]!]
     for (let i = start + 1; i < lines.length && lines[i]!.startsWith("  "); i++) taken.push(lines[i]!)
     const text = taken.join("\n")
-    expect(text.startsWith("- charts (")).toBe(true)
+    expect(text.startsWith("- charts //") || text.startsWith("- charts (")).toBe(true)
     // Nothing is pinned: no indented signature follows the namespace line, even when another plugin spends the budget.
     expect(taken).toHaveLength(1)
     expect(text.length).toBeLessThanOrEqual(400)

@@ -131,7 +131,7 @@ describe("the docs set", () => {
     // so the calling job is `plugin` and the required `ci` is a top-level job of this workflow.
     const plugin = workflow.jobs.plugin!
     expect(plugin.uses).toBe(`${REUSABLE}/reusable-plugin-ci.yml@master`)
-    expect(plugin.with).toEqual({ runner: "boxd-public", install: true, "opencode-version": "2.5.1" })
+    expect(plugin.with).toEqual({ runner: "boxd-public", install: true, "opencode-version": "2.6.4" })
     const repoCheck = workflow.jobs["repo-check"]!
     expect(repoCheck.uses).toBe(`${REUSABLE}/reusable-repository-check.yml@master`)
     expect(repoCheck.with).toEqual({ runner: "boxd-public", kind: "plugin" })
@@ -303,8 +303,8 @@ describe("the docs set", () => {
 })
 
 describe("the tested hosts", () => {
-  test("every \"tested on\" list is TESTED_HOSTS, which is 2.5.1 alone", () => {
-    expect([...TESTED_HOSTS]).toEqual(["2.5.1"])
+  test("every \"tested on\" list is TESTED_HOSTS, which is 2.6.4 alone", () => {
+    expect([...TESTED_HOSTS]).toEqual(["2.6.4"])
     expect(TESTED_HOST).toBe(TESTED_HOSTS[0]!)
     expect(HOST_RANGE).toBe(manifest.plugin.host.opencode)
     const expected = TESTED_HOSTS.join(", ")
@@ -318,11 +318,11 @@ describe("the tested hosts", () => {
     }
     expect(found).toBeGreaterThan(0)
     // Inside the range but untested, and outside it.
-    expect(hostInRange("2.4.99")).toBe(true)
-    expect(hostInRange("2.4.4")).toBe(false)
-    expect(hostInRange("2.3.2")).toBe(false)
-    expect(hostInRange("2.6.0")).toBe(false)
-    expect(TESTED_HOSTS).not.toContain("2.4.99")
+    expect(hostInRange("2.5.1")).toBe(true)
+    expect(hostInRange("2.5.0")).toBe(false)
+    expect(hostInRange("2.4.5")).toBe(false)
+    expect(hostInRange("2.7.0")).toBe(false)
+    expect(TESTED_HOSTS).not.toContain("2.5.1")
   })
 })
 

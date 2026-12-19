@@ -66,7 +66,7 @@ test/               unit, browser, host, pack
 8. **Greenfield:** no compatibility code, legacy paths, deprecated aliases, dead code or app-specific code.
 9. **No network.** Nothing is fetched, at runtime or in an output. The bundled fonts, atlases and locales are the only
    runtime data.
-10. **Public OpenCode API only** (`@opencode/plugin` 2.5.1); the kit's forbidden list is final.
+10. **Public OpenCode API only** (`@opencode/plugin` 2.6.4); the kit's forbidden list is final.
 
 ## Contract wiring
 

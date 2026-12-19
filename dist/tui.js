@@ -9,7 +9,7 @@ import { createSignal } from "solid-js";
 // src/client.ts
 import { Rpc } from "@opencode/plugin/rpc";
 
-// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-M3MLTHAK.js
+// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-UYG23E6F.js
 var SUBJECT_KINDS = ["tenant", "acct", "org", "host", "agent", "session", "turn", "call", "routine", "device"];
 var PSEUDONYM_KINDS = ["tenant", "acct", "org", "host", "agent", "session", "turn", "call", "routine", "device", "ip", "ref"];
 var TRACEPARENT = /^([0-9a-f]{2})-([0-9a-f]{32})-([0-9a-f]{16})-([0-9a-f]{2})$/;
@@ -29,14 +29,14 @@ function isTracestate(value) {
 }
 __name(isTracestate, "isTracestate");
 
-// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-FNUAQW3N.js
+// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-LLGTYD67.js
 var __defProp2 = Object.defineProperty;
 var __export = /* @__PURE__ */ __name((target, all) => {
   for (var name in all)
     __defProp2(target, name, { get: all[name], enumerable: true });
 }, "__export");
 
-// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-7RS3VU57.js
+// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-T3GECWIT.js
 var schemas_exports2 = {};
 __export(schemas_exports2, {
   ZodAny: /* @__PURE__ */ __name(() => ZodAny, "ZodAny"),
@@ -9076,7 +9076,7 @@ var z = {
   iso: iso_exports
 };
 
-// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-DRHSU3LQ.js
+// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-KSKYD7IO.js
 function pathText(path) {
   if (path.length === 0) return "the value";
   return path.map((part, index) => typeof part === "number" ? `[${part}]` : index === 0 ? String(part) : `.${String(part)}`).join("");
@@ -9109,7 +9109,7 @@ function validator(name, schema) {
 }
 __name(validator, "validator");
 
-// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-4K3SASVI.js
+// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-ZIUVLJ4Q.js
 var SHAPED = Object.freeze([
   // At a word start, with a key-like tail: 20 or more key characters, letters and digits.
   ["api key", /(?<![A-Za-z0-9_-])sk-[A-Za-z0-9_-]{20,}/g, (match) => /\d/.test(match.slice(3)) && /[A-Za-z]/.test(match.slice(3))],
@@ -9136,7 +9136,7 @@ var PROSE_WORDS = new Set(
   "a an the is are was were be been must should shall will can may not no never always every each at least most of to in on for and or with by from via see use uses used set stored managed rotated rotate required policy characters chars minimum maximum change changed expires expire reset same as one this that it its".split(" ")
 );
 
-// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-ERTRCEQ5.js
+// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-4S6VIIDY.js
 import { isIPv4, isIPv6 } from "node:net";
 var TIME = /^(\d{4})-(\d{2})-(\d{2})[Tt](\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,9}))?(?:[Zz]|([+-])(\d{2}):(\d{2}))$/;
 var NANOS_PER_SECOND = 1000000000n;
@@ -9413,10 +9413,31 @@ var fieldSchema = strictObject({
   pointer: string2().regex(POINTER_PATTERN, { error: "must be a JSON Pointer starting with /" }),
   type: _enum(TELEMETRY_FIELD_TYPES),
   class: _enum(TELEMETRY_FIELD_CLASSES),
-  pseudonym: _enum(PSEUDONYM_KINDS).optional()
+  pseudonym: _enum(PSEUDONYM_KINDS).optional(),
+  enum: array(string2().min(1)).min(1).optional(),
+  pattern: string2().min(1).optional()
 }).superRefine((field, context) => {
   if (field.class !== "personal" && field.pseudonym !== void 0) {
     context.addIssue({ code: "custom", path: ["pseudonym"], message: "pseudonym may only be set on a personal field" });
+  }
+  if (field.enum !== void 0) {
+    if (field.class !== "metadata" || field.type !== "string") {
+      context.addIssue({ code: "custom", path: ["enum"], message: "enum may only be set on a metadata string field" });
+    }
+    if (new Set(field.enum).size !== field.enum.length) {
+      context.addIssue({ code: "custom", path: ["enum"], message: "enum must not repeat a value" });
+    }
+  }
+  if (field.pattern !== void 0) {
+    if (field.class !== "metadata" || field.type !== "string") {
+      context.addIssue({ code: "custom", path: ["pattern"], message: "pattern may only be set on a metadata string field" });
+    } else {
+      try {
+        new RegExp(field.pattern, "u");
+      } catch {
+        context.addIssue({ code: "custom", path: ["pattern"], message: "pattern must be a valid regular expression" });
+      }
+    }
   }
 });
 var catalogueEventZod = strictObject({
@@ -9478,7 +9499,8 @@ var CALL_FIELDS = [
   { pointer: "/consumer", type: "string", class: "metadata" },
   { pointer: "/allowed_by", type: "string", class: "metadata" },
   { pointer: "/outcome", type: "string", class: "metadata" },
-  { pointer: "/duration_ms", type: "number", class: "metadata" }
+  { pointer: "/duration_ms", type: "number", class: "metadata" },
+  { pointer: "/intent", type: "string", class: "content" }
 ];
 var ACCOUNT_FIELDS = [
   { pointer: "/account", type: "string", class: "personal", pseudonym: "ref" },
@@ -9511,7 +9533,13 @@ var PLUGIN_CATALOGUE = freezeCatalogue({
       type: "plugin.refused@1",
       stage: "s1",
       summary: "One plugin call was refused with a contract error code.",
-      fields: CALL_FIELDS
+      fields: [
+        ...CALL_FIELDS,
+        { pointer: "/problem_code", type: "string", class: "metadata", pattern: "^[a-z0-9_]{1,48}$" },
+        { pointer: "/problem_path", type: "string", class: "metadata" },
+        { pointer: "/problem_count", type: "number", class: "metadata" },
+        { pointer: "/unknown_keys", type: "array", class: "content" }
+      ]
     }
   ]
 });
@@ -9851,9 +9879,10 @@ var envelope = strictObject({
   }
 });
 var TELEMETRY_EVENT_SCHEMA = validator("telemetry.event", envelope);
+var DEFAULT_SPOOL_MAX_BYTES = 256 * 1024 * 1024;
 var SUBJECT_SET = new Set(SUBJECT_KINDS);
 
-// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-RWO4SPLJ.js
+// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-6BDC3J3X.js
 var ACCOUNT_STATES = ["ready", "needs_sign_in", "error"];
 var SHORTFALL_FIXES = ["sign_in", "settings", "provider_admin", "none"];
 var IDENTITY_MAX = 320;
