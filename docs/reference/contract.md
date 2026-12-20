@@ -33,8 +33,8 @@ Nothing is published to npm. The documentation site is built from `docs/` and pu
 
 ## Consumes
 
-Charts takes `plugin-contract` `v0.9.0` as a development dependency: its manifest, register and conformance kit.
-`package-lock.json` pins it to commit `d4a0d0db5b48e06d883555ab9fb39ba94e6c692a`, and its code is bundled into `dist/`
+Charts takes `plugin-contract` `v0.10.0` as a development dependency: its manifest, register and conformance kit.
+`package-lock.json` pins it to commit `2b82d278d07186852382fba26b51f974f3529466`, and its code is bundled into `dist/`
 at build time.
 
 The OpenCode host API is `2.6.4`, `@opencode/plugin` and `@opencode/sdk`, at exact versions and with their lockfile
