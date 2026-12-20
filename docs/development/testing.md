@@ -20,6 +20,7 @@ stages locally. The browser stage needs playwright-core's headless Chromium, at 
 | Stage | Checks |
 |---|---|
 | `bundle` | Writes `dist/`: the entry, the lazy renderer, the worker, the TUI and the browser runtimes. |
+| `presentation` | Resolves the packaged icons and metadata, then renders the neutral and branded views offline. |
 | `typecheck` | `tsc` over the repository; an unused local or parameter is an error. |
 | `kit` | `plugin-kit check`: conformance T0 and T1, the doc file set, forbidden text and no bundled kit. |
 | `brand` | No product name in the docs, skills, source, tests, scripts or changelog. |

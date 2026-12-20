@@ -14,6 +14,7 @@ const env = { ...process.env, PATH: `${join(root, "node_modules", ".bin")}${deli
 const stages = {
   // The tests import dist/, so the bundle comes first: a fresh clone must pass.
   bundle: () => run("node", ["scripts/build.mjs"]),
+  presentation: () => run("node", ["scripts/check-presentation.mjs"]),
   typecheck: () => run("tsc", ["-p", "tsconfig.json"]),
   // The contract gate: conformance T0/T1, the doc file set, forbidden text, and no kit in a runtime build.
   kit: () => run("npx", ["--no-install", "plugin-kit", "check"]),
