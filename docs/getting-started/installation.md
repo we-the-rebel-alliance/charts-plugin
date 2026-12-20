@@ -12,7 +12,7 @@ Charts is an OpenCode plugin. It has no provider, no account and no credentials,
 Install from a release tag:
 
 ```sh
-opencode plugin add github:we-the-rebel-alliance/charts-plugin#v0.0.12
+opencode plugin add github:we-the-rebel-alliance/charts-plugin#v0.0.13
 ```
 
 The package is `@we-the-rebel-alliance/charts-plugin`. It exports the server entry and the terminal UI, and it has no
@@ -25,7 +25,7 @@ Options are read from the plugin's entry in `opencode.json(c)`:
 ```json
 {
   "plugins": [
-    ["github:we-the-rebel-alliance/charts-plugin#v0.0.12", { "theme": "light", "outDir": "outputs/charts" }]
+    ["github:we-the-rebel-alliance/charts-plugin#v0.0.13", { "theme": "light", "outDir": "outputs/charts" }]
   ]
 }
 ```
