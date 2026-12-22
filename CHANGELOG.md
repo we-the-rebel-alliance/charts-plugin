@@ -1,5 +1,10 @@
 # Changelog
 
+**Pending changes**
+
+- Move `plugin-contract` to `v0.0.0-beta`, commit `06404083bb6a9f201e05c95410afefcbee0ca570`, and rebuild `dist/`,
+  `NOTICE`, `THIRD_PARTY_NOTICES.md` and `licenses/` from it.
+
 ## 0.0.13 (2026-12-20)
 
 - Export `presentation.v1.json` and the SVG and PNG icons for neutral and branded hosts.

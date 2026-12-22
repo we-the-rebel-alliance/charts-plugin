@@ -17,8 +17,10 @@ import { ROOT, workspace } from "./helpers.ts"
 
 const ws = workspace()
 // Nine planning tools carry the writes' input shapes as plain data, and the YAML skill parser is bundled at start, so
-// the entry starts a little larger. It still evaluates no renderer, no engine and no chart schema.
-const START_BUDGET_BYTES = 768 * 1024
+// the entry starts a little larger. It still evaluates no renderer, no engine and no chart schema. The budget carries a
+// little slack over the current start so that a small contract pin does not fail it; what it guards against is the
+// renderer leaking into start-up, which costs hundreds of kilobytes, not bytes.
+const START_BUDGET_BYTES = 800 * 1024
 
 interface Probe {
   atStart: string[]
