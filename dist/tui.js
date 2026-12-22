@@ -9,7 +9,7 @@ import { createSignal } from "solid-js";
 // src/client.ts
 import { Rpc } from "@opencode/plugin/rpc";
 
-// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-UE6UUMRP.js
+// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-WQKJFZFP.js
 var SUBJECT_KINDS = ["tenant", "acct", "org", "host", "agent", "session", "turn", "call", "routine", "device"];
 var PSEUDONYM_KINDS = ["tenant", "acct", "org", "host", "agent", "session", "turn", "call", "routine", "device", "ip", "ref"];
 var TRACEPARENT = /^([0-9a-f]{2})-([0-9a-f]{32})-([0-9a-f]{16})-([0-9a-f]{2})$/;
@@ -29,14 +29,14 @@ function isTracestate(value) {
 }
 __name(isTracestate, "isTracestate");
 
-// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-QCRHH557.js
+// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-LM4KVT5S.js
 var __defProp2 = Object.defineProperty;
 var __export = /* @__PURE__ */ __name((target, all) => {
   for (var name in all)
     __defProp2(target, name, { get: all[name], enumerable: true });
 }, "__export");
 
-// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-LOQLGI5M.js
+// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-S5NTRWWY.js
 var schemas_exports2 = {};
 __export(schemas_exports2, {
   ZodAny: /* @__PURE__ */ __name(() => ZodAny, "ZodAny"),
@@ -9076,7 +9076,7 @@ var z = {
   iso: iso_exports
 };
 
-// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-T2TMOIKD.js
+// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-DCENCSYP.js
 function pathText(path) {
   if (path.length === 0) return "the value";
   return path.map((part, index) => typeof part === "number" ? `[${part}]` : index === 0 ? String(part) : `.${String(part)}`).join("");
@@ -9109,7 +9109,7 @@ function validator(name, schema) {
 }
 __name(validator, "validator");
 
-// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-Y2ITSI22.js
+// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-LK5ZUGIF.js
 var SHAPED = Object.freeze([
   // At a word start, with a key-like tail: 20 or more key characters, letters and digits.
   ["api key", /(?<![A-Za-z0-9_-])sk-[A-Za-z0-9_-]{20,}/g, (match) => /\d/.test(match.slice(3)) && /[A-Za-z]/.test(match.slice(3))],
@@ -9136,7 +9136,7 @@ var PROSE_WORDS = new Set(
   "a an the is are was were be been must should shall will can may not no never always every each at least most of to in on for and or with by from via see use uses used set stored managed rotated rotate required policy characters chars minimum maximum change changed expires expire reset same as one this that it its".split(" ")
 );
 
-// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-AFOVGCRD.js
+// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-TW3OPT3Q.js
 import { isIPv4, isIPv6 } from "node:net";
 var TIME = /^(\d{4})-(\d{2})-(\d{2})[Tt](\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,9}))?(?:[Zz]|([+-])(\d{2}):(\d{2}))$/;
 var NANOS_PER_SECOND = 1000000000n;
@@ -9207,12 +9207,24 @@ var principalSchema = strictObject({
   kind: _enum(["person", "agent", "service", "operator"]),
   id: string2().min(1)
 });
+var grantBindingSchema = strictObject({
+  grant_id: string2().min(1),
+  grant_rev: number2().int().min(0)
+});
 var auditRecordZod = strictObject({
   chain: string2().min(1),
   seq: number2().int().min(1),
   at: string2().regex(AT_PATTERN, { error: "must be an RFC 3339 UTC timestamp" }).refine(isEventTime, { error: "must be a valid instant" }),
   actor: principalSchema,
   on_behalf_of: principalSchema.nullable().optional(),
+  agent_id: string2().min(1).nullable().optional(),
+  project_id: string2().min(1).nullable().optional(),
+  project_role: _enum(["owner", "manage", "edit", "view"]).nullable().optional(),
+  session_id: string2().min(1).nullable().optional(),
+  turn_id: string2().min(1).nullable().optional(),
+  ask_id: string2().min(1).nullable().optional(),
+  grants: array(grantBindingSchema).nullable().optional(),
+  claims_version: number2().int().min(1).nullable().optional(),
   action: string2().regex(ACTION_PATTERN, { error: "must be a dotted lowercase action such as plugin.demo.send" }),
   resource: strictObject({ type: string2().min(1), id: string2().min(1) }),
   outcome: _enum(["allowed", "denied", "failed"]),
@@ -9500,7 +9512,10 @@ var CALL_FIELDS = [
   { pointer: "/allowed_by", type: "string", class: "metadata" },
   { pointer: "/outcome", type: "string", class: "metadata" },
   { pointer: "/duration_ms", type: "number", class: "metadata" },
-  { pointer: "/intent", type: "string", class: "content" }
+  { pointer: "/intent", type: "string", class: "content" },
+  { pointer: "/agent_id", type: "string", class: "metadata" },
+  { pointer: "/project_id", type: "string", class: "personal", pseudonym: "ref" },
+  { pointer: "/project_role", type: "string", class: "metadata", enum: ["owner", "manage", "edit", "view"] }
 ];
 var ACCOUNT_FIELDS = [
   { pointer: "/account", type: "string", class: "personal", pseudonym: "ref" },
@@ -9538,7 +9553,7 @@ var PLUGIN_CATALOGUE = freezeCatalogue({
         { pointer: "/problem_code", type: "string", class: "metadata", pattern: "^[a-z0-9_]{1,48}$" },
         { pointer: "/problem_path", type: "string", class: "metadata" },
         { pointer: "/problem_count", type: "number", class: "metadata" },
-        { pointer: "/unknown_keys", type: "array", class: "content" }
+        { pointer: "/unknown_key_count", type: "number", class: "metadata" }
       ]
     }
   ]
@@ -9882,7 +9897,7 @@ var TELEMETRY_EVENT_SCHEMA = validator("telemetry.event", envelope);
 var DEFAULT_SPOOL_MAX_BYTES = 256 * 1024 * 1024;
 var SUBJECT_SET = new Set(SUBJECT_KINDS);
 
-// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-GHTB75QG.js
+// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-NLUAUE3G.js
 var ACCOUNT_STATES = ["ready", "needs_sign_in", "error"];
 var SHORTFALL_FIXES = ["sign_in", "settings", "provider_admin", "none"];
 var IDENTITY_MAX = 320;

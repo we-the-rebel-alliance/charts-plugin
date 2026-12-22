@@ -59,14 +59,14 @@ network.
 - **For:** OpenCode agents and the people who work with them, drawing publication-grade charts, maps, tables, diagrams and dashboards from a spec, a chart document or workspace files, as deterministic SVG, PNG, GIF or offline HTML.
 - **Not for:** publishing, hosting or sharing what it draws, or the plugin contract itself. `artifacts` publishes and shares a page, dashboard or app, and `plugin-contract` holds the manifest, permissions and conformance kit Charts implements. Charts reads no network service and holds no account.
 - **Publishes:** the GitHub Release `v0.0.13`, with the packed `@we-the-rebel-alliance/charts-plugin` 0.0.13 tarball whose `capabilities` manifest is schema version 1 and supports OpenCode `>=2.5.1 <2.7.0`, `conformance.json` from `plugin-kit check --json`, and `SHA256SUMS` over the other two. Nothing is published to npm.
-- **Consumes:** `plugin-contract` `v0.10.0`, pinned by the lockfile to commit `2b82d278d07186852382fba26b51f974f3529466` as a development dependency; the OpenCode host API 2.6.4 (`@opencode/plugin` and `@opencode/sdk`, exact and locked); and its chart engines at the exact versions in `package.json`, bundled into `dist/` and recorded in `NOTICE`. It reaches no vendor API or MCP server, and downloads nothing at runtime.
+- **Consumes:** `plugin-contract` `v0.0.0-beta`, pinned by the lockfile to commit `06404083bb6a9f201e05c95410afefcbee0ca570` as a development dependency; the OpenCode host API 2.6.4 (`@opencode/plugin` and `@opencode/sdk`, exact and locked); and its chart engines at the exact versions in `package.json`, bundled into `dist/` and recorded in `NOTICE`. It reaches no vendor API or MCP server, and downloads nothing at runtime.
 - **Run by:** a person's own OpenCode, from a release tag; and the managed host, at the release `deploy` pins (`v0.0.8`, through the product's curated pin in `envs/prod.yaml` and `envs/staging.yaml`), until the pin moves to this repository's 0.0.x line (app#8745).
 
 ### Connection display
 
 Hosts can load `./package.json` and `./presentation.v1.json` from the installed package without starting the plugin.
 Use `./icon.svg`, `./icon-128.png` or `./icon-256.png` for the plugin. Supply your own product name, logo and theme through
-[the presentation API](https://github.com/we-the-rebel-alliance/plugin-contract/blob/v0.10.0/docs/reference/presentation.md).
+[the presentation API](https://github.com/we-the-rebel-alliance/plugin-contract/blob/v0.0.0-beta/docs/reference/presentation.md).
 This plugin declares no separate account flow. Check service and local prerequisites before showing it as ready.
 
 ## Highlights
