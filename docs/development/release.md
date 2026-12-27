@@ -1,11 +1,11 @@
 # Release
 
-A beta release is an annotated tag `v0.0.N-beta` on a green commit of `master`, matching package version
-`0.0.N-beta`. Pushing the tag starts `release.yml`. `v0.0.0-beta` is a beta release for OpenCode 2.6.7.
+A beta release is an annotated tag `v<version>` on a green commit of `master`, matching the version in `package.json`:
+`0.0.N-beta`, then `0.0.N-beta.1` and so on. Pushing the tag starts `release.yml`. `v0.0.0-beta.1` is a beta release for OpenCode 2.6.7.
 
 ## The tag
 
-`package.json`'s `version` and the tag must agree under the beta grammar, such as `0.0.0-beta` with `v0.0.0-beta`. A
+`package.json`'s `version` and the tag must agree under the beta grammar, such as `0.0.0-beta.1` with `v0.0.0-beta.1`. A
 tag that does not name the package's version fails the release before anything is published. The tag must be on a
 `master` commit, and a beta tag is never moved or reused.
 
@@ -23,7 +23,7 @@ GitHub Release with exactly three files:
 A consumer installs from the tag:
 
 ```sh
-opencode plugin add github:we-the-rebel-alliance/charts-plugin#v0.0.0-beta
+opencode plugin add github:we-the-rebel-alliance/charts-plugin#v0.0.0-beta.1
 ```
 
 The repository commits `dist/`, so a Git install needs no build and no lifecycle script. Releases are not published to
