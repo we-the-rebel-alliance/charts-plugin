@@ -124,8 +124,8 @@ const ROLE_LABEL: Readonly<Record<string, string>> = {
   measure2: "a second measure",
   dimension: "a category",
   temporal: "a date",
-  series: "a series (2–12 groups)",
-  part: "the parts of a whole (2–8 groups)",
+  series: "a series (2 to 12 groups)",
+  part: "the parts of a whole (2 to 8 groups)",
   size: "a size measure",
   key: "a node key",
   parent: "a parent column",
@@ -340,7 +340,7 @@ function describe(r: RecommendResult, compact = false): string {
   const head = [`Which chart for: "${r.request.text}"`, `Tasks: ${r.request.tasks.length ? r.request.tasks.map(t => `${t.task} (${t.evidence.join(", ")})`).join("; ") : "none recognised"}. Medium: ${r.medium}${r.mediumAssumed ? " (assumed)" : ""}.`]
   if (r.abstain) return [...head, `No recommendation: ${r.abstain.reason.replaceAll("_", " ")}. ${r.abstain.suggestion}`].join("\n")
   const lines = r.recommendations.map(s => {
-    const status = s.blocked_by ? ` — not in this build: ${s.blocked_by}` : ` [${s.confidence}]`
+    const status = s.blocked_by ? `; not in this build: ${s.blocked_by}` : ` [${s.confidence}]`
     return `${s.rank}. ${s.name} (${s.id}, ${s.engine})${status}\n   ${s.why.join(" ")}${s.document ? `\n   Typed document (recommended): ${JSON.stringify(s.document)}` : ""}${s.call ? `\n   ${s.document ? "Or the raw spec" : "Draw it"}: ${JSON.stringify(s.call)}` : ""}`
   })
   const tail = [

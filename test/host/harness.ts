@@ -10,8 +10,8 @@ import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import { randomBytes, randomUUID } from "node:crypto"
 
-/** The one OpenCode release this repository tests: `TESTED_HOSTS` in `src/status.ts` is the list it reports. */
-export const TESTED_HOST = "2.6.4"
+/** The one OpenCode release this repository targets: the exact supported host, 2.6.7. `TESTED_HOSTS` stays empty until it passes. */
+export const TESTED_HOST = "2.6.7"
 /** A folder holding one `<version>/node_modules` tree of stock releases, when the environment names one. */
 const STOCK_ROOT = process.env.OPENCODE_STOCK_ROOT
 const platform = `@opencode/cli-${process.platform}-${process.arch}`
@@ -188,7 +188,7 @@ export async function startHost(version: string, options?: Record<string, unknow
 
 /** A session in project A, with optional session rules on top of the agent's. */
 export async function session(host: Host, agent: string, permissions?: readonly { action: string; resource: string; effect: string }[]): Promise<string> {
-  const created = await host.api("POST", "/api/session", { title: `charts-${agent}-${randomUUID().slice(0, 6)}`, agent, ...(permissions ? { permissions } : {}) }, host.a)
+  const created = await host.api("POST", "/api/session", { title: `charts-${agent}-${randomUUID().slice(0, 6)}`, location: { directory: host.a }, agent, ...(permissions ? { permissions } : {}) }, host.a)
   const data = ((created.data as { data?: unknown })?.data ?? created.data) as { id?: string }
   if (!data.id) throw new Error(`no session id: ${JSON.stringify(created.data)}`)
   return data.id

@@ -93,7 +93,7 @@ export function prepareECharts(input: Json, ctx: EChartsContext): { option: Json
 
   // Titles, accessibility, a grid that leaves room for the title and legend.
   const hasTitle = option.title !== undefined || !!ctx.title
-  if (ctx.title && option.title === undefined) option.title = { text: ctx.title, ...(ctx.description ? {} : {}) }
+  if (ctx.title && option.title === undefined) option.title = { text: ctx.title }
   option.aria = deepMerge({ enabled: true, ...(ctx.description ? { label: { description: ctx.description } } : {}) }, option.aria) as Json
   if (option.legend !== undefined && isObject(option.legend) && option.legend.top === undefined && option.legend.bottom === undefined) option.legend = { bottom: 8, ...option.legend }
   // Box-laid-out series start below a title; round ones centre a little lower.

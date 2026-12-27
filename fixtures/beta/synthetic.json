@@ -1,0 +1,26 @@
+{
+  "about": "Self-contained synthetic data for the beta tests. No real people, accounts or measurements.",
+  "bars": [
+    { "category": "Atlas", "value": 42 },
+    { "category": "Borealis", "value": 31 },
+    { "category": "Cinder", "value": 18 },
+    { "category": "Delta", "value": 27 }
+  ],
+  "skillRows": [
+    { "month": "2024-01-01", "region": "North", "revenue_eur": 120 },
+    { "month": "2024-02-01", "region": "North", "revenue_eur": 138 },
+    { "month": "2024-03-01", "region": "North", "revenue_eur": 145 },
+    { "month": "2024-01-01", "region": "South", "revenue_eur": 94 },
+    { "month": "2024-02-01", "region": "South", "revenue_eur": 101 },
+    { "month": "2024-03-01", "region": "South", "revenue_eur": 109 }
+  ],
+  "tableRows": [
+    { "region": "North", "revenue": 403, "status": "Ahead" },
+    { "region": "South", "revenue": 304, "status": "At risk" }
+  ],
+  "boardRows": [
+    { "team": "Atlas", "revenue": 120, "target": 110 },
+    { "team": "Borealis", "revenue": 95, "target": 100 },
+    { "team": "Cinder", "revenue": 80, "target": 85 }
+  ]
+}

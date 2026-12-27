@@ -1,7 +1,8 @@
 # Testing
 
-The repository has one local entry point, `npm run check`, which CI runs unchanged. It runs every stage in order and
-stops at the first failure.
+The repository has one local entry point, `npm run check`, which runs every stage in order and stops at the first
+failure. CI calls the reusable plugin check and also runs `node scripts/check.mjs record browser evals host pack` in its
+`suites` job.
 
 ## Set up
 
@@ -20,7 +21,6 @@ stages locally. The browser stage needs playwright-core's headless Chromium, at 
 | Stage | Checks |
 |---|---|
 | `bundle` | Writes `dist/`: the entry, the lazy renderer, the worker, the TUI and the browser runtimes. |
-| `presentation` | Resolves the packaged icons and metadata, then renders the neutral and branded views offline. |
 | `typecheck` | `tsc` over the repository; an unused local or parameter is an error. |
 | `kit` | `plugin-kit check`: conformance T0 and T1, the doc file set, forbidden text and no bundled kit. |
 | `brand` | No product name in the docs, skills, source, tests, scripts or changelog. |
@@ -28,16 +28,20 @@ stages locally. The browser stage needs playwright-core's headless Chromium, at 
 | `unit` | The unit suites in `test/` and `test/unit/`. |
 | `browser` | Interactive HTML made through the built plugin in headless Chromium: each page starts under its own CSP with no violation and no request. |
 | `evals` | Every catalogue example renders to a checked picture, and the advice gates hold against the committed baseline. |
-| `host` | A stock OpenCode 2.6.4 binary loads the built plugin from a local path. |
+| `host` | A stock OpenCode 2.6.7 binary loads the built plugin from a local path. |
 | `pack` | The packed package holds what it should. |
 
 A stage never skips in CI. A missing Chromium or a missing host binary fails the run, because a release that did not run
 is not evidence.
 
+`npm test` runs the presentation check (`node scripts/check-presentation.mjs`) before the unit stage; it resolves the
+packed icons and metadata and renders the neutral and branded views offline though it is not part of the default
+`npm run check` order. It can also be run alone with `node scripts/check.mjs presentation`.
+
 ## The browser and host stages
 
 The browser stage installs playwright-core's headless Chromium; the `browser` stage is the run. The host stage needs
-`OPENCODE_BIN_2_5_1`, or the binary under `$OPENCODE_STOCK_ROOT/2.5.1`; CI installs the stock 2.5.1 package itself.
+`OPENCODE_BIN_2_6_7`, or the binary under `$OPENCODE_STOCK_ROOT/2.6.7`; CI installs the stock 2.6.7 package itself.
 
 ## Adding a chart
 

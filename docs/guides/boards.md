@@ -1,7 +1,7 @@
 # Boards
 
 A board is a cross-filtered dashboard: datasets, filters, KPI cards and chart or table panels on a 12-column grid.
-`tools.charts.board` publishes four files together:
+`tools.charts.plan_board` previews and `tools.charts.board` publishes four files together:
 
 - the poster PNG at 2x;
 - its poster SVG;

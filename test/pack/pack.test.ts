@@ -6,12 +6,14 @@
 import { afterAll, describe, expect, test } from "bun:test"
 import { spawnSync } from "node:child_process"
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs"
+import { createRequire } from "node:module"
 import { basename, join, resolve } from "node:path"
-import { fileURLToPath } from "node:url"
+import { fileURLToPath, pathToFileURL } from "node:url"
+import { indexPresentation } from "@we-the-rebel-alliance/plugin-contract/kit"
 import { rpc, session, startHost, TESTED_HOST, unwrap } from "../host/harness.js"
 
 const root = fileURLToPath(new URL("../..", import.meta.url))
-const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as { name: string; version: string; devDependencies: Record<string, string> }
+const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as { name: string; version: string; devDependencies: Record<string, string>; exports: Record<string, string> }
 // Outside the repository, so nothing resolves from the repository's own node_modules.
 const work = realpathSync(mkdtempSync(join(realpathSync("/tmp"), "charts-pack-")))
 afterAll(() => rmSync(work, { recursive: true, force: true }), { timeout: 120_000 })
@@ -68,6 +70,18 @@ describe("the packed tarball", () => {
     run("npm", ["install", join(work, pack().filename), `@opencode/plugin@${pkg.devDependencies["@opencode/plugin"]}`, "--ignore-scripts", "--no-audit", "--no-fund", "--prefer-offline"], dir)
     const installed = join(dir, "node_modules", ...pkg.name.split("/"))
     expect(JSON.parse(readFileSync(join(installed, "package.json"), "utf8")).version).toBe(pkg.version)
+    // Every declared export resolves from the installed package, and the presentation indexes its packed artwork.
+    const resolveFromProject = createRequire(join(dir, "package.json")).resolve
+    for (const [subpath, target] of Object.entries(pkg.exports)) {
+      expect({ subpath, path: resolveFromProject(`${pkg.name}/${subpath.slice(2)}`) }).toEqual({ subpath, path: join(installed, target) })
+    }
+    const indexed = indexPresentation(installed)
+    expect(indexed.name).toBe(pkg.name)
+    expect(indexed.version).toBe(pkg.version)
+    expect(indexed.presentation.connection).toBeUndefined()
+    expect(indexed.artwork.map(art => art.iconIndex)).toEqual([0, 1, 2])
+    expect(indexed.manifestHash).toMatch(/^sha256:[0-9a-f]{64}$/)
+    expect(indexed.presentationHash).toMatch(/^sha256:[0-9a-f]{64}$/)
     // Nothing but the plugin and the host module it imports was installed: the tarball stands alone.
     expect(existsSync(join(dir, "node_modules", "vega"))).toBe(false)
 
@@ -75,16 +89,26 @@ describe("the packed tarball", () => {
     mkdirSync(workspace)
     const script = join(dir, "load.mjs")
     writeFileSync(script, `
-      const plugin = (await import(${JSON.stringify(join(installed, "dist", "index.js"))})).default
+      import { mkdtempSync } from "node:fs"
+      import { tmpdir } from "node:os"
+      import { join } from "node:path"
+      const kit = ${JSON.stringify(pathToFileURL(join(root, "node_modules", "@we-the-rebel-alliance", "plugin-contract", "dist")).href + "/")}
+      const { createHostExecution, openExecutionJournal } = await import(kit + "execution.js")
+      const { createHostRegistration } = await import(kit + "register.js")
+      const journal = openExecutionJournal({ path: join(mkdtempSync(join(tmpdir(), "charts-pack-host-")), "execution.sqlite") })
+      const expiresAt = Date.now() + 86400000
+      const execution = createHostExecution({ journal, authorize(request) { return { operationId: "op_charts_1", package: request.package, principal: { actor: { kind: "agent", id: "agt_test" } }, credential: "credential:test", policyVersion: "policy:test:1", authority: { policy: "test" }, authorityExpiresAt: expiresAt, targets: { target: "charts" } } } })
+      const registration = createHostRegistration({ execution, authenticateInvocation(request) { return { sessionID: request.claimedSessionID, agent: "build", consumer: request.claimedConsumer ?? "pack-consumer" } } })
+      const plugin = (await import(${JSON.stringify(join(installed, "dist", "index.js"))})).createPlugin(registration)
       const tools = new Map(), asserts = []
       const agents = []
       const ctx = {
-        app: { version: "2.6.4" }, options: {}, location: { directory: ${JSON.stringify(workspace)}, project: { directory: ${JSON.stringify(workspace)} } },
+        app: { version: "2.6.7" }, options: {}, location: { directory: ${JSON.stringify(workspace)}, project: { directory: ${JSON.stringify(workspace)} } },
         agent: { transform: async fn => { fn({ list: () => agents, update() {} }); return { dispose: async () => undefined } }, list: async () => ({ data: agents }), get: async () => ({ data: { id: "build", permissions: [{ action: "*", resource: "*", effect: "allow" }] } }) },
         session: { synthetic: async () => undefined, get: async () => ({ id: "s", agent: "build", permissions: [] }) },
         permission: { assert: async input => { asserts.push(input.action) }, hook: async () => ({ dispose: async () => undefined }) },
         rpc: { register: async () => ({ dispose: async () => undefined, events: { emit: async () => undefined } }) },
-        tool: { transform: async fn => { fn({ namespace() {}, add: item => tools.set(item.name, item) }); return { dispose: async () => undefined } }, list: async () => [...tools.keys()].map(id => ({ id: "charts_" + id })) },
+        tool: { transform: async fn => { fn({ namespace() {}, add: item => tools.set(item.name, item), list: () => [], update: () => undefined }); return { dispose: async () => undefined } }, list: async () => [...tools.keys()].map(id => ({ id: "charts_" + id })) },
         skill: { transform: async fn => { fn({ add() {} }); return { dispose: async () => undefined } }, list: async () => ({ data: [] }) },
       }
       const stop = await plugin.setup(ctx)
@@ -105,6 +129,7 @@ describe("the packed tarball", () => {
       const status = await tools.get("status").execute({}, call)
       console.log(JSON.stringify({ tools: [...tools.keys()].sort(), files: result.output.files, asserts, status: status.output, update: { from: made.output.revision, to: updated.output.revision, files: updated.output.files, generation: updated.output.generation }, v2: { table: table.output.files, diagram: { files: diagram.output.files, ascii: diagram.output.ascii }, board: board.output, seed: saved.output.file, seeded: seeded.output.files } }))
       await stop()
+      journal.close()
     `)
     const out = JSON.parse(run("bun", [script], dir).trim().split("\n").pop()!) as {
       tools: string[]
@@ -148,7 +173,7 @@ describe("the packed tarball", () => {
     expect(seededSvg).toContain("@media (prefers-color-scheme: dark)")
   }, 180_000)
 
-  test("the packed tarball installs with opencode plugin add from a local path and starts on 2.5.1", async () => {
+  test("the packed tarball installs with opencode plugin add from a local path and starts on 2.6.7", async () => {
     const repo = join(work, "packed-local-repo")
     mkdirSync(repo)
     run("tar", ["-xzf", join(work, pack().filename), "-C", repo, "--strip-components=1"], work)

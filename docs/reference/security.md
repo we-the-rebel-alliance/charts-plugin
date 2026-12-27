@@ -10,7 +10,7 @@ fonts and data. There is no provider, so there are no scopes, tokens or credenti
 
 - A `data.path`, a `documentPath` and a theme's font files are resolved inside the session's workspace. `..`, an
   absolute path elsewhere, `~`, a URL, a device file, `.git` and a symlink that leads out are refused with a code and a
-  next step; nothing is read first.
+  next step before any content is read.
 - Outputs go under `outputs/charts/` (or the configured `outDir`), which is created if it is missing. A path outside the workspace is refused.
 - The only other file a method writes is `.charts/themes/<name>.json`, through `theme_save`.
 - A synced host theme lives in memory, per session, and is never written to disk.
@@ -33,10 +33,18 @@ non-read method over RPC needs a fresh permission ask or a host-signed action gr
 Every write is a plan and a commit. The `plan_*` methods are reads: they resolve inputs, assert the `read` rules the
 inputs need, and answer the files and changes the commit will apply without writing; the capture is held in memory, not
 in the workspace. A commit takes only the `planId` its plan answered, asserts `edit` on the planned paths, and publishes
-exactly those bytes. A plan expires after fifteen minutes and commits once; a stale or reused id is `PLAN_INVALID` or
-`PLAN_USED`. `theme_save`, `theme_sync` and `theme_clear` are writes and set `effect: "ask"`. Over RPC they therefore
-prompt; a host without a way to ask leaves the server on its configured theme. Nothing is written before a call is
-allowed.
+exactly those bytes. A plan expires after fifteen minutes; an unknown, expired or wrong-method id is `PLAN_INVALID`, and
+an in-flight or failed-after-start id is `PLAN_USED`. A completed commit replayed with the same `planId` returns its
+first result without running the handler or writing again. `theme_save`, `theme_sync` and `theme_clear` are writes and
+set `effect: "ask"`. Over RPC they therefore prompt; a host without a way to ask leaves the server on its configured
+theme. Nothing is written before a call is allowed.
+
+`register` keeps each preview and its result in `opencode/plugin-data/charts/execution.sqlite` in the person's data
+folder (`$XDG_DATA_HOME`, otherwise `~/.local/share`), readable only by that person's account. It holds the whole
+preview, with whatever the question shortens, and no sign-in token or key. A plan can be committed for 15 minutes. After
+a restart, a plan that writes files must be made again, because its output bytes are held in memory only; an uncommitted
+preview is deleted at the next preview after its 15 minutes, but a restart or a late commit attempt can keep it for
+seven more days, a finished one goes after seven days, and one whose outcome is unknown stays so nothing runs twice.
 
 ## Redaction and status
 

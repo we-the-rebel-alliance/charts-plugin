@@ -4,7 +4,7 @@ Charts is an OpenCode plugin. It has no provider, no account and no credentials,
 
 ## Requirements
 
-- OpenCode `>=2.5.1 <2.7.0`, tested on 2.6.4. Outside the range the plugin refuses to start with `HOST_UNTESTED`.
+- OpenCode `2.6.7` is the supported target. Other versions start and report untested status; only a missing required host API is refused, naming it. The manifest's `tested` list is empty.
 - A workspace with the data files a call names. Charts reads them and writes its output inside the same workspace.
 
 ## Install
@@ -12,7 +12,7 @@ Charts is an OpenCode plugin. It has no provider, no account and no credentials,
 Install from a release tag:
 
 ```sh
-opencode plugin add github:we-the-rebel-alliance/charts-plugin#v0.0.13
+opencode plugin add github:we-the-rebel-alliance/charts-plugin#v0.0.0-beta
 ```
 
 The package is `@we-the-rebel-alliance/charts-plugin`. It exports the server entry and the terminal UI, and it has no
@@ -25,7 +25,7 @@ Options are read from the plugin's entry in `opencode.json(c)`:
 ```json
 {
   "plugins": [
-    ["github:we-the-rebel-alliance/charts-plugin#v0.0.13", { "theme": "light", "outDir": "outputs/charts" }]
+    ["github:we-the-rebel-alliance/charts-plugin#v0.0.0-beta", { "theme": "light", "outDir": "outputs/charts" }]
   ]
 }
 ```
@@ -59,5 +59,6 @@ An agent's own rules still narrow the plugin's level, and a per-tool rule wins f
 
 ## Update
 
-Install a newer release tag with the same command, naming the new tag. The plugin keeps no state outside the
-workspace, so an update changes nothing in the files a chart wrote.
+Install a newer release tag with the same command, naming the new tag. An update changes nothing in the files a chart
+wrote; previews and results are kept in a local SQLite file under the person's data folder (see
+[Security](../reference/security.md)).

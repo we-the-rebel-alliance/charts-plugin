@@ -16,6 +16,7 @@ import { join, resolve } from "node:path"
 import { pathToFileURL } from "node:url"
 import { chromium, type Browser, type Page } from "playwright-core"
 import { contentSecurityPolicy } from "../../src/html.ts"
+import { trustedHost } from "../support/trusted-host.ts"
 
 export const ROOT = resolve(import.meta.dir, "..", "..")
 const INSTALL = "npx playwright-core install --only-shell chromium (on Linux add --with-deps)"
@@ -28,12 +29,13 @@ export interface Plugin { dir: string; call: (name: string, input: unknown) => P
 export async function startPlugin(root = ROOT): Promise<Plugin & { asserts: { action: string; resources: string[] }[] }> {
   if (!existsSync(join(root, "dist", "index.js"))) throw new Error("dist/index.js is missing. Run npm run bundle first (npm run check builds before this stage).")
   const dir = mkdtempSync(join(tmpdir(), "charts-browser-"))
-  const plugin = (await import(join(root, "dist", "index.js"))).default
+  const host = trustedHost("browser-consumer")
+  const plugin = (await import(join(root, "dist", "index.js"))).createPlugin(host.registration)
   const tools = new Map<string, { execute: (input: unknown, ctx: unknown) => Promise<ToolResult> }>()
   const asserts: { action: string; resources: string[] }[] = []
   const agents = [{ id: "build", permissions: [{ action: "*", resource: "*", effect: "allow" }] }]
   const cleanup = await plugin.setup({
-    app: { version: "2.6.4" },
+    app: { version: "2.6.7" },
     options: { theme: "light" },
     location: { directory: dir, project: { directory: dir } },
     agent: {
@@ -42,6 +44,7 @@ export async function startPlugin(root = ROOT): Promise<Plugin & { asserts: { ac
         return { dispose: async () => undefined }
       },
       list: async () => ({ data: agents }),
+      get: async () => ({ data: agents[0] }),
     },
     command: { transform: async (fn: (editor: unknown) => void) => { fn({ add: () => undefined }); return { dispose: async () => undefined } } },
     rpc: { register: async () => ({ dispose: async () => undefined, events: { emit: async () => undefined } }) },
@@ -51,7 +54,7 @@ export async function startPlugin(root = ROOT): Promise<Plugin & { asserts: { ac
       hook: async () => ({ dispose: async () => undefined }),
     },
     tool: {
-      transform: async (fn: (editor: unknown) => void) => { fn({ namespace: () => undefined, add: (t: { name: string }) => tools.set(t.name, t as never) }); return { dispose: async () => undefined } },
+      transform: async (fn: (editor: unknown) => void) => { fn({ namespace: () => undefined, add: (t: { name: string }) => tools.set(t.name, t as never), list: () => [], update: () => undefined }); return { dispose: async () => undefined } },
       list: async () => [...tools.keys()].map(name => ({ id: `charts_${name}` })),
     },
     skill: { transform: async (fn: (editor: unknown) => void) => { fn({ add: () => undefined }); return { dispose: async () => undefined } }, list: async () => ({ data: [] }) },
@@ -68,7 +71,7 @@ export async function startPlugin(root = ROOT): Promise<Plugin & { asserts: { ac
       if (typeof planId !== "string") throw new Error(`plan_${name} answered no planId: ${JSON.stringify(plan.output).slice(0, 300)}`)
       return tools.get(name)!.execute({ planId }, context)
     },
-    close: async () => { await cleanup?.(); rmSync(dir, { recursive: true, force: true }) },
+    close: async () => { await cleanup?.(); host.close(); rmSync(dir, { recursive: true, force: true }) },
   }
 }
 

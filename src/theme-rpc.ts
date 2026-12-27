@@ -68,15 +68,3 @@ export function applyHostTheme(
   const synced = store.sync(sessionID, { theme: resolved.tokens, mode: resolved.mode, revision: resolved.revision })
   return { ok: true, applied: true, revision: synced.revision, mode: synced.mode, themeName: hostThemeName(synced.theme) }
 }
-
-/** The theme a host syncs for a session, checked, stored and reported back. */
-export async function syncHostTheme(
-  store: HostThemeStore,
-  sources: ThemeSources,
-  sessionID: string,
-  input: { readonly theme?: HostThemeValue; readonly mode?: "light" | "dark"; readonly revision?: string },
-): Promise<{ ok: true; applied: true; revision: string; mode: "light" | "dark"; themeName: string }> {
-  const resolved = await resolveHostTheme(sources, input)
-  const synced = store.sync(sessionID, resolved)
-  return { ok: true, applied: true, revision: synced.revision, mode: synced.mode, themeName: hostThemeName(synced.theme) }
-}

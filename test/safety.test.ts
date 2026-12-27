@@ -94,7 +94,7 @@ describe("rendered output", () => {
     expect(r.svg).not.toMatch(/href="(?!#)/)
   })
   test("strings that look like URLs inside data rows are data, not references", async () => {
-    const r = await renderChart({ spec: { mark: "bar", encoding: { x: { field: "site", type: "nominal" }, y: { field: "visits", type: "quantitative", title: "Visits" } } }, data: { rows: [{ site: "https://a.example", visits: 3 }, { site: "https://b.example", visits: 5 }] }, formats: ["svg"] }, ws.env)
+    const r = await renderChart({ spec: { mark: "bar", encoding: { x: { field: "site", type: "nominal" }, y: { field: "visits", type: "quantitative", title: "Visits" } } }, data: { rows: [{ site: "https://a.example", visits: 3 }, { site: "https://b.example", visits: 5 }] }, formats: ["svg"], name: "urls" }, ws.env)
     expect(r.svg).toContain("https://a.example")
     writeFileSync(join(ws.dir, "ok.txt"), "")
   })

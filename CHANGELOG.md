@@ -1,9 +1,20 @@
 # Changelog
 
-**Pending changes**
+## 0.0.0-beta (2026-12-27)
 
-- Move `plugin-contract` to `v0.0.0-beta`, commit `06404083bb6a9f201e05c95410afefcbee0ca570`, and rebuild `dist/`,
-  `NOTICE`, `THIRD_PARTY_NOTICES.md` and `licenses/` from it.
+- **Contract:** moves to `plugin-contract` v0.0.0-beta.1, commit `db6f0b6c3d407022e0ec8527df9063589a33fc10`.
+
+`v0.0.0-beta` is a beta release for OpenCode 2.6.7.
+
+- **OpenCode baseline:** bumped from `2.6.6` to `2.6.7`. `tested` is empty; `@opencode/plugin` and `@opencode/sdk` are `2.6.7`.
+- **Manifest v2:** `capabilities.version` is 2 and the package version is `0.0.0-beta`. The host is exact OpenCode
+  `2.6.7`.
+- **Source classification:** `charts.state` is an explicit personal `file` snapshot with whole-source consent and no
+  scope filters. Every write still emits `changed`.
+- **Actions:** all nine local actions carry a title, description, `reversible: false` and the exclusive
+  `effects: ["local"]` list; previews write nothing and each plan commits once.
+- **Catalogue and skills:** the 79 chart types stay reconciled with the six engines, including the ECharts entries, and
+  the skills, generated docs, packaged exports and conformance fixture follow the v2 manifest.
 
 ## 0.0.13 (2026-12-20)
 

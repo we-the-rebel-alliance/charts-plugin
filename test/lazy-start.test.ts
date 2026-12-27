@@ -16,11 +16,12 @@ import { ROOT, workspace } from "./helpers.ts"
  */
 
 const ws = workspace()
-// Nine planning tools carry the writes' input shapes as plain data, and the YAML skill parser is bundled at start, so
-// the entry starts a little larger. It still evaluates no renderer, no engine and no chart schema. The budget carries a
-// little slack over the current start so that a small contract pin does not fail it; what it guards against is the
-// renderer leaking into start-up, which costs hundreds of kilobytes, not bytes.
-const START_BUDGET_BYTES = 800 * 1024
+// Nine planning tools carry the writes' input shapes as plain data, the contract register carries its execution
+// journal, and the YAML skill parser is bundled at start, so the entry starts a little larger. It still evaluates no
+// renderer, no engine and no chart schema. The budget carries a little slack over the current start so that a small
+// contract pin does not fail it; what it guards against is the renderer leaking into start-up, which costs hundreds of
+// kilobytes, not bytes.
+const START_BUDGET_BYTES = 960 * 1024
 
 interface Probe {
   atStart: string[]
@@ -38,7 +39,9 @@ interface Probe {
 
 // The probe runs in its own process: the unit suites share one module registry, which other files fill with dist/.
 const PROBE = `
-import { readFileSync } from "node:fs"
+import { mkdtempSync, readFileSync } from "node:fs"
+import { join } from "node:path"
+import { pathToFileURL } from "node:url"
 const [root, ws] = process.argv.slice(2)
 const dist = root + "/dist/"
 const loads = []
@@ -48,18 +51,26 @@ Bun.plugin({ name: "load-spy", setup(build) {
     return { contents: readFileSync(args.path, "utf8"), loader: "js" }
   })
 } })
-const plugin = (await import(dist + "index.js")).default
+const kit = pathToFileURL(root + "/node_modules/@we-the-rebel-alliance/plugin-contract/dist/").href
+const { createHostExecution, openExecutionJournal } = await import(kit + "execution.js")
+const { createHostRegistration } = await import(kit + "register.js")
+const hostDir = mkdtempSync(join(ws, "lazy-host-"))
+const journal = openExecutionJournal({ path: join(hostDir, "execution.sqlite") })
+const expiresAt = Date.now() + 86400000
+const execution = createHostExecution({ journal, authorize(request) { return { operationId: "op_charts_1", package: request.package, principal: { actor: { kind: "agent", id: "agt_test" } }, credential: "credential:test", policyVersion: "policy:test:1", authority: { policy: "test" }, authorityExpiresAt: expiresAt, targets: { target: "charts" } } } })
+const registration = createHostRegistration({ execution, authenticateInvocation(request) { return { sessionID: request.claimedSessionID, agent: "build", consumer: request.claimedConsumer ?? "lazy-consumer" } } })
+const plugin = (await import(dist + "index.js")).createPlugin(registration)
 const tools = new Map(), rpcs = new Map(), definitions = new Map()
 const agents = [{ id: "build", permissions: [{ action: "*", resource: "*", effect: "allow" }] }]
 const rpcContext = { signal: new AbortController().signal, error: (type, message, data) => ({ type, message, data }) }
 const ctx = {
-  app: { version: "2.6.4" }, options: {},
+  app: { version: "2.6.7" }, options: {},
   location: { directory: ws, project: { directory: ws } },
   agent: { transform: async (fn) => { fn({ list: () => agents, update: () => undefined }); return { dispose: async () => undefined } }, list: async () => ({ data: agents }), get: async () => ({ data: agents[0] }) },
   command: { transform: async (fn) => fn({ add: () => undefined }) },
   session: { synthetic: async () => undefined, get: async () => ({ id: "ses_1", agent: "build", permissions: [] }) },
   permission: { assert: async () => undefined, hook: async () => ({ dispose: async () => undefined }) },
-  tool: { transform: async (fn) => { fn({ namespace: () => undefined, add: (t) => tools.set(t.name, t) }); return { dispose: async () => undefined } }, list: async () => [...tools.keys()].map((name) => ({ id: "charts_" + name })) },
+  tool: { transform: async (fn) => { fn({ namespace: () => undefined, add: (t) => tools.set(t.name, t), list: () => [], update: () => undefined }); return { dispose: async () => undefined } }, list: async () => [...tools.keys()].map((name) => ({ id: "charts_" + name })) },
   skill: { transform: async (fn) => { fn({ add: () => undefined }); return { dispose: async () => undefined } }, list: async () => ({ data: [] }) },
   rpc: { register: async (definition, handlers) => { definitions.set(definition.id, definition); rpcs.set(definition.id, handlers); return { dispose: async () => undefined, events: { emit: async () => undefined } } } },
 }
@@ -79,6 +90,7 @@ const second = await run("catalogue", { id: "bar" })
 const invalid = await run("plan_render", { banana: 1 })
 const afterAll = [...loads]
 await cleanup()
+journal.close()
 console.log(JSON.stringify({ atStart, beforeCall, afterFirst, afterAll, tools: toolsSeen, rpcInputs, status, theme, first, second: { ok: second.ok }, invalid }))
 `
 

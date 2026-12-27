@@ -4,7 +4,7 @@ import { hostThemeName, type HostThemeStore } from "../themes/host.js"
 import { THEME_DIR } from "../constants.js"
 import type { ResolvedHostTheme } from "../theme-rpc.js"
 import type { PlanVault } from "./plan-vault.js"
-import type { HandlerCall, MethodHandler } from "./types.js"
+import type { HandlerCall, MethodDeclaration, MethodHandler } from "./types.js"
 
 /** A plan's preview is ordinary JSON; the contract publishes only the fields it names. */
 const PREVIEW = { type: "object", additionalProperties: true } as const
@@ -45,7 +45,9 @@ export function capturePlanHandler(method: string, write: MethodHandler, vault: 
       const session = vault.begin(env.workspace, method)
       const result = await write.run({ ...env, plan: session.sink }, raw, call)
       session.keep(result)
-      return { method, output: previewOf(method, result), changes: [...session.changes], stage: session.stage, trust: "untrusted" }
+      const preview = previewOf(method, result)
+      const output = session.targets.length > 0 && isRecord(preview) ? { ...preview, targets: session.targets } : preview
+      return { method, output, changes: [...session.changes], stage: session.stage, trust: "untrusted" }
     },
   }
 }
@@ -99,24 +101,34 @@ export function themePlanHandler(method: "theme_sync" | "theme_clear", input: Re
   }
 }
 
-/** A commit for an in-memory theme plan: it applies exactly what the preview resolved. */
-export function themeCommitHandler(method: "theme_sync" | "theme_clear", write: MethodHandler, description: string, store: HostThemeStore): MethodHandler {
+/** A commit for a theme sync plan: it applies exactly the tokens the preview resolved. */
+export function themeSyncCommitHandler(write: MethodDeclaration, store: HostThemeStore): MethodHandler {
   return {
-    description,
+    description: write.description,
     input: COMMIT_INPUT,
     output: write.output,
-    async run(env, _raw, call: HandlerCall) {
+    async run(_env, _raw, call: HandlerCall) {
       const plan = isRecord(call.plan) ? call.plan : {}
-      if (method === "theme_clear") {
-        if (!isRecord(plan.input)) throw new RegisterError(refusal("PLAN_INVALID", `${method} has no live plan.`, "Plan the write again, then commit the new planId."))
-        return write.run(env, plan.input, call)
-      }
       if (!isRecord(plan.resolved) || !isRecord(plan.resolved.tokens)) {
-        throw new RegisterError(refusal("PLAN_INVALID", `${method} has no resolved theme in its plan.`, "Plan the theme again, then commit the new planId."))
+        throw new RegisterError(refusal("PLAN_INVALID", "theme_sync has no resolved theme in its plan.", "Plan the theme again, then commit the new planId."))
       }
       const resolved = plan.resolved as unknown as ResolvedHostTheme
       const { applyHostTheme } = await import("../theme-rpc.js")
       return applyHostTheme(store, call.sessionID, resolved) as Json
+    },
+  }
+}
+
+/** A commit for a theme clear plan: it clears the session's synced theme and reports the plan's own answer. */
+export function themeClearCommitHandler(write: MethodHandler): MethodHandler {
+  return {
+    description: write.description,
+    input: COMMIT_INPUT,
+    output: write.output,
+    async run(env, _raw, call: HandlerCall) {
+      const plan = isRecord(call.plan) ? call.plan : {}
+      if (!isRecord(plan.input)) throw new RegisterError(refusal("PLAN_INVALID", "theme_clear has no live plan.", "Plan the write again, then commit the new planId."))
+      return write.run(env, plan.input, call)
     },
   }
 }

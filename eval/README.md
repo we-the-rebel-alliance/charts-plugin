@@ -24,7 +24,7 @@ deterministic suites.
 
 A natural-language request with a scripted call and the properties the result must have: the marks, the engine, the
 theme, formatting such as `€` and `%`, spec paths, no overlapping or clipped labels, and no warning the case did not
-allow. A case names one of the tools — `render`, `quick`, `table`, `diagram`, `board` or `update` — and grades what that
+allow. A case names one of the tools (`render`, `quick`, `table`, `diagram`, `board` or `update`) and grades what that
 tool wrote: a board's panels, poster and `.board.html`; a diagram's Unicode outline; a saved generation and the `.chart.json`
 in it; an update's new revision and the fields it reports changed. The `update` arm saves the case's document first, then
 patches it, exactly as an agent would. `--answers model.jsonl` grades a real model's calls against the same expectations.
@@ -33,7 +33,7 @@ patches it, exactly as an agent would. `--answers model.jsonl` grades a real mod
 
 Cases for `tools.charts.recommend`, graded **by constraints, not exact matches**: each names the chart types that must
 appear in the shortlist (at least one), the types that must not appear at all, and the single best answer when there
-is one. The must-not half is what stops a plausible but wrong chart from winning — a funnel for a share of a whole, a
+is one. The must-not half is what stops a plausible but wrong chart from winning: a funnel for a share of a whole, a
 pie with sixteen slices, a US map of countries.
 
 The gates:
@@ -49,8 +49,8 @@ The gates:
 `eval/baseline.json` is committed and reviewed in diffs. It records the catalogue size and the scoring version, so a
 change to either is a visible event: regenerate it only with `--update-baseline`, in the same change that moved them.
 
-The datasets are generated in `eval/recommend.cases.ts` from fixed arithmetic — no network, no random seed, no
-third-party data — so the public repository carries no dataset licence.
+The datasets are generated in `eval/recommend.cases.ts` from fixed arithmetic (no network, no random seed, no
+third-party data), so the public repository carries no dataset licence.
 
 ## The agent task corpus (opencode-evals)
 
@@ -66,7 +66,7 @@ from an `opencode-evals` checkout, with this repository built (`npm run bundle`)
 
 ```
 evals run --plugin charts --iteration <name> --model <provider>/<model> --auth <profile> \
-  --set corpus --trials 3 --arm <this checkout> --world worlds/charts --host 2.5.1
+  --set corpus --trials 3 --arm <this checkout> --world worlds/charts --host 2.6.7
 evals trace --iteration <name> --plugin charts && evals grade --iteration <name> --plugin charts
 ```
 

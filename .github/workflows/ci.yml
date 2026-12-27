@@ -39,10 +39,10 @@ jobs:
     with:
       runner: boxd-public
       install: true
-      opencode-version: "2.6.4"
+      opencode-version: "2.6.7"
 
   # The stages `scripts/check.mjs` runs beyond the reusable check: the recorded fixture, the browser, the evals, the
-  # host suite on the stock 2.5.1 binary, and the pack test. Each is its own stage, and this job stops at the first
+  # host suite on the stock 2.6.7 binary, and the pack test. Each is its own stage, and this job stops at the first
   # failure, as `npm run check` does.
   suites:
     name: suites
@@ -96,14 +96,14 @@ jobs:
           else
             npx --no-install playwright-core install --only-shell chromium
           fi
-      # The one stock binary the host stage spawns: the release `tested on` in the docs and in TESTED_HOSTS (src/status.ts).
-      - name: Stock OpenCode 2.6.4 binary
+      # The one stock binary the host stage spawns for the supported host (TESTED_HOST, exact 2.6.7); tested stays empty until it passes.
+      - name: Stock OpenCode 2.6.7 binary
         run: |
           platform="$(node -p 'process.platform')-$(node -p 'process.arch')"
-          dir="$RUNNER_TEMP/stock-2.6.4"
+          dir="$RUNNER_TEMP/stock-2.6.7"
           mkdir -p "$dir"
-          (cd "$dir" && npm init -y >/dev/null && npm install "@opencode/cli@2.6.4" "@opencode/cli-$platform@2.6.4" --omit=optional --ignore-scripts --no-audit --no-fund)
-          echo "OPENCODE_BIN_2_6_4=$dir/node_modules/@opencode/cli-$platform/bin/opencode" >> "$GITHUB_ENV"
+          (cd "$dir" && npm init -y >/dev/null && npm install "@opencode/cli@2.6.7" "@opencode/cli-$platform@2.6.7" --omit=optional --ignore-scripts --no-audit --no-fund)
+          echo "OPENCODE_BIN_2_6_7=$dir/node_modules/@opencode/cli-$platform/bin/opencode" >> "$GITHUB_ENV"
       - name: The suites the reusable check does not run
         run: node scripts/check.mjs record browser evals host pack
 

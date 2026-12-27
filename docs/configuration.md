@@ -6,7 +6,7 @@ The plugin's options are read from its entry in `opencode.json(c)`.
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `access` | `all` \| `ask-changes` \| `read-only` | `"all"` | How much the plugin's methods may do. |
-| `allowUntestedHost` | boolean | `false` | Start outside the tested OpenCode range. |
+| `allowUntestedHost` | boolean | `false` | Ignored. The beta targets OpenCode 2.6.7; untested releases start and report untested status. |
 | `theme` | string | `"light"` | The theme every chart uses when a call names none. |
 | `locale` | string | `"en-US"` | The locale numbers and dates are formatted in. |
 | `outDir` | string | `"outputs/charts"` | The workspace folder files are written under. |
@@ -20,17 +20,17 @@ A light default theme and a workspace folder:
 ```json
 {
   "plugins": [
-    ["github:we-the-rebel-alliance/charts-plugin#v0.0.13", { "theme": "light", "outDir": "charts" }]
+    ["github:we-the-rebel-alliance/charts-plugin#v0.0.0-beta", { "theme": "light", "outDir": "charts" }]
   ]
 }
 ```
 
-Ask before any chart is written, and never write a saved theme:
+Ask before any write:
 
 ```json
 {
   "plugins": [
-    ["github:we-the-rebel-alliance/charts-plugin#v0.0.13", { "access": "ask-changes" }]
+    ["github:we-the-rebel-alliance/charts-plugin#v0.0.0-beta", { "access": "ask-changes" }]
   ]
 }
 ```
@@ -41,7 +41,7 @@ A named theme from configuration, used with `theme: "acme"`:
 {
   "plugins": [
     [
-      "github:we-the-rebel-alliance/charts-plugin#v0.0.13",
+      "github:we-the-rebel-alliance/charts-plugin#v0.0.0-beta",
       { "themes": { "acme": { "extends": "light", "colors": { "highlight": "#0b5fff" } } } }
     ]
   ]

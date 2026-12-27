@@ -36,6 +36,8 @@ describe("the registry", () => {
       expect(["read", "write"]).toContain(descriptor.class)
       expect(descriptor.readOnly).toBe(descriptor.class === "read")
       expect(descriptor.description.length).toBeGreaterThan(40)
+      expect(descriptor.description.length).toBeLessThanOrEqual(300)
+      expect(descriptor.description.includes("\n")).toBe(false)
       expect(descriptor.description.split(" ").length).toBeLessThan(140)
     }
   })
@@ -105,9 +107,9 @@ describe("the registry", () => {
   test("the installed manifest is the package's capabilities, under one wire version", () => {
     const pkgFull = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as { capabilities: typeof installed }
     expect(installed).toEqual(pkgFull.capabilities)
-    expect(installed.version).toBe(1)
-    // The release line is 0.0.x: the version only moves by +0.0.1 per release, so it is checked as a shape.
-    expect(pkg.version).toMatch(/^0\.0\.\d+$/)
+    expect(installed.version).toBe(2)
+    // The beta release line is 0.0.N-beta: the version only moves by +0.0.1 per release, so it is checked as a shape.
+    expect(pkg.version).toMatch(/^0\.0\.\d+-beta$/)
   })
 })
 

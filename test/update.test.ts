@@ -163,7 +163,8 @@ describe("charts_update: a presentation change as a new revision", () => {
     const t = setup()
     await t.call("theme_save", { name: "acme", theme: { extends: "light", colors: { categorical: ["#1f4e79", "#c55a11"] } } })
     const { path, revision, made } = await create(t, { ...DOC, appearance: { theme: "acme" } })
-    await t.call("theme_save", { name: "acme", theme: { extends: "light", colors: { categorical: ["#2e7d32", "#6a1b9a"] } } })
+    // A saved theme edited on disk after creation is adopted only when a later update names it again.
+    t.write(".charts/themes/acme.json", JSON.stringify({ name: "acme", extends: "light", colors: { categorical: ["#2e7d32", "#6a1b9a"] } }, null, 2) + "\n")
     const kept = await t.call("update", { documentPath: path, expectedRevision: revision, patch: { layout: { target: "report" } } })
     // A layout patch moves the profile's typography, so the token hash moves with it; the theme row and the colour
     // still drawn below are what prove the saved edit was not adopted.

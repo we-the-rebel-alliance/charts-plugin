@@ -267,7 +267,7 @@ function drawTable(pen: Pen, x: number, y: number, width: number, height: number
       const left = x + i * columnWidth
       const value = formatCell(row[column.field], column.format, pen.locale)
       const mono = /^-?[\d.,%$€£¥–]+$/.test(value)
-      parts.push(text(pen, column.align === "right" ? left + columnWidth - 4 : left + 4, top + 16, fit(pen, value, columnWidth - 8, 11, mono ? 400 : 400), { size: 11, weight: 400, fill: c.text, ...(mono ? { family: pen.theme.font.mono } : {}), ...(column.align === "right" ? { anchor: "end" as const } : {}) }))
+      parts.push(text(pen, column.align === "right" ? left + columnWidth - 4 : left + 4, top + 16, fit(pen, value, columnWidth - 8, 11, 400), { size: 11, weight: 400, fill: c.text, ...(mono ? { family: pen.theme.font.mono } : {}), ...(column.align === "right" ? { anchor: "end" as const } : {}) }))
     })
   })
   if (rows.length > shown.length) parts.push(text(pen, x + width, y + headHeight + shown.length * rowHeight + 14, `${rows.length - shown.length} more`, { size: 10, fill: c.muted, anchor: "end" }))
@@ -743,7 +743,7 @@ export async function renderBoard(input: unknown, env: Environment, write = true
     env.probe?.("png")
     const scale = options.scale ?? 2
     const png = await svgToPng(env.packageRoot, svg, fonts, scale, fonts.has(theme.font.family) ? theme.font.family : "Inter")
-    artifacts.push({ kind: "png", file: scale === 1 ? `${name}.png` : `${name}.png`, bytes: png.png })
+    artifacts.push({ kind: "png", file: `${name}.png`, bytes: png.png })
 
     env.probe?.("html")
     const panels: PanelConfig[] = []

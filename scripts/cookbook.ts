@@ -81,11 +81,11 @@ function recipeSection(): string {
     const options = Object.entries(c.options).map(([k, v]) => {
       const o = v as { values?: readonly string[]; default?: unknown; min?: number; max?: number; required?: boolean; maxLength?: number }
       if (o.values) return `\`${k}\` ${o.values.map(x => `\`${x}\``).join(" / ")}${o.required ? " (required)" : ""}${o.default !== undefined ? ` (default ${o.default})` : ""}`
-      if (o.min !== undefined) return `\`${k}\` ${o.min}–${o.max} (default ${o.default})`
+      if (o.min !== undefined) return `\`${k}\` ${o.min} to ${o.max} (default ${o.default})`
       return `\`${k}\``
     })
     const presets = Object.entries(c.interactions).filter(([k, v]) => k !== "tooltip" && v.length > 1).map(([k, v]) => `${k} ${v.slice(1).join(", ")}`)
-    return `### ${c.name} — recipe \`${c.id}\`
+    return `### ${c.name} (recipe \`${c.id}\`)
 
 ${c.summary} ${c.dataRequirements}
 
@@ -101,7 +101,7 @@ ${JSON.stringify(shown)}
   })
   return `## Typed recipe documents (recommended for the 14 standard types)
 
-Pass \`{"document": …}\` to \`tools.charts.quick\`. Unknown fields fail with their JSON path; repeated groups need \`options.aggregate\` (default \`none\` refuses with \`AGGREGATION_REQUIRED\`); \`count\` counts rows and takes no measure. The result names the saved \`<name>.chart.json\` and its \`revision\`: change its theme, size, title or interactions with \`tools.charts.update\` (\`{"documentPath": "…", "expectedRevision": "sha256:…", "patch": {…}}\`), never by editing the spec or redrawing from CSV.
+Plan with \`tools.charts.plan_quick {"document": …}\`, inspect its \`output.files\`, \`output.targets\` and \`changes\`, then commit with \`tools.charts.quick {"planId": …}\`. Unknown fields fail with their JSON path; repeated groups need \`options.aggregate\` (default \`none\` refuses with \`AGGREGATION_REQUIRED\`); \`count\` counts rows and takes no measure. The result names the saved \`<name>.chart.json\` and its \`revision\`: change its theme, size, title or interactions by planning with \`tools.charts.plan_update\` (\`{"documentPath": "…", "expectedRevision": "sha256:…", "patch": {…}}\`) and committing with \`tools.charts.update {"planId": …}\`, never by editing the spec or redrawing from CSV. A completed commit that is replayed with the same planId returns its first result without running again; make a new plan only after confirming the earlier write did not happen.
 
 ${entries.join("\n\n")}`
 }
@@ -132,7 +132,7 @@ export function cookbook(): string {
   const body = families.map(f => {
     const entries = CATALOGUE.filter(c => c.family === f).map(c => {
       if (isRecipeId(c.id)) {
-        return `### ${c.name} — \`${c.id}\` (${c.engine}, recipe)\n\n${c.when}${c.avoid ? ` **Avoid:** ${c.avoid}` : ""}\n\nPrefer the typed \`${c.id}\` recipe document above via \`tools.charts.quick {"document": …}\`; call \`tools.charts.catalogue {"id": "${c.id}"}\` when you need the raw Vega-Lite spec.`
+        return `### ${c.name} (\`${c.id}\`, ${c.engine}, recipe)\n\n${c.when}${c.avoid ? ` **Avoid:** ${c.avoid}` : ""}\n\nPrefer the typed \`${c.id}\` recipe document above; call \`tools.charts.catalogue {"id": "${c.id}"}\` when you need the raw Vega-Lite spec.`
       }
       const call = exampleCall(c)
       const rawSpec = { ...call.spec } as Record<string, unknown>
@@ -142,24 +142,28 @@ export function cookbook(): string {
 
       if (c.engine === "table") {
         const tableCall = { data: { rows: sampleRows ?? [] }, ...rawSpec, formats: ["svg", "png", "html"] }
-        return `### ${c.name} — \`${c.id}\` (\`tools.charts.table\`)\n\n${c.when}${c.avoid ? ` **Avoid:** ${c.avoid}` : ""}\n\nPass directly to \`tools.charts.table\` (rows shown: ${sampleRows?.length ?? 0} of ${rows?.length ?? 0}; \`tools.charts.catalogue {"id": "${c.id}"}\` has every row):\n\n\`\`\`json\n${JSON.stringify(tableCall)}\n\`\`\``
+        return `### ${c.name} (\`${c.id}\`, \`tools.charts.table\`)\n\n${c.when}${c.avoid ? ` **Avoid:** ${c.avoid}` : ""}\n\nRows shown: ${sampleRows?.length ?? 0} of ${rows?.length ?? 0}; \`tools.charts.catalogue {"id": "${c.id}"}\` has every row.\n\n\`\`\`json\n${JSON.stringify(tableCall)}\n\`\`\``
       }
       if (c.engine === "diagram") {
-        return `### ${c.name} — \`${c.id}\` (\`tools.charts.diagram\`)\n\n${c.when}${c.avoid ? ` **Avoid:** ${c.avoid}` : ""}\n\nPass directly to \`tools.charts.diagram\` (returns SVG, PNG and Unicode \`ascii\`):\n\n\`\`\`json\n${JSON.stringify(rawSpec)}\n\`\`\``
+        return `### ${c.name} (\`${c.id}\`, \`tools.charts.diagram\`)\n\n${c.when}${c.avoid ? ` **Avoid:** ${c.avoid}` : ""}\n\nReturns SVG, PNG, the resolved spec and a Unicode \`ascii\` outline when it finishes.\n\n\`\`\`json\n${JSON.stringify(rawSpec)}\n\`\`\``
       }
 
       const recipeHint = PLOT_RECIPE_HINTS[c.id]
       const shownSpec = recipeHint ?? trimSpecForDisplay(rawSpec)
       const sample = sampleRows ? `Row shape (${sampleRows.length} of ${rows!.length} rows): \`${JSON.stringify(sampleRows)}\`\n\n` : ""
       const size = call.width !== undefined || call.height !== undefined ? `Tested at ${[call.width !== undefined ? `width ${call.width}` : "", call.height !== undefined ? `height ${call.height}` : ""].filter(Boolean).join(", ")}. ` : ""
-      const note = recipeHint ? `Compact \`plotRecipe\` form for \`tools.charts.render {"spec": …, "data": {"rows": …}}\` (\`tools.charts.catalogue {"id": "${c.id}"}\` also returns the expanded mark geometry).\n\n` : size ? `${size}\`tools.charts.catalogue {"id": "${c.id}"}\` returns the full tested call.\n\n` : ""
-      return `### ${c.name} — \`${c.id}\` (${c.engine})\n\n${c.when}${c.avoid ? ` **Avoid:** ${c.avoid}` : ""}\n\n${sample}${note}\`\`\`json\n${JSON.stringify(shownSpec)}\n\`\`\``
+      const note = recipeHint
+        ? `Compact \`plotRecipe\` form. \`tools.charts.catalogue {"id": "${c.id}"}\` also returns the expanded mark geometry.\n\n`
+        : size
+          ? `${size}\`tools.charts.catalogue {"id": "${c.id}"}\` returns the full tested call.\n\n`
+          : `\`tools.charts.catalogue {"id": "${c.id}"}\` returns the full tested call.\n\n`
+      return `### ${c.name} (\`${c.id}\`, ${c.engine})\n\n${c.when}${c.avoid ? ` **Avoid:** ${c.avoid}` : ""}\n\n${sample}${note}\`\`\`json\n${JSON.stringify(shownSpec)}\n\`\`\``
     })
     return `## ${f}\n\n${entries.join("\n\n")}`
   })
   const boardSection = `## dashboards (\`tools.charts.board\`)
 
-Multi-panel cross-filtered dashboards use \`tools.charts.board\` with a \`BoardDocumentV1\` (\`version: 1\`, \`title\`, \`datasets\`, optional \`filters\`/\`kpis\`/\`tabs\`, and \`panels\`). Always writes four files: \`<name>.svg\`, \`<name>.png\` (2x poster), \`<name>.board.html\` (self-contained UI SDK cross-filtering page), and \`<name>.board.json\`.
+Multi-panel cross-filtered dashboards plan with \`tools.charts.plan_board\` and a \`BoardDocumentV1\` (\`version: 1\`, \`title\`, \`datasets\`, optional \`filters\`/\`kpis\`/\`tabs\`, and \`panels\`), then commit with \`tools.charts.board {"planId": …}\`. Always writes four files: \`<name>.svg\`, \`<name>.png\` (2x poster), \`<name>.board.html\` (self-contained UI SDK cross-filtering page), and \`<name>.board.json\`.
 
 \`\`\`json
 ${JSON.stringify(BOARD_COOKBOOK_EXAMPLE)}
@@ -167,12 +171,12 @@ ${JSON.stringify(BOARD_COOKBOOK_EXAMPLE)}
 
   return `---
 name: charts-cookbook
-description: Tested examples for every chart, table, diagram and dashboard the charts tools draw (recipe documents, engine specs, board documents), grouped by purpose. Read before writing a chart document, board or spec by hand.
+description: Tested examples for every chart, table, diagram and dashboard the charts tools draw, grouped by purpose. Load after the charts skill before writing a chart document, board or spec by hand.
 ---
 
 # Charts cookbook
 
-Generated from the plugin's own catalogue and recipe registry. For the 14 standard types, use a typed recipe document through \`tools.charts.quick {"document": …}\` (first section). Tables use \`tools.charts.table\`, diagrams use \`tools.charts.diagram\`, multi-panel dashboards use \`tools.charts.board\` (last section), and the remaining catalogue types use \`tools.charts.render {"spec": …, "data": …}\`. Rows shown are a two-row shape example; \`tools.charts.catalogue {"id": "…"}\` returns the full tested call with every row. Colours written \`"theme:…"\` (\`"theme:positive"\`, \`"theme:categorical.0"\`) follow the active theme.
+Generated from the plugin's own catalogue and recipe registry. Every write is a plan and a commit: preview with the \`plan_*\` method, inspect \`output.files\`, \`output.targets\` and \`changes\`, then call the write method with its \`{ planId }\`. For the 14 standard types, plan a typed recipe document with \`tools.charts.plan_quick {"document": …}\` then commit with \`tools.charts.quick {"planId": …}\` (first section). Tables plan with \`tools.charts.plan_table\` then commit with \`tools.charts.table {"planId": …}\`; diagrams plan with \`tools.charts.plan_diagram\` then commit with \`tools.charts.diagram {"planId": …}\`; multi-panel dashboards plan with \`tools.charts.plan_board\` then commit with \`tools.charts.board {"planId": …}\` (last section); the remaining catalogue types plan with \`tools.charts.plan_render {"spec": …, "data": …}\` then commit with \`tools.charts.render {"planId": …}\`. A completed commit replayed with the same planId returns its first result without writing again; make a new plan only after confirming the earlier write did not happen. Flat files and saved themes never overwrite differing existing bytes; they reuse identical bytes and refuse a conflict. Rows shown are a two-row shape example; \`tools.charts.catalogue {"id": "…"}\` returns the full tested call with every row. Colours written \`"theme:…"\` (\`"theme:positive"\`, \`"theme:categorical.0"\`) follow the active theme.
 
 ${recipeSection()}
 

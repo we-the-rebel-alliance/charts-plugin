@@ -30,7 +30,7 @@ function optionsSchema(o: OptionSupport): z.ZodType {
   if (o.xSort) shape.xSort = z.enum(o.xSort as [string, ...string[]]).optional().describe("Order of x. Default ascending for temporal and quantitative x, input for ordinal x.")
   if (o.rowSort) shape.rowSort = z.enum(o.rowSort as [string, ...string[]]).optional().describe("Order of the rows. Default input.")
   if (o.columnSort) shape.columnSort = z.enum(o.columnSort as [string, ...string[]]).optional().describe("Order of the columns. Default input.")
-  if (o.bins) shape.bins = z.number().int().min(o.bins.min).max(o.bins.max).optional().describe(`The most bins to use, ${o.bins.min}–${o.bins.max}. Default ${o.bins.default}.`)
+  if (o.bins) shape.bins = z.number().int().min(o.bins.min).max(o.bins.max).optional().describe(`The most bins to use, ${o.bins.min} to ${o.bins.max}. Default ${o.bins.default}.`)
   if (o.axisTitles) {
     shape.xTitle = z.string().max(AXIS_TITLE_MAX).optional().describe("Title of the horizontal axis, whatever field is on it.")
     shape.yTitle = z.string().max(AXIS_TITLE_MAX).optional().describe("Title of the vertical axis, with its unit, such as \"Revenue (€k)\".")

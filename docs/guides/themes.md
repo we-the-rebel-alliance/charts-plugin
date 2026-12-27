@@ -31,7 +31,8 @@ variants, without writing a file.
 
 ## Custom themes
 
-Save a theme in the workspace with `tools.charts.theme_save`:
+Save a theme in the workspace by planning with `tools.charts.plan_theme_save`, inspecting the preview and its exact
+target and observed old bytes, then committing with `tools.charts.theme_save {"planId": …}`:
 
 ```json
 {
@@ -42,6 +43,8 @@ Save a theme in the workspace with `tools.charts.theme_save`:
 
 The theme is written to `.charts/themes/acme-brand.json`, and every later call can use `theme: "acme-brand"`. The tokens
 and their contrast are checked first; a missing or unreadable pair is refused with its code before anything is written.
+An existing theme file with differing bytes is refused rather than overwritten; identical bytes are reused. Remove or
+rename the old theme file, or choose another name, then plan again.
 
 The name is held to one rule everywhere: lowercase letters, digits and dashes, starting with a letter or digit, at most
 48 characters (`^[a-z0-9][a-z0-9-]{0,47}$`). The declared input schema carries the rule, so a name such as `Acme Brand`
@@ -53,7 +56,7 @@ A theme can also come from the plugin's options, in `opencode.json(c)`:
 ```json
 {
   "plugins": [
-    ["github:we-the-rebel-alliance/charts-plugin#v0.0.13", { "themes": { "acme": { "extends": "light", "colors": { "highlight": "#0B5FFF" } } } }]
+    ["github:we-the-rebel-alliance/charts-plugin#v0.0.0-beta", { "themes": { "acme": { "extends": "light", "colors": { "highlight": "#0B5FFF" } } } }]
   ]
 }
 ```

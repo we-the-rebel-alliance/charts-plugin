@@ -30,3 +30,6 @@ export interface MethodHandler {
   readonly output: Record<string, unknown>
   run: MethodRun
 }
+
+/** A handler's description and answer schema, for a method whose commit is handled elsewhere. */
+export type MethodDeclaration = Pick<MethodHandler, "description" | "output">

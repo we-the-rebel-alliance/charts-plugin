@@ -70,7 +70,7 @@ A warning does not stop a call. An error stops it before anything is written.
 | `THEME_NOT_FOUND` | No built-in, saved or configured theme has that name. |
 | `THEME_INVALID` | A theme token is missing or outside its type. |
 | `THEME_CYCLE` | A theme extends itself, directly or through another theme. |
-| `THEME_NAME_INVALID`, `THEME_NAME_TAKEN` | A saved theme's name is not lowercase and hyphenated, or it is already taken. |
+| `THEME_NAME_INVALID`, `THEME_NAME_TAKEN` | A saved theme's name is not lowercase and hyphenated, or it matches a built-in theme. |
 | `LOW_CONTRAST` | A text, label or series colour does not stand off its ground. |
 | `FONT_INVALID`, `FONT_TOO_LARGE` | A custom font file is unreadable or over the size limit. |
 | `FONT_NOT_BUNDLED`, `FONT_GLYPH_MISSING` | A family is not bundled, or a glyph the text needs is missing. |
@@ -92,4 +92,4 @@ A warning does not stop a call. An error stops it before anything is written.
 | `SIZE_INVALID`, `SIZE_OVERRIDE_IGNORED` | The size is outside its range, or an explicit size overrides a profile. |
 | `CURRENCY_UNKNOWN`, `LOCALE_UNKNOWN` | The currency or locale is not one the build carries. |
 | `VEGA_LITE_WARNING`, `VEGA_WARNING` | The engine reported a warning that Charts passes on. |
-| `STATUS_UNAVAILABLE` | Status could not read the host's agent rules. |
+| `STATUS_UNAVAILABLE` | The status dialogue could not reach the plugin or read its status. |

@@ -34,7 +34,7 @@ src/renderer.ts         the lazy entry: engines, table, diagram, themes, catalog
   src/browser/          the runtimes inlined into interactive HTML and boards
 ```
 
-`src/index.ts` does four things: refuse an untested host, build the handler table, call `register` once, and register
+`src/index.ts` does four things: check the required host APIs and report untested host status, build the handler table, call `register` once, and register
 the two skills. The contract's `register` owns the access rules, the tools, the one RPC registration and the bus; no
 code in this package calls `ctx.tool.transform`, `ctx.rpc.register` or `ctx.agent.transform` itself.
 
@@ -49,11 +49,10 @@ that leads out are refused with their own code.
 
 An engine start evaluates `src/index.ts` and the handlers. `src/renderer-load.ts` imports `./renderer.js` on the first
 call that needs an engine, and the build makes that a second entry (`dist/renderer.js`) with its own chunks. The build
-fails if `dist/index.js` imports it statically. The handlers' input schemas are plain JSON in `src/tool-table.ts`; in
-the bundle the build compiles the registry's table into that module's place, so a start reads no chart schema.
-
-The renderer loads zod and the chart schemas with the engines; the contract's `register` uses zod for its own input and
-answer validation at setup, which is part of the contract, not the chart renderer.
+fails if `dist/index.js` imports it statically. The renderer loads zod and the chart schemas with the engines; the
+contract's `register` uses zod for its own input and answer validation at setup, which is part of the contract, not the
+chart renderer. The handlers' input schemas are plain JSON in `src/tool-table-source.ts`; in the bundle the build
+compiles the registry's table into that module's place, so a start reads no chart schema.
 
 ## What is cached
 
@@ -66,7 +65,7 @@ answer validation at setup, which is part of the contract, not the chart rendere
 
 ## OpenCode APIs used
 
-- `Plugin.define` and `setup` from `@opencode/plugin` 2.6.4.
+- `Plugin.define` and `setup` from `@opencode/plugin` 2.6.7.
 - `register`, `assertHost`, `statusAnswer`, `NO_ACCOUNTS`, `STATUS_SCHEMA`, `rulesFor`/`applyAccess` (through
   `register`) from `@we-the-rebel-alliance/plugin-contract`.
 - `ctx.skill.transform`, for the two skills only.

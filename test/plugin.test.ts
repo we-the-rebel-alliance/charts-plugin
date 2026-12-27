@@ -39,7 +39,7 @@ function handlers(asserts: { action: string; resources: string[] }[] = []) {
   return createHandlers({
     manifest,
     version,
-    hostVersion: "2.6.4",
+    hostVersion: "2.6.7",
     packageRoot,
     workspace: { directory: ws.dir, projectDirectory: ws.dir },
     options: options({ theme: "light" }),
@@ -58,6 +58,14 @@ describe("the handler table", () => {
     for (const [name, handler] of Object.entries(handlers())) {
       expect({ name, input: handler.input.type }).toEqual({ name, input: "object" })
       expect({ name, output: handler.output.type }).toEqual({ name, output: "object" })
+    }
+  })
+
+  test("describes every method in one line of at most 300 characters", () => {
+    for (const [name, handler] of Object.entries(handlers())) {
+      expect({ name, singleLine: !handler.description.includes("\n") }).toEqual({ name, singleLine: true })
+      expect({ name, withinLimit: handler.description.length <= 300 }).toEqual({ name, withinLimit: true })
+      expect({ name, notEmpty: handler.description.trim().length > 40 }).toEqual({ name, notEmpty: true })
     }
   })
 
@@ -105,13 +113,13 @@ describe("the status answer", () => {
     expect(status).toEqual({
       name: "charts",
       version,
-      host: { version: "2.6.4", range: ">=2.5.1 <2.7.0", tested: ["2.6.4"] },
+      host: { version: "2.6.7", range: "2.6.7", tested: [], note: "OpenCode 2.6.7 is the supported target for charts, and has not been recorded as tested yet." },
       state: "ready",
       accounts: [],
       unguardedAgents: ["reviewer"],
       nextStep: null,
     })
-    expect(status).toEqual(statusAnswer({ manifest, version, hostVersion: "2.6.4", accounts: [], unguardedAgents: { ok: true, agents: ["reviewer"] } }) as unknown as Record<string, unknown>)
+    expect(status).toEqual(statusAnswer({ manifest, version, hostVersion: "2.6.7", accounts: [], unguardedAgents: { ok: true, agents: ["reviewer"] } }) as unknown as Record<string, unknown>)
   })
 
   test("an unreadable agent list is unknown, never zero: error, with one redacted next step", async () => {
