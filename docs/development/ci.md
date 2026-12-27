@@ -23,7 +23,7 @@ every job cannot pass while a job it needs has failed. A called workflow's check
 calling job is `plugin` and not `ci`.
 
 Actions are pinned by commit. The reusable plugin and repository workflows are called at `master`; the release workflow
-is pinned to the reviewed commit `df619fa03ec7fcd69cf0c415170edc204c6418b9`. `actionlint` checks every workflow against
+is pinned to the reviewed commit `676c58ee37ae4d3661ffca68150f37bfe84adabc`. `actionlint` checks every workflow against
 the organisation's runner labels.
 
 The workflow sets `NODE_EXTRA_CA_CERTS` to `/etc/ssl/certs/ca-certificates.crt`, so `actions/setup-node`, `npm ci` and

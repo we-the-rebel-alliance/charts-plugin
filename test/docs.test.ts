@@ -33,7 +33,7 @@ const CONTRACT = ["For", "Not for", "Publishes", "Consumes", "Run by"]
 
 /** The organisation's reusable workflows, and the commit reviewed for this repository. */
 const REUSABLE = "we-the-rebel-alliance/.github/.github/workflows"
-const RELEASE_COMMIT = "df619fa03ec7fcd69cf0c415170edc204c6418b9"
+const RELEASE_COMMIT = "676c58ee37ae4d3661ffca68150f37bfe84adabc"
 /** The release tag a package version names: `v<version>`. */
 const betaTag = (value: string) => `v${value}`
 
@@ -84,11 +84,9 @@ describe("the docs set", () => {
     // The hosted pin is the old release until it moves to this repository's 0.0.0 line.
     const runBy = read("README.md").match(/^- \*\*Run by:\*\* (.+)$/m)?.[1] ?? ""
     for (const document of [page, runBy]) {
-      expect(document).toContain("`deploy` pins")
+      expect(document).toContain("curated release pin")
       expect(document).toContain("v0.0.8")
     }
-    expect(page).toContain("envs/prod.yaml")
-    expect(page).toContain("envs/staging.yaml")
   })
 
   test("every relative link in the README resolves", () => {

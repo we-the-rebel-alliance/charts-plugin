@@ -9,7 +9,7 @@ import { createSignal } from "solid-js";
 // src/client.ts
 import { Rpc } from "@opencode/plugin/rpc";
 
-// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-4VZBSUNF.js
+// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-KFRO6QMO.js
 var SUBJECT_KINDS = ["tenant", "acct", "org", "host", "agent", "session", "turn", "call", "routine", "device"];
 var PSEUDONYM_KINDS = ["tenant", "acct", "org", "host", "agent", "session", "turn", "call", "routine", "device", "ip", "ref"];
 var TRACEPARENT = /^([0-9a-f]{2})-([0-9a-f]{32})-([0-9a-f]{16})-([0-9a-f]{2})$/;
@@ -29,14 +29,14 @@ function isTracestate(value) {
 }
 __name(isTracestate, "isTracestate");
 
-// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-JVI4A6SX.js
+// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-RDVGWKTA.js
 var __defProp2 = Object.defineProperty;
 var __export = /* @__PURE__ */ __name((target, all) => {
   for (var name in all)
     __defProp2(target, name, { get: all[name], enumerable: true });
 }, "__export");
 
-// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-YUHYMZKW.js
+// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-BN5BMOGI.js
 var schemas_exports2 = {};
 __export(schemas_exports2, {
   ZodAny: /* @__PURE__ */ __name(() => ZodAny, "ZodAny"),
@@ -9044,7 +9044,7 @@ function preprocess(fn, schema) {
 }
 __name(preprocess, "preprocess");
 
-// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-KC2I77QS.js
+// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-465AIM7J.js
 var iso_exports = {};
 __export(iso_exports, {
   ZodISODate: /* @__PURE__ */ __name(() => ZodISODate, "ZodISODate"),
@@ -9817,7 +9817,7 @@ function fromJSONSchema(schema, params) {
 }
 __name(fromJSONSchema, "fromJSONSchema");
 
-// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-Z445PD3O.js
+// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-KRVQZ75B.js
 function pathText(path) {
   if (path.length === 0) return "the value";
   return path.map((part, index) => typeof part === "number" ? `[${part}]` : index === 0 ? String(part) : `.${String(part)}`).join("");
@@ -9850,7 +9850,7 @@ function validator(name, schema) {
 }
 __name(validator, "validator");
 
-// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-UZUEG4OI.js
+// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-ETEMOAFC.js
 var SHAPED = Object.freeze([
   // At a word start, with a key-like tail: 20 or more key characters, letters and digits.
   ["api key", /(?<![A-Za-z0-9_-])sk-[A-Za-z0-9_-]{20,}/g, (match) => /\d/.test(match.slice(3)) && /[A-Za-z]/.test(match.slice(3))],
@@ -9877,7 +9877,7 @@ var PROSE_WORDS = new Set(
   "a an the is are was were be been must should shall will can may not no never always every each at least most of to in on for and or with by from via see use uses used set stored managed rotated rotate required policy characters chars minimum maximum change changed expires expire reset same as one this that it its".split(" ")
 );
 
-// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-2ZQIGAGC.js
+// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-J3HS4SWA.js
 import { isIPv4, isIPv6 } from "node:net";
 var TIME = /^(\d{4})-(\d{2})-(\d{2})[Tt](\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,9}))?(?:[Zz]|([+-])(\d{2}):(\d{2}))$/;
 var NANOS_PER_SECOND = 1000000000n;
@@ -10207,16 +10207,10 @@ var brickCatalogueZod = strictObject({
   events: array(catalogueEventZod).min(1)
 });
 var BRICK_CATALOGUE_SCHEMA = validator("telemetry.catalogue", brickCatalogueZod);
-var BRAND_PARTS = [
-  ["jel", "ly"],
-  ["to", "qan"]
-];
 var VENDOR_WORDS = [
-  ...BRAND_PARTS.map((parts) => parts.join("")),
   "metal",
   "opencode",
   "boxd",
-  "prosus",
   "nova",
   "bigquery",
   "clickhouse",
@@ -10638,7 +10632,7 @@ var TELEMETRY_EVENT_SCHEMA = validator("telemetry.event", envelope);
 var DEFAULT_SPOOL_MAX_BYTES = 256 * 1024 * 1024;
 var SUBJECT_SET = new Set(SUBJECT_KINDS);
 
-// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-TO7OBW3B.js
+// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-UEUGWN5L.js
 function surrogateProblem(text2) {
   for (let index = 0; index < text2.length; index++) {
     const unit = text2.charCodeAt(index);
@@ -10654,7 +10648,7 @@ function surrogateProblem(text2) {
 }
 __name(surrogateProblem, "surrogateProblem");
 
-// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-C6J7LBZ3.js
+// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-3R2R42SD.js
 var MANIFEST_VERSION = 2;
 var OPENCODE_RANGE = "2.6.7";
 var TESTED_OPENCODE = OPENCODE_RANGE;
@@ -10695,10 +10689,10 @@ var SCOPE_KEY_KINDS = ["set", "scalar", "opaque"];
 var DETAIL_FIELDS = ["external_id", "kind", "occurred_at", "url", "thread", "actors", "labels", "hash"];
 var ACTION_EVENT_FIELDS = [...DETAIL_FIELDS, "source", "account", "reply_to", "audience", "domains"];
 
-// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-OINHUKXY.js
+// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-GQ4E253R.js
 var MAX_CURSOR_LENGTH = 1024;
 
-// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-FKXAHK5J.js
+// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-PIETNHOO.js
 var URL_SCHEME_PATTERN = /^[a-z][a-z0-9+.-]{0,31}$/;
 var URL_SCHEMES_MAX = 8;
 var FORBIDDEN_URL_SCHEMES = Object.freeze([
@@ -11289,7 +11283,7 @@ var ERROR_CODES = [
   "UNAVAILABLE"
 ];
 
-// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-4U4OATFR.js
+// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-EEMZU3TA.js
 var text = /* @__PURE__ */ __name((max) => string2().max(max), "text");
 var httpsUrl = string2().max(2048).refine((value) => {
   try {
@@ -11483,7 +11477,7 @@ function inlineOutputSchema(schema) {
 }
 __name(inlineOutputSchema, "inlineOutputSchema");
 
-// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-K2EKB2UF.js
+// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-647MOLW4.js
 var plain = /* @__PURE__ */ __name((value) => typeof value === "object" && value !== null && !Array.isArray(value), "plain");
 var METHOD_NAME = /^[a-z][a-z0-9_]*$/;
 var MCP_METHOD_NAME = /^mcp:(?:[A-Za-z0-9][A-Za-z0-9_.-]{0,99}|\*)$/;
@@ -11549,7 +11543,7 @@ var plugin = strictObject({
   vendor,
   icons: array(icon).min(1).describe("At least one icon; a consumer picks the size it needs."),
   host,
-  localMachine: literal(true).optional().describe("Explicit local-machine opt-in: ordinary local tools follow the person's rules, and only send, share and spending tools force a fresh question.")
+  localMachine: literal(true).optional().describe("Explicit local-machine opt-in: write and export follow the person's rules, while send, share, delete, admin and spending tools force a fresh question.")
 }).describe("The plugin's identity, title, summary, vendor, icons and OpenCode range.");
 var ATTRIBUTION_HEADER = /^[A-Za-z][A-Za-z0-9-]{0,63}$/;
 var accountsAttribution = strictObject({
@@ -11956,7 +11950,7 @@ var top = looseObject({
   errors: errorsField.optional()
 });
 
-// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-4HUJT3W6.js
+// node_modules/@we-the-rebel-alliance/plugin-contract/dist/chunks/chunk-MEXJPRED.js
 var ACCOUNT_STATES = ["ready", "needs_sign_in", "error"];
 var SHORTFALL_FIXES = ["sign_in", "settings", "provider_admin", "none"];
 var IDENTITY_MAX = 320;
