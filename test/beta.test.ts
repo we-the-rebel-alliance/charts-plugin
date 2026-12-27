@@ -180,7 +180,7 @@ async function execute(plugin: FakePlugin, name: string, input: unknown): Promis
 
 describe("the v2 package, manifest and presentation", () => {
   test("the package and its exact host pins, lockfile entries and exports are the beta shape", () => {
-    expect(pkg.version).toBe("0.0.0-beta")
+    expect(pkg.version).toBe("0.0.0-beta.1")
     expect(pkg.private).toBe(true)
     expect(pkg.capabilities.version).toBe(2)
     expect(pkg.capabilities.accounts).toBeUndefined()
@@ -199,8 +199,8 @@ describe("the v2 package, manifest and presentation", () => {
       version: string
       packages: Record<string, { version?: string; resolved?: string; integrity?: string; devDependencies?: Record<string, string> }>
     }
-    expect(lock.version).toBe("0.0.0-beta")
-    expect(lock.packages[""]?.version).toBe("0.0.0-beta")
+    expect(lock.version).toBe("0.0.0-beta.1")
+    expect(lock.packages[""]?.version).toBe("0.0.0-beta.1")
     expect(lock.packages[""]?.devDependencies?.["@opencode/plugin"]).toBe("2.6.7")
     expect(lock.packages[""]?.devDependencies?.["@opencode/sdk"]).toBe("2.6.7")
     for (const name of ["@opencode/plugin", "@opencode/sdk"]) {
@@ -224,7 +224,7 @@ describe("the v2 package, manifest and presentation", () => {
     const installed = readInstalledManifest(ROOT, { version: pkg.version })
     expect(installed.ok).toBe(true)
     if (!installed.ok) return
-    expect(installed.value.version).toBe("0.0.0-beta")
+    expect(installed.value.version).toBe("0.0.0-beta.1")
     expect(installed.value.manifest).toEqual(manifest)
     expect(installed.value.hash).toMatch(/^sha256:[0-9a-f]{64}$/)
   })
@@ -555,7 +555,7 @@ describe("account-free setup and the supported host", () => {
       const status = await execute(plugin, "status", {})
       expect(status).toMatchObject({
         name: "charts",
-        version: "0.0.0-beta",
+        version: "0.0.0-beta.1",
         host: { version: "2.6.7", range: "2.6.7", tested: [] },
         state: "ready",
         accounts: [],

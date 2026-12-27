@@ -58,15 +58,15 @@ network.
 
 - **For:** OpenCode agents and the people who work with them, drawing publication-grade charts, maps, tables, diagrams and dashboards from a spec, a chart document or workspace files, as deterministic SVG, PNG, GIF or offline HTML.
 - **Not for:** publishing, hosting or sharing what it draws, or the plugin contract itself. `artifacts` publishes and shares a page, dashboard or app, and `plugin-contract` holds the manifest, permissions and conformance kit Charts implements. Charts reads no network service and holds no account.
-- **Publishes:** the GitHub Release `v0.0.0-beta`, with the packed `@we-the-rebel-alliance/charts-plugin` 0.0.0-beta tarball whose `capabilities` manifest is schema version 2 and targets OpenCode `2.6.7` as the supported beta host (`tested` stays empty; other versions start and report untested status, refusing only when a required API is missing), `conformance.json` from `plugin-kit check --json`, and `SHA256SUMS` over the other two. Nothing is published to npm.
-- **Consumes:** `@we-the-rebel-alliance/plugin-contract` v0.0.0-beta.1, at commit `db6f0b6c3d407022e0ec8527df9063589a33fc10` (`package-lock.json` resolves the same commit) as a development dependency; the OpenCode host API 2.6.7 (`@opencode/plugin` and `@opencode/sdk`, exact and locked); and its chart engines at the exact versions in `package.json`, bundled into `dist/` and recorded in `NOTICE`. It reaches no vendor API or MCP server, and downloads nothing at runtime.
+- **Publishes:** the GitHub Release `v0.0.0-beta.1`, with the packed `@we-the-rebel-alliance/charts-plugin` 0.0.0-beta.1 tarball whose `capabilities` manifest is schema version 2 and targets OpenCode `2.6.7` as the supported beta host (`tested` stays empty; other versions start and report untested status, refusing only when a required API is missing), `conformance.json` from `plugin-kit check --json`, and `SHA256SUMS` over the other two. Nothing is published to npm.
+- **Consumes:** `@we-the-rebel-alliance/plugin-contract` v0.0.0-beta.2, at commit `e6eb2d0715665d27fbe5f921171c5de224d2c3bd` (`package-lock.json` resolves the same commit) as a development dependency; the OpenCode host API 2.6.7 (`@opencode/plugin` and `@opencode/sdk`, exact and locked); and its chart engines at the exact versions in `package.json`, bundled into `dist/` and recorded in `NOTICE`. It reaches no vendor API or MCP server, and downloads nothing at runtime.
 - **Run by:** a person's own OpenCode, from a release tag; and the managed host, at the release `deploy` pins (`v0.0.8`, through the product's curated pin in `envs/prod.yaml` and `envs/staging.yaml`), until the pin moves to this repository's 0.0.x line.
 
 ### Connection display
 
 Hosts can load `./package.json` and `./presentation.v1.json` from the installed package without starting the plugin.
 Use `./icon.svg`, `./icon-128.png` or `./icon-256.png` for the plugin. Supply your own product name, logo and theme through
-[the presentation API](https://github.com/we-the-rebel-alliance/plugin-contract/blob/v0.0.0-beta.1/docs/reference/presentation.md).
+[the presentation API](https://github.com/we-the-rebel-alliance/plugin-contract/blob/v0.0.0-beta.2/docs/reference/presentation.md).
 This plugin declares no separate account flow. Check service and local prerequisites before showing it as ready.
 
 ## Highlights
@@ -91,10 +91,10 @@ This plugin declares no separate account flow. Check service and local prerequis
 
 ```sh
 # 1. Install from the release tag.
-opencode plugin add github:we-the-rebel-alliance/charts-plugin#v0.0.0-beta
+opencode plugin add github:we-the-rebel-alliance/charts-plugin#v0.0.0-beta.1
 
 # 2. Optional: set the theme and output folder in opencode.json.
-#    ["github:we-the-rebel-alliance/charts-plugin#v0.0.0-beta", { "theme": "light", "outDir": "outputs/charts" }]
+#    ["github:we-the-rebel-alliance/charts-plugin#v0.0.0-beta.1", { "theme": "light", "outDir": "outputs/charts" }]
 
 # 3. In a session, ask:
 #    Draw a line chart of data/revenue.csv: month against revenue_eur, coloured by region.
@@ -244,7 +244,7 @@ an unused local and an unused parameter. [CONTRIBUTING.md](CONTRIBUTING.md) desc
 
 ## Release
 
-A beta release is the tag `v0.0.N-beta` on a `master` commit whose check passed, matching package version `0.0.N-beta`.
+A beta release is the tag `v<version>` on a `master` commit whose check passed: `v0.0.N-beta`, then `v0.0.N-beta.1` and so on, matching the version in `package.json`.
 The release workflow runs the contract gate on the tagged commit, then publishes the GitHub Release with the packed
 tarball, `conformance.json` and `SHA256SUMS`. Consumers install from the tag; the repository commits `dist/`, so a Git
 install needs no build. Releases are not published to npm. [Release](docs/development/release.md) has the detail.

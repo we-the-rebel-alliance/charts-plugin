@@ -20,7 +20,7 @@ A light default theme and a workspace folder:
 ```json
 {
   "plugins": [
-    ["github:we-the-rebel-alliance/charts-plugin#v0.0.0-beta", { "theme": "light", "outDir": "charts" }]
+    ["github:we-the-rebel-alliance/charts-plugin#v0.0.0-beta.1", { "theme": "light", "outDir": "charts" }]
   ]
 }
 ```
@@ -30,7 +30,7 @@ Ask before any write:
 ```json
 {
   "plugins": [
-    ["github:we-the-rebel-alliance/charts-plugin#v0.0.0-beta", { "access": "ask-changes" }]
+    ["github:we-the-rebel-alliance/charts-plugin#v0.0.0-beta.1", { "access": "ask-changes" }]
   ]
 }
 ```
@@ -41,7 +41,7 @@ A named theme from configuration, used with `theme: "acme"`:
 {
   "plugins": [
     [
-      "github:we-the-rebel-alliance/charts-plugin#v0.0.0-beta",
+      "github:we-the-rebel-alliance/charts-plugin#v0.0.0-beta.1",
       { "themes": { "acme": { "extends": "light", "colors": { "highlight": "#0b5fff" } } } }
     ]
   ]
