@@ -1,25 +1,29 @@
 # Chart documents
 
 A chart document is the editable source of a chart: what it draws (a typed recipe, or a raw engine spec), its data,
-and how it is presented (theme, layout, interactions). `tools.charts.quick` and `tools.charts.render` take one as
-`document`, save it as `<name>.chart.json`, and `tools.charts.update` changes its presentation into a new, immutable
-generation. The resolved engine spec (`.vl.json`, `.vg.json`, `.echarts.json`) is a derived export, never the source of
-a revision.
+and how it is presented (theme, layout, interactions). Plan with `tools.charts.plan_quick` or
+`tools.charts.plan_render` with one as `document`, then commit with `tools.charts.quick` or `tools.charts.render`
+using its `{ planId }`; the document is saved as `<name>.chart.json`, and planning with `tools.charts.plan_update`
+then committing with `tools.charts.update` changes its presentation into a new, immutable generation. The resolved
+spec (`.vl.json`, `.vg.json`, `.echarts.json`) is a derived export, never the source of a revision.
 
-The raw interfaces (`tools.charts.render` with `spec`, `tools.charts.quick` with `type` and field names) remain for
-calls that do not need a saved document.
+The raw interfaces (`tools.charts.plan_render` / `tools.charts.render` with `spec`,
+`tools.charts.plan_quick` / `tools.charts.quick` with `type` and field names) remain for calls that do not need a saved
+document.
 
 ## The workflow
 
 1. **Pick a recipe** if you are unsure: `tools.charts.recommend` returns a `document` draft on your own columns for the
    types that are recipes, and `tools.charts.catalogue` with an id returns each recipe's contract and its examples as
-   exact `tools.charts.quick` calls.
-2. **Create**: `tools.charts.quick` with `document`. The document is checked strictly; every problem has a JSON path. A
-   valid call draws, so a separate `tools.charts.validate` first is optional: use it to preflight or repair.
+   exact recipe calls for `tools.charts.plan_quick`.
+2. **Create**: plan with `tools.charts.plan_quick` and `document`, inspect `output.files`, `output.targets` and
+   `changes`, then commit with `tools.charts.quick` and the returned `planId`. The document is checked strictly; every
+   problem has a JSON path. A separate `tools.charts.validate` first is optional: use it to preflight or repair.
 3. **Inspect** the result: `diagnostics`, the figure tree, `size` (requested and actual) and `interactions` (requested,
    resolved, and what each format carries). The result names the written PNG, which the host's file tool can show.
-4. **Change the presentation** with `tools.charts.update` (`documentPath`, `expectedRevision`, `patch`). A change of
-   data, bindings, aggregation or sorting is a new document.
+4. **Change the presentation** by planning with `tools.charts.plan_update` (`documentPath`, `expectedRevision`,
+   `patch`), then committing with `tools.charts.update` and its `planId`. A change of data, bindings, aggregation or
+   sorting is a new document.
 
 ## ChartDocumentV1
 
@@ -147,6 +151,6 @@ plugin's browser suite, not at render time.
 document with captured rows (and the path, format and content hash in provenance), the captured theme base, the custom
 fonts by content digest, the captured defaults, the compiler and renderer versions, and the `revision`.
 
-`tools.charts.render` with `documentPath` and `expectedRevision` draws a saved artifact again from what it captured, even
+`tools.charts.plan_render` then `tools.charts.render` with `documentPath` and `expectedRevision` draws a saved artifact again from what it captured, even
 if the plugin's defaults or the saved theme have changed since. A changed custom font is `DOCUMENT_DEPENDENCY_CHANGED`; a
 stale or edited revision is `DOCUMENT_REVISION_MISMATCH`, raised before anything is drawn.

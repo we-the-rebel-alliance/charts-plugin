@@ -1,12 +1,13 @@
 # Release
 
-A release is the tag `v<version>` on a `master` commit whose check passed. The lead cuts releases after a pull request
-merges; an agent never pushes a tag on its own.
+A beta release is an annotated tag `v0.0.N-beta` on a green commit of `master`, matching package version
+`0.0.N-beta`. Pushing the tag starts `release.yml`. `v0.0.0-beta` is a beta release for OpenCode 2.6.7.
 
 ## The tag
 
-`package.json`'s `version` and the tag must agree. A tag that does not name the package's version fails the release
-before anything is published. The tag must be on a `master` commit.
+`package.json`'s `version` and the tag must agree under the beta grammar, such as `0.0.0-beta` with `v0.0.0-beta`. A
+tag that does not name the package's version fails the release before anything is published. The tag must be on a
+`master` commit, and a beta tag is never moved or reused.
 
 ## What the release carries
 
@@ -22,7 +23,7 @@ GitHub Release with exactly three files:
 A consumer installs from the tag:
 
 ```sh
-opencode plugin add github:we-the-rebel-alliance/charts-plugin#v0.0.13
+opencode plugin add github:we-the-rebel-alliance/charts-plugin#v0.0.0-beta
 ```
 
 The repository commits `dist/`, so a Git install needs no build and no lifecycle script. Releases are not published to
@@ -32,7 +33,7 @@ npm.
 
 - `CHANGELOG.md` carries the version's section.
 - `npm run check` passes on the commit the tag will name.
-- `dist/`, `THIRD_PARTY_NOTICES.md` and `licenses/` are what the bundle writes, with no uncommitted change.
+- `dist/`, `NOTICE`, `THIRD_PARTY_NOTICES.md` and `licenses/` are what the bundle writes, with no uncommitted change.
 
 ## After a release
 

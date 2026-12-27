@@ -66,11 +66,11 @@ test/               unit, browser, host, pack
 8. **Greenfield:** no compatibility code, legacy paths, deprecated aliases, dead code or app-specific code.
 9. **No network.** Nothing is fetched, at runtime or in an output. The bundled fonts, atlases and locales are the only
    runtime data.
-10. **Public OpenCode API only** (`@opencode/plugin` 2.6.4); the kit's forbidden list is final.
+10. **Public OpenCode API only** (`@opencode/plugin` 2.6.7); the kit's forbidden list is final.
 
 ## Contract wiring
 
-- **Gate the host first.** `assertHost(ctx, manifest)` at the top of `setup` refuses an untested release with `HOST_UNTESTED`.
+- **Gate the host first.** `assertHost(ctx, manifest)` at the top of `setup` starts on every release, reports untested status and refuses only a missing required host API, naming it.
 - **One `register` call.** It owns the access rules, the tools, the one RPC registration and the bus; do not call
   `ctx.tool.transform`, `ctx.rpc.register` or `ctx.agent.transform` yourself.
 - **Answer status with `statusAnswer`.** Pass the manifest, the installed and host versions, `NO_ACCOUNTS` and

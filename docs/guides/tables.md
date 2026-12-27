@@ -1,8 +1,8 @@
 # Tables
 
-A table is the right picture when the reader needs the exact values. `tools.charts.table` draws a publication
-data-graphic table: one measured SVG, a PNG, and a self-contained HTML table whose headers sort, whose rows filter and
-whose numbers copy out as TSV.
+A table is the right picture when the reader needs the exact values. `tools.charts.plan_table` previews and
+`tools.charts.table` commits a publication data-graphic table: one measured SVG, a PNG, and a self-contained HTML
+table whose headers sort, whose rows filter and whose numbers copy out as TSV.
 
 Every write is a plan and a commit. `tools.charts.plan_table` previews the files and changes; `tools.charts.table`
 takes the plan's id and writes exactly what the plan showed.

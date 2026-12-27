@@ -36,8 +36,8 @@ working example. With an id it answers that type's tested call:
 
 ## Draw a raw spec
 
-Outside the 14 recipes, `tools.charts.render` takes a Vega-Lite spec, a Vega spec or an ECharts option, with the data
-either inline or in a workspace file:
+Outside the 14 recipes, `tools.charts.plan_render` previews and `tools.charts.render` commits a Vega-Lite, Vega, ECharts
+or Plot spec, with the data either inline or in a workspace file:
 
 ```json
 {
@@ -69,7 +69,7 @@ changes, and `tools.charts.render` commits them.
 |---|---|
 | Vega-Lite | Statistical charts, maps, layers, facets and most of the catalogue. |
 | Vega | Treemaps, sunbursts, trees, force networks and word clouds. |
-| ECharts | Sankey, chord, gauge, funnel, calendar, candlestick, radar and parallel coordinates. |
+| ECharts | Sankey, chord, gauge, funnel, calendar, candlestick, radar, parallel coordinates, violin, sparkline matrix, pictorial bar and theme river. |
 | Observable Plot | The Plot recipes, for a compact marks-and-data form. |
 | Table | Publication data-graphic tables. |
 | Diagram | Mermaid and structured diagrams. |
@@ -90,8 +90,12 @@ A warning does not stop the call. An error does, and nothing is written.
 ## Formats
 
 A raw call writes SVG, PNG and the resolved spec by default. Add `html` for an interactive, offline page, `gif` for an
-animation, and `document` for the editable `<name>.chart.json`. A recipe call writes SVG, PNG, the spec and the
-document, plus the HTML page when an interaction needs it. `svgText` chooses text, paths or embedded fonts in the SVG.
+animation, and `document` for the editable `<name>.chart.json`. A document call defaults to SVG, PNG, the spec and the
+document, plus the HTML page when an interaction needs it; a legacy recipe call defaults to SVG, PNG and the spec.
+`svgText` chooses text, paths or embedded fonts in the SVG.
+Flat files are never destructively replaced: identical existing bytes are reused, and a differing target is refused with
+its path and observed digest; move or remove it or choose another name or output folder. Generation folders are
+immutable and refuse collisions.
 
 ## Related
 

@@ -134,9 +134,9 @@ describe("charts_render draws with the Plot, table and diagram engines", () => {
 describe("the editorial frame, annotations and motion", () => {
   test("a kicker, subtitle and source compose the five-part figure around the drawing", async () => {
     const t = setup()
-    const plain = await t.call("render", { spec: LINE, data: { rows: ROWS }, formats: ["svg"], title: "Revenue climbed 12% in the North" })
+    const plain = await t.call("render", { spec: LINE, data: { rows: ROWS }, formats: ["svg"], title: "Revenue climbed 12% in the North", name: "plain-frame" })
     const framed = await t.call("render", {
-      spec: LINE, data: { rows: ROWS }, formats: ["svg"], title: "Revenue climbed 12% in the North",
+      spec: LINE, data: { rows: ROWS }, formats: ["svg"], title: "Revenue climbed 12% in the North", name: "framed",
       kicker: "Economy", subtitle: "Monthly revenue, seasonally adjusted", source: "Source: Office for National Statistics", notes: "Provisional figures.",
     })
     const svg = t.read(framed.files.svg)

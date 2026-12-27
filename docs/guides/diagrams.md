@@ -1,8 +1,8 @@
 # Diagrams
 
-`tools.charts.diagram` draws a diagram offline: Mermaid source, or a structured recipe that the engine lays out itself.
-It returns a self-contained SVG, a PNG and a Unicode outline for a terminal. Every write is a plan and a commit:
-`tools.charts.plan_diagram` previews, and `tools.charts.diagram` writes.
+`tools.charts.plan_diagram` previews and `tools.charts.diagram` commits a diagram offline: Mermaid source, or a
+structured recipe that the engine lays out itself. The result carries a self-contained SVG, a PNG and a Unicode
+outline for a terminal. Every write is a plan and a commit.
 
 Give either `dsl` or `kind`, never both.
 
@@ -61,5 +61,6 @@ the picture. The outline is drawn from the same layout, so it names the same nod
 
 ## Output
 
-The call writes the SVG and PNG under `outputs/charts/` (or the configured `outDir`), with the frame's own title,
-subtitle, kicker, source and notes drawn inside the picture.
+By default the call writes the SVG, PNG and resolved spec (`.diagram.json`) under `outputs/charts/` (or the configured
+`outDir`), with the frame's own title, subtitle, kicker, source and notes drawn inside the picture. The Unicode
+`ascii` outline is left out, with a warning, if it cannot finish within its deadline.

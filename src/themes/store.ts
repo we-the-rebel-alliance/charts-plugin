@@ -1,7 +1,8 @@
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
+import { publish } from "../artifacts.js"
 import { join } from "node:path"
 import { ChartsError, suggest } from "../errors.js"
-import { confine, ensureDirectory, type Workspace } from "../paths.js"
+import { confine, type Workspace } from "../paths.js"
 import { BUILTIN_THEMES as BASE_THEMES, derivePairedTheme, deriveThemeFromSeed, mergeTokens, normaliseThemeColors, parseHostThemeSeed, ThemeTokensSchema, type HostThemeSeed, type ThemeOverrides, type ThemeTokens } from "./tokens.js"
 import { THEME_DIR, THEME_NAME_PATTERN } from "../constants.js"
 
@@ -79,9 +80,6 @@ export interface SeedDeriveOptions {
   readonly base?: ThemeTokens
 }
 
-/** Turns a seed into a complete token set over `base`. `src/themes/seed.ts` provides the full synthesis. */
-export type SeedDeriver = (seed: Record<string, unknown>, options?: SeedDeriveOptions) => ThemeTokens
-
 /** Both polarities of one seed, so a paired derivation (and its colour-vision checks) runs once. */
 export interface SeedPairBases {
   readonly light: ThemeTokens
@@ -89,8 +87,6 @@ export interface SeedPairBases {
   readonly name?: string
   readonly description?: string
 }
-
-export type PairedSeedDeriver = (seed: Record<string, unknown>, bases: SeedPairBases) => { light: ThemeTokens; dark: ThemeTokens }
 
 /**
  * The default OKLCH + CVD seed synthesiser: fills any omitted ground/ink/accent from `base`, then derives hue-locked
@@ -128,29 +124,19 @@ function oklchPairedDeriver(seed: Record<string, unknown>, bases: SeedPairBases)
   return { light: paired.light, dark: paired.dark }
 }
 
-const derive: SeedDeriver = oklchSeedDeriver
-const derivePair: PairedSeedDeriver | undefined = oklchPairedDeriver
-
 /**
- * One polarity of a seed: the installed deriver runs over `base`, and the result is merged onto the base so a partial
+ * One polarity of a seed: the synthesis runs over `base`, and the result is merged onto the base so a partial
  * derivation still makes a complete theme.
  */
 function deriveSeedTokens(seed: Record<string, unknown>, options: SeedDeriveOptions = {}): ThemeTokens {
   const base = options.base ?? builtinThemes().light!
-  const derived = derive(seed, { ...options, base })
+  const derived = oklchSeedDeriver(seed, { ...options, base })
   const merged = mergeTokens(base, derived as ThemeOverrides)
   merged.name = options.name ?? derived.name ?? `${base.name}-custom`
   merged.mode = derived.mode ?? base.mode
   if (options.description !== undefined) merged.description = options.description
   else if (derived.description === undefined) delete merged.description
   return merged
-}
-
-/** Both polarities of a seed, from the paired deriver when one is installed, or derived twice over the two bases. */
-function deriveSeedPair(seed: Record<string, unknown>, bases: SeedPairBases): { light: ThemeTokens; dark: ThemeTokens } {
-  if (derivePair) return derivePair(seed, bases)
-  const options = { ...(bases.name !== undefined ? { name: bases.name } : {}), ...(bases.description !== undefined ? { description: bases.description } : {}) }
-  return { light: deriveSeedTokens(seed, { ...options, base: bases.light }), dark: deriveSeedTokens(seed, { ...options, base: bases.dark }) }
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -243,7 +229,7 @@ export function resolveSeedPair(sources: ThemeSources, definition: ThemeDefiniti
   if (seed === undefined) throw new ChartsError("THEME_INVALID", "A seed pair needs a seed.", "Give the theme a seed, or light and dark variants.", "/theme/seed")
   const lightBase = baseTokens(sources, definition, "light", depth)
   const darkBase = baseTokens(sources, definition, "dark", depth)
-  const pair = deriveSeedPair(seed as Record<string, unknown>, { light: lightBase, dark: darkBase, ...(definition.name !== undefined ? { name: definition.name } : {}), ...(definition.description !== undefined ? { description: definition.description } : {}) })
+  const pair = oklchPairedDeriver(seed as Record<string, unknown>, { light: lightBase, dark: darkBase, ...(definition.name !== undefined ? { name: definition.name } : {}), ...(definition.description !== undefined ? { description: definition.description } : {}) })
   const explicit = explicitTokens(definition)
   const finish = (tokens: ThemeTokens, mode: "light" | "dark"): ThemeTokens => {
     const merged = mergeTokens(tokens, explicit)
@@ -336,10 +322,8 @@ export function saveTheme(sources: ThemeSources, name: string, overrides: ThemeD
   const file = savedFile(sources, name)
   savedThemeExists(file, name)
   const bytes = JSON.stringify({ ...overrides, name }, null, 2) + "\n"
-  if (plan === undefined) {
-    ensureDirectory(sources.workspace, THEME_DIR)
-    writeFileSync(file.absolute, bytes)
-  } else plan.theme(file.relative, bytes)
+  if (plan === undefined) publish(sources.workspace, THEME_DIR, [{ kind: "document", file: `${name}.json`, bytes }])
+  else plan.theme(file.relative, bytes)
   return { file: file.relative, theme: resolved }
 }
 

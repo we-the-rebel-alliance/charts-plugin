@@ -1,4 +1,5 @@
 import type { Manifest } from "@we-the-rebel-alliance/plugin-contract/manifest"
+import { RegisterError, refusal } from "@we-the-rebel-alliance/plugin-contract/register"
 import type { Json } from "../engines/common.js"
 import type { ChartsOptions } from "../options.js"
 import type { Workspace } from "../paths.js"
@@ -13,7 +14,7 @@ import { contractFailure } from "./errors.js"
 import { diagram } from "./diagram.js"
 import { parseInput } from "./input.js"
 import { toolEntry } from "../tool-table.js"
-import { captureCommitHandler, capturePlanHandler, themeCommitHandler, themePlanHandler } from "./plans.js"
+import { captureCommitHandler, capturePlanHandler, themeClearCommitHandler, themePlanHandler, themeSyncCommitHandler } from "./plans.js"
 import { createPlanVault } from "./plan-vault.js"
 import { quick } from "./quick.js"
 import { recommend } from "./recommend.js"
@@ -94,16 +95,23 @@ export function createHandlers(parts: HandlerParts): Record<string, DeclaredHand
     table,
     diagram,
     theme_save: themeSave,
-    theme_sync: themeSyncHandler(store),
     theme_clear: themeClearHandler(store),
   }
   for (const [name, write] of Object.entries(writes)) {
-    const theme = name === "theme_sync" || name === "theme_clear"
     const plan = toolEntry(`plan_${name}` as ToolName)
     const commit = toolEntry(name as ToolName)
-    methods[`plan_${name}`] = theme ? themePlanHandler(name, plan.input, plan.description) : capturePlanHandler(name, write, vault, plan.input, plan.description)
-    methods[name] = theme ? themeCommitHandler(name, write, write.description, store) : captureCommitHandler(name, write, vault, commit.description)
+    if (name === "theme_clear") {
+      methods.plan_theme_clear = themePlanHandler("theme_clear", plan.input, plan.description)
+      methods.theme_clear = themeClearCommitHandler(write)
+    } else {
+      methods[`plan_${name}`] = capturePlanHandler(name, write, vault, plan.input, plan.description)
+      methods[name] = captureCommitHandler(name, write, vault, commit.description)
+    }
   }
+  const sync = toolEntry("plan_theme_sync")
+  const themeSync = themeSyncHandler()
+  methods.plan_theme_sync = themePlanHandler("theme_sync", sync.input, sync.description)
+  methods.theme_sync = themeSyncCommitHandler(themeSync, store)
   const base = {
     workspace: parts.workspace,
     packageRoot: parts.packageRoot,
@@ -118,15 +126,28 @@ export function createHandlers(parts: HandlerParts): Record<string, DeclaredHand
       ...(object
         ? { configuredThemes: { ...base.configuredThemes, "host-synced": synced as ThemeOverrides }, defaults: { ...base.defaults, theme: "host-synced" } }
         : { defaults: { ...base.defaults, theme: synced ?? parts.options.theme } }),
-      assertFiles: (action, resources) =>
-        parts.permission.assert({
-          sessionID: call.sessionID,
-          agent: call.agent,
-          action,
-          resources: [...resources],
-          ...(call.door === "rpc" ? {} : { save: ["*"] }),
-          source: { type: "tool", messageID: call.messageID, id: call.id },
-        }),
+      assertFiles: async (action, resources) => {
+        try {
+          await parts.permission.assert({
+            sessionID: call.sessionID,
+            agent: call.agent,
+            action,
+            resources: [...resources],
+            ...(call.door === "rpc" ? {} : { save: ["*"] }),
+            source: { type: "tool", messageID: call.messageID, id: call.id },
+          })
+        } catch (error) {
+          if (error instanceof RegisterError) throw error
+          const message = (error instanceof Error ? error.message.split(/\r?\n/, 1)[0] : String(error)) ?? String(error)
+          throw new RegisterError(
+            refusal(
+              "PERMISSION_DENIED",
+              `Permission denied for ${action} on ${resources.join(", ")}: ${message}`,
+              "Allow the file access or choose a different file.",
+            ),
+          )
+        }
+      },
     }
   }
   return Object.fromEntries(

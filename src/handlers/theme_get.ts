@@ -6,7 +6,7 @@ import type { MethodHandler } from "./types.js"
 /** charts.theme_get: the theme this session's renders resolve, if a host synced one. */
 export function themeGetHandler(store: HostThemeStore): MethodHandler {
   return {
-    description: "Read the theme a host synced for this session's renders.",
+    description: "Read the theme synced for this session's renders, with its mode, revision and name; returns found false when none. No input; writes nothing. Use themes for built-in or saved themes.",
     input: THEME_GET_INPUT,
     output: THEME_GET_OUTPUT,
     async run(_env, _input, call) {

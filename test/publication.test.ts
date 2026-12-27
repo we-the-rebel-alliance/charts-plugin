@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, setDefaultTimeout, test } from "bun:test"
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, relative } from "node:path"
 import { closeVegaWorker } from "../src/engines/vega-pool.ts"
@@ -135,18 +135,35 @@ describe("a failure while preparing leaves the folder as it was", () => {
   })
 })
 
-describe("a failure while committing puts back what it replaced", () => {
-  test("A31: the second file fails to move: the first is restored, the rest are not written, no staging is left", async () => {
+describe("a failure while committing removes new files, and differing targets are refused", () => {
+  test("A31: the second new file fails to move: the first new file is removed and no staging is left", async () => {
     let armed = false
-    const { dir, env } = setup((s, file) => { if (armed && s === "commit" && file === "chart.png") throw new Error("injected commit failure") })
-    await runTool(env as never, "render", { ...first, formats: ["svg", "png", "spec"] })
+    const { dir, env } = setup((s, file) => { if (armed && s === "commit" && file === "newchart.png") throw new Error("injected commit failure") })
+    mkdirSync(join(dir, "outputs", "charts"), { recursive: true })
     writeFileSync(join(dir, "outputs", "charts", "notes.txt"), "unrelated")
     const before = tree(dir)
     armed = true
-    const commit = runTool(env as never, "render", second)
-    expect((await failure(commit)).message).toMatch(/^OUTPUT_WRITE_FAILED: Writing outputs\/charts\/chart\.png failed \(injected commit failure\)\. The 1 file\(s\) already written were put back as they were\./)
-    // chart.html did not exist before, and is not there now; chart.svg is the first version again.
+    const input = { spec: BAR, data: { rows: ROWS }, title: "New chart", name: "newchart", formats: ["svg", "png", "spec"], inspect: false }
+    expect((await failure(runTool(env as never, "render", input))).message).toMatch(/^OUTPUT_WRITE_FAILED: Writing outputs\/charts\/newchart\.png failed \(injected commit failure\)\. The 1 file\(s\) already written were removed\./)
     expect(tree(dir)).toEqual(before)
+  })
+
+  test("A31: a raced replacement at an already linked target is preserved when rollback removes new files", async () => {
+    let target = ""
+    const { dir, env } = setup((s, file) => {
+      if (s !== "commit" || file !== "newchart.png") return
+      const replacement = join(dir, "outputs", "charts", ".replacement")
+      writeFileSync(replacement, "<svg>concurrent replacement</svg>")
+      renameSync(replacement, target)
+      throw new Error("injected commit failure")
+    })
+    mkdirSync(join(dir, "outputs", "charts"), { recursive: true })
+    target = join(dir, "outputs", "charts", "newchart.svg")
+    const input = { spec: BAR, data: { rows: ROWS }, title: "New chart", name: "newchart", formats: ["svg", "png"], inspect: false }
+    const error = await failure(runTool(env as never, "render", input))
+    expect(error.message).toMatch(/^OUTPUT_WRITE_FAILED: Writing outputs\/charts\/newchart\.png failed/)
+    expect(readFileSync(target, "utf8")).toBe("<svg>concurrent replacement</svg>")
+    expect(readdirSync(join(dir, "outputs", "charts"))).toEqual(["newchart.svg"])
   })
 
   test("A31: a folder where a chart file goes stops the commit, and every new file is removed", async () => {
@@ -158,14 +175,28 @@ describe("a failure while committing puts back what it replaced", () => {
     expect(tree(dir)).toEqual(before)
   })
 
-  test("a successful render replaces the files and leaves no staging or backup file behind", async () => {
+  test("a differing existing target is refused with its observed and planned bytes, and nothing changes", async () => {
     const { dir, env } = setup()
     await runTool(env as never, "render", first)
-    const { output } = await runTool(env as never, "render", second)
-    expect((output as { files: unknown }).files).toEqual({ svg: "outputs/charts/chart.svg", png: ["outputs/charts/chart.png"], html: "outputs/charts/chart.html", spec: "outputs/charts/chart.vl.json" })
-    expect(readdirSync(join(dir, "outputs", "charts")).sort()).toEqual(["chart.html", "chart.png", "chart.svg", "chart.vl.json"])
-    expect(readFileSync(join(dir, "outputs", "charts", "chart.svg"), "utf8")).toContain("Second version")
-    expect(statSync(join(dir, "outputs", "charts", "chart.png")).size).toBeGreaterThan(0)
+    const before = tree(dir)
+    const error = await failure(runTool(env as never, "render", second))
+    expect(error.message).toMatch(/^OUTPUT_WRITE_FAILED: outputs\/charts\/chart\.svg already exists with different contents \(observed \d+ bytes, sha256:[0-9a-f]{64}; planned \d+ bytes, sha256:[0-9a-f]{64}\); it was not overwritten, and nothing was written\./)
+    expect(error.message).not.toContain("put back")
+    expect(tree(dir)).toEqual(before)
+  })
+
+  test("identical existing files are reused without writing, and no staging file is left", async () => {
+    const { dir, env } = setup()
+    const input = { spec: BAR, data: { rows: ROWS }, title: "Same bytes", name: "chart", formats: ["svg", "spec"], inspect: false }
+    await runTool(env as never, "render", input)
+    const before = tree(dir)
+    const svg = join(dir, "outputs", "charts", "chart.svg")
+    const beforeStat = statSync(svg)
+    const { output } = await runTool(env as never, "render", input)
+    expect((output as { files: unknown }).files).toEqual({ svg: "outputs/charts/chart.svg", png: [], spec: "outputs/charts/chart.vl.json" })
+    expect(tree(dir)).toEqual(before)
+    expect(statSync(svg).ino).toBe(beforeStat.ino)
+    expect(readdirSync(join(dir, "outputs", "charts")).sort()).toEqual(["chart.svg", "chart.vl.json"])
   })
 })
 
@@ -190,14 +221,15 @@ describe("a saved chart artifact is one more file of the same publication", () =
     expect(tree(dir)).toEqual(before)
   })
 
-  test("A31: moving it in fails: the files already moved are put back and no staging is left", async () => {
+  test("A31: moving it in fails: the files already moved are removed and no staging is left", async () => {
     const { renderChart } = await import("../src/pipeline.ts")
     let armed = false
     const { dir, env } = setup((s, file) => { if (armed && s === "commit" && file === "chart.chart.json") throw new Error("injected commit failure") })
-    await renderChart({ spec: BAR, data: { rows: ROWS }, name: "chart", formats: ["svg"], document: artifact }, env as never)
+    mkdirSync(join(dir, "outputs", "charts"), { recursive: true })
+    writeFileSync(join(dir, "outputs", "charts", "notes.txt"), "unrelated")
     const before = tree(dir)
     armed = true
-    expect((await failure(renderChart({ spec: BAR, data: { rows: ROWS.slice(1) }, name: "chart", formats: ["svg"], document: artifact.replace("}", ',"v":2}') }, env as never))).message).toMatch(/^OUTPUT_WRITE_FAILED: Writing outputs\/charts\/chart\.chart\.json failed/)
+    expect((await failure(renderChart({ spec: BAR, data: { rows: ROWS }, name: "chart", formats: ["svg"], document: artifact }, env as never))).message).toMatch(/^OUTPUT_WRITE_FAILED: Writing outputs\/charts\/chart\.chart\.json failed \(injected commit failure\)\. The 1 file\(s\) already written were removed\./)
     expect(tree(dir)).toEqual(before)
   })
 

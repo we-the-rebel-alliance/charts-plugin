@@ -3,17 +3,25 @@
 Charts declares one snapshot source (`charts.state`) and no events source, so it has no cursor and no generated timer recipe. An automation refreshes a chart by
 calling one of the plugin's methods; the automation owns the cadence and Charts owns the drawing.
 
-A nightly rerender from a workspace file:
+A nightly rerender from a workspace file, published in a new generation folder for each data revision:
 
 ```ts
 // In an OpenCode automation, one turn a day:
-const checked = await tools.charts.validate({
-  spec: { mark: "line", encoding: { x: { field: "month", type: "temporal" }, y: { field: "revenue", type: "quantitative" } } },
-  data: { path: "data/revenue.csv" },
-})
+const document = {
+  version: 1,
+  title: "Revenue by region",
+  chart: {
+    kind: "recipe",
+    recipe: "bar",
+    data: { path: "data/revenue.csv" },
+    bindings: { category: "region", value: "revenue_eur" },
+    options: { aggregate: "sum" },
+  },
+}
+const checked = await tools.charts.validate({ document })
 if (checked.valid) {
-  const plan = await tools.charts.plan_render({ documentPath: "outputs/charts/revenue.chart.json", expectedRevision: "sha256:…" })
-  await tools.charts.render({ planId: plan.planId })
+  const plan = await tools.charts.plan_quick({ document })
+  await tools.charts.quick({ planId: plan.planId })
 }
 ```
 

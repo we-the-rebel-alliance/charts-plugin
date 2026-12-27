@@ -50,7 +50,14 @@ describe("the declared actions", () => {
   test("every action names its plan and its write, and stays local to the workspace", () => {
     for (const action of actions) {
       expect(action.id).toBe(`charts.${action.commit.replaceAll("_", "-")}`)
-      expect(action.effect).toBe("local")
+      expect(action.effects).toEqual(["local"])
+      expect((action as { effect?: unknown }).effect).toBeUndefined()
+      expect(action.title.trim().length).toBeGreaterThan(0)
+      expect(action.description.trim().length).toBeGreaterThan(0)
+      expect(action.description.length).toBeLessThanOrEqual(300)
+      expect(action.description.includes("\n")).toBe(false)
+      expect(action.reversible).toBe(false)
+      expect((action as { undo?: unknown }).undo).toBeUndefined()
       const preview = pkg.capabilities.methods[action.preview]
       const commit = pkg.capabilities.methods[action.commit]
       expect({ id: action.id, preview: preview?.class, plans: preview?.plans }).toEqual({ id: action.id, preview: "read", plans: true })

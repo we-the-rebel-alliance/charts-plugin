@@ -1,6 +1,6 @@
 ---
 name: charts
-description: Truthful, publication-grade charts, tables, diagrams, GIFs and dashboards with the charts tools, and revising saved charts. Use for any chart, graph, plot, map, KPI table, diagram or dashboard of data. Not for photo editing, 3-D rendering (Python) or slide layout.
+description: Publication-grade charts, maps, tables, diagrams, GIFs and dashboards from specs or documents. Use for any chart, graph, plot, map, KPI table, diagram or dashboard, or to revise a saved chart. Not for photo editing, 3-D rendering (Python), slide layout or publishing and sharing pages (artifacts).
 ---
 
 # Charts
@@ -15,10 +15,17 @@ commits `tools.charts.render`, `tools.charts.quick`, `tools.charts.update`, `too
 `tools.charts.theme_clear`. Use `search({ namespace: "charts" })` for a signature.
 
 Every write is plan, then commit. Call the plan with the same input the write takes; it writes nothing and answers
-`{ planId, method, output, changes }`, where `output` names the files it would write and `changes` says what it would
-change. Then call the write with exactly `{ planId }` to write what the preview showed. A plan commits once, for
-fifteen minutes, and only through the method it names; a stale or reused id is `PLAN_INVALID` or `PLAN_USED`, so plan
-again. `tools.charts.validate` is a read-only dry run, not a plan: use it for the full check without a planId.
+`{ planId, method, output, changes }`, where `output.files` names the exact files, `output.targets` reports each flat
+or theme target with its observed old bytes (or `null` when absent), and `changes` says what it would change. Then call
+the write with exactly `{ planId }` to write what the preview showed. A plan is valid for fifteen minutes and only
+through the method it names. A commit replays a completed plan idempotently: calling the same commit again with the
+same `planId` returns the first result without running the handler or writing again, so retry a lost response with the
+same `planId`. `PLAN_INVALID` means the id is unknown, expired or for another method; `PLAN_USED` means it is in flight
+or failed after starting. Make a new plan only after confirming the earlier write did not happen: replanning an
+uncertain or slow write can duplicate it. Flat files and saved themes never overwrite differing existing bytes: identical
+bytes are reused, and a changed or conflicting target is refused before writing. A plan revalidates observed targets
+before commit and refuses if a target changed or appeared since the preview. `tools.charts.validate` is a read-only dry
+run, not a plan: use it for the full check without a planId.
 
 ## Which way to draw
 
@@ -26,28 +33,29 @@ again. `tools.charts.validate` is a read-only dry run, not a plan: use it for th
 |---|---|
 | Standard or specialised charts, maps, KPI tables, Mermaid or structured diagrams, GIFs or dashboards (79 types in `tools.charts.catalogue`). | A bespoke statistical model diagnostic, a 3-D scientific projection, or a raster overlay outside the six engines. |
 | It must match a theme or brand, look identical every time, or be revised later without touching its data. | The data needs heavy multi-GB computation first and the plot is a by-product of that script. |
-| You want strict validation: field names with did-you-mean, explicit aggregation, misleading axes, overlapping labels, contrast and exact canvas size. | — |
+| You want strict validation: field names with did-you-mean, explicit aggregation, misleading axes, overlapping labels, contrast and exact canvas size. | Not applicable. |
 
 ## Choosing the method
 
 1. **A standard single chart**: `plan_quick` with `document` whenever one of the 14 recipe types fits (`bar`,
    `horizontal_bar`, `grouped_bar`, `stacked_bar`, `line`, `area`, `stacked_area`, `scatter`, `bubble`, `pie`, `donut`,
-   `histogram`, `box_plot`, `heatmap`), then `quick` with its `planId`. It saves an editable `<name>.chart.json` and
-   lets `update` revise its presentation later.
-2. **Revise a saved chart**: `plan_update` then `update` changes theme, overrides, category colours, layout, title, alt
-   text or interactions without re-reading or changing its captured data.
-3. **A publication table**: `plan_table` then `table` takes columns with inline marks, spanners, row groups, a summary
-   row and an accessible HTML version.
-4. **A diagram**: `plan_diagram` then `diagram` takes Mermaid source (`dsl`) or a structured `kind` (mindmap, org
-   chart, fishbone, architecture), never both, and returns SVG, PNG and a Unicode outline.
-5. **A dashboard**: `plan_board` then `board` takes a board document and writes the poster SVG and PNG, an offline
-   `.board.html` and the `.board.json`.
-6. **Any other catalogue chart**: `plan_render` then `render` with a raw spec and data across Vega-Lite, Vega, ECharts
-   and Plot. Start from `tools.charts.catalogue` with an id, or ask `tools.charts.recommend` with the question and
-   data.
+   `histogram`, `box_plot`, `heatmap`), then `quick` with its `planId`. It saves an editable `<name>.chart.json` in a
+   new generation folder and lets `update` revise its presentation later.
+2. **Revise a saved chart**: plan with `plan_update`, then commit with `update` to change theme, overrides, category
+   colours, layout, title, alt text or interactions without re-reading or changing its captured data.
+3. **A publication table**: plan with `plan_table`, then commit with `table`; it takes columns with inline marks,
+   spanners, row groups, a summary row and an accessible HTML version.
+4. **A diagram**: plan with `plan_diagram`, then commit with `diagram`; it takes Mermaid source (`dsl`) or a structured
+   `kind` (mindmap, org chart, fishbone, architecture), never both, and returns SVG, PNG and a Unicode outline.
+5. **A dashboard**: plan with `plan_board`, then commit with `board`; it takes a board document and writes the poster
+   SVG and PNG, an offline `.board.html` and the `.board.json`.
+6. **Any other catalogue chart**: plan with `plan_render`, then commit with `render`; a raw spec and data across
+   Vega-Lite, Vega, ECharts and Plot. Start from `tools.charts.catalogue` with an id, or ask `tools.charts.recommend`
+   with the question and data.
 
-`tools.charts.render` and `tools.charts.validate` also accept `document` or `documentPath`; use exactly one arm per
-call. `tools.charts.validate` runs the same checks and writes nothing.
+`tools.charts.plan_render`, `tools.charts.plan_quick` (recipe documents only) and `tools.charts.validate` accept
+`document`; `plan_render` and `validate` also accept `documentPath` with `expectedRevision`. Use exactly one arm per
+call. `validate` runs the same checks and writes nothing; `render` and `quick` are `{ planId }` commits.
 
 Interactions are `tooltip: "auto"` or `"off"`, `legend: "static"` or `"highlight"`, `zoom: "none"` or
 `"x"`, and `brush: "none"` or `"interval"`; an unsupported combination is refused with the alternatives.
@@ -74,16 +82,16 @@ Interactions are `tooltip: "auto"` or `"off"`, `legend: "static"` or `"highlight
 
    Unknown fields fail with their JSON path; repeated groups need `options.aggregate` (the default `none` refuses with
    `AGGREGATION_REQUIRED`); `count` counts rows and takes no measure. Pass the document to `tools.charts.plan_quick`:
-   the plan writes nothing and its `output.files` names the files the commit will write. Then call
-   `tools.charts.quick({ planId })`; the result names the written files and the document's `revision`.
+   the plan writes nothing and its `output.files`, `output.targets` and `changes` name what the commit will create or
+   reuse. Then call `tools.charts.quick({ planId })`; the result names the written files and the document's `revision`.
 
 2. **Inspect** the plan's `changes`, `output.files`, `output.summary` and `output.warnings`, and use
    `tools.charts.validate` for the full `figure` and `layout` check; it returns `valid: false` with the issues instead
-   of writing. The PNG and SVG under `outputs/charts/` are the files a reader shows.
+   of writing. The PNG and SVG in the generation folder under `outputs/charts/` are the files a reader shows.
 
-3. **Revise** the presentation with `tools.charts.plan_update` and `{"documentPath": "<the .chart.json>",
-   "expectedRevision": "sha256:…", "patch": {…}}`, then `tools.charts.update({ planId })`. A stale revision is
-   `DOCUMENT_REVISION_MISMATCH` before anything is drawn; a change of data or meaning is a new document.
+3. **Revise** the presentation by planning with `tools.charts.plan_update` and `{"documentPath": "<the .chart.json>",
+   "expectedRevision": "sha256:…", "patch": {…}}`, then committing with `tools.charts.update({ planId })`. A stale
+   revision is `DOCUMENT_REVISION_MISMATCH` before anything is drawn; a change of data or meaning is a new document.
 
 ## Access levels
 
@@ -94,8 +102,9 @@ reads always run. `theme_save`, `theme_sync` and `theme_clear` ask even under `a
 
 Every failure is `CODE: What happened. Next step: What to do.` The contract codes are `INPUT_INVALID` (the input or a
 chart problem; its own code and JSON path are in the sentence), `TOO_LARGE` (a size limit), `PERMISSION_DENIED` (the
-person's rules refuse it), `PLAN_INVALID`/`PLAN_USED` (plan again, then commit the new id), `HOST_UNTESTED`
-(OpenCode outside the supported range) and `UNAVAILABLE` (the renderer could not run). Fix the named path and call
-again; never retry a refusal unchanged.
+person's rules refuse it), `PLAN_INVALID` (unknown, expired or wrong-method plan id: plan again before a new commit),
+`PLAN_USED` (in flight or failed after starting: confirm whether the write happened before making another plan),
+`HOST_UNTESTED` (OpenCode outside the tested releases; the plugin still starts and reports untested status) and `UNAVAILABLE` (the renderer could not run). If a `plan_*` or commit call returns `PERMISSION_DENIED`, stop and report it rather than retrying via `bash`, `shell` or other plugins. Fix the named
+path and call again; never retry a refusal unchanged, and do not replan an uncertain write blindly.
 
 Charts has no account and calls no service.

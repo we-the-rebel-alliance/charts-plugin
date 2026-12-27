@@ -299,12 +299,12 @@ type DeclaredTool = Omit<ToolDescriptor, "output">
 const DECLARED: readonly DeclaredTool[] = [
   {
     name: "render", class: "write", readOnly: false, stability: "stable",
-    description: "Render any chart from a spec: Vega-Lite for statistical charts (bar, line, area, scatter, facets, layers, maps), Vega for treemap, sunburst, tree, force network and word cloud, ECharts for Sankey, chord, gauge, funnel, calendar, candlestick, radar and parallel. Validates first and explains each problem with its JSON path and a fix; lints for misleading or unreadable charts; writes SVG, PNG (and optional interactive HTML) under outputs/charts and returns a markdown image line to show it inline. Start from tools.charts.catalogue's examples, or ask tools.charts.recommend which chart fits. Instead of spec, pass document (a chart document: a recipe, or a raw engine spec with its data) or documentPath (a saved .chart.json, drawn again from its captured data and theme); one of the three per call.",
+    description: "Commit a render planned by tools.charts.plan_render with { planId }; writes exactly the previewed files and refuses changed targets. It does not accept spec, document or documentPath directly.",
     input: z.strictObject({ spec: SPEC.optional(), engine: z.enum(["vega-lite", "vega", "echarts", "plot", "table", "diagram"]).optional().describe("Default: detected from the spec (a Plot recipe or marks list, a column list, or a diagram dsl or kind are recognised)."), data: dataSchema.optional(), ...outputs, ...documentArm }),
   },
   {
     name: "quick", class: "write", readOnly: false, stability: "stable",
-    description: "A standard chart from a type and field names — bar, horizontal_bar, grouped_bar, stacked_bar, line, area, stacked_area, scatter, bubble, pie, donut, histogram, box_plot, heatmap — with the same theme, checks and files as tools.charts.render. Recommended: pass document, a typed recipe document ({\"version\": 1, \"chart\": {\"kind\": \"recipe\", \"recipe\": \"bar\", \"data\", \"bindings\", \"options\"}, …}), checked strictly with a JSON path for each problem, which also saves an editable <name>.chart.json. The older form (type, data, x, y…) still works and returns the spec it built, to refine with tools.charts.render.",
+    description: "Commit a standard chart planned by tools.charts.plan_quick with { planId }; writes exactly the previewed files and refuses changed targets. It does not accept type, data or document directly.",
     input: z.strictObject({
       type: z.enum(QUICK_TYPES).optional().describe("The chart type."),
       data: dataSchema.optional(),
@@ -324,7 +324,7 @@ const DECLARED: readonly DeclaredTool[] = [
   },
   {
     name: "validate", class: "read", readOnly: true, stability: "stable",
-    description: "Check a spec without writing files: the same validation, lint and layout checks as tools.charts.render (unknown fields with did-you-mean, overlapping or clipped labels, too many slices…), the figure tree naming every label, and by default a 1x preview rasterised (the answer names the files). Takes the same input as tools.charts.render (spec, document or documentPath), so a render call can be checked unchanged; the formats it asks for are checked too (an HTML or PNG runtime that is missing is reported). Returns valid: true, or valid: false with the issues. Use it to fix a chart before rendering the final files.",
+    description: "Dry-run a chart without writing: check spec, document or documentPath (one) plus render's other fields, and return valid plus issues, figure, layout and preview. Use before tools.charts.render or to repair a chart.",
     input: z.strictObject({
       spec: SPEC.optional(),
       engine: z.enum(["vega-lite", "vega", "echarts", "plot", "table", "diagram"]).optional(),
@@ -337,7 +337,7 @@ const DECLARED: readonly DeclaredTool[] = [
   },
   {
     name: "update", class: "write", readOnly: false, stability: "stable",
-    description: "Change a saved chart's presentation without changing what it shows: theme and token overrides, category colours, size and layout target, title, alt text, and interactions (tooltip, legend highlight, x zoom, brush). Reads the saved <name>.chart.json (documentPath), checks it is still at expectedRevision, applies the patch to its document, and writes a new generation folder <outDir>/<name>-<digest>/ with the new revision; the saved artifact and earlier generations are never overwritten. Its data, bindings, aggregation and sorting stay as saved: for different data or a different chart, create a new document.",
+    description: "Commit a presentation update planned by tools.charts.plan_update with { planId }; publishes the new generation folder and refuses changed targets. It does not accept documentPath, expectedRevision or patch directly.",
     input: z.strictObject({
       documentPath: DOCUMENT_PATH.describe("The saved <name>.chart.json (workspace path) to change: a tools.charts.quick or tools.charts.render document output, or an earlier tools.charts.update's."),
       expectedRevision: EXPECTED_REVISION.describe("The revision you last saw for it (sha256:…, from the call that wrote it). A different revision is refused before anything is drawn or written."),
@@ -353,7 +353,7 @@ const DECLARED: readonly DeclaredTool[] = [
   },
   {
     name: "board", class: "write", readOnly: false, stability: "stable",
-    description: "Draw a dashboard: one board document (version 1) with datasets, filters, KPI cards with sparklines and deltas, chart and table panels on a 12-column grid, published as a 2x retina PNG, its poster SVG, an offline .board.html whose filter bar cross-filters every panel, and the .board.json it was built from. A dataset is rows or a workspace file; a panel is a Vega-Lite spec, an ECharts option, a quick chart (type, x, y) or a table. The document is checked strictly and every problem comes back with its JSON path; nothing is fetched, and the page's fonts and scripts are inlined.",
+    description: "Commit a dashboard planned by tools.charts.plan_board with { planId }; writes the previewed SVG, PNG, offline board HTML and board JSON, refusing changed targets. Files stay local; artifacts publishes shared pages.",
     input: z.strictObject({
       board: z.record(z.string(), z.unknown()).describe('A board document, version 1: {version: 1, title, subtitle, kicker, source, width, columns, datasets: {name: {rows} or {path}}, filters: [{id, label, dataset?, field, control: "segmented"|"select"|"chips"|"range"|"search"}], kpis: [{id, label, dataset, field?, aggregate, format?, delta?, sparkline?}], tabs?: [{id, label}], panels: [{id, title, dataset, span?, height?, tab?, chart: {quick: {type, x, y, color?, aggregate?, sort?}} | {engine?, spec} | {kind: "table", columns?: [{field, label?, format?, align?}], limit?}}]}.'),
       outDir: outputs.outDir,
@@ -367,7 +367,7 @@ const DECLARED: readonly DeclaredTool[] = [
   },
   {
     name: "table", class: "write", readOnly: false, stability: "stable",
-    description: "Draw a publication data-graphic table: columns with inline nanoplots (bar, sparkline, sparkarea, sparkbar, bullet, delta pill, badge, heatmap, dot), spanners, row groups, a summary row, sorting and row highlights, measured with the bundled fonts so no label clips. Each column names a field, a label, an alignment and a number format; the rows come from data. Writes a content-sized SVG, a PNG and an accessible HTML table whose headers sort and whose numbers copy as TSV. Use it instead of a chart when the reader needs the exact values.",
+    description: "Commit a publication table planned by tools.charts.plan_table with { planId }; writes exactly the previewed files and refuses changed targets. It does not accept data or columns directly.",
     input: z.strictObject({
       data: dataSchema,
       columns: z.array(TableColumnSchema).min(1).max(40).describe("One entry per column: field, label, spanner, align, format, decimals, width, cell (the inline mark), targetField, domain, positiveIsGood and badgeColors."),
@@ -382,7 +382,7 @@ const DECLARED: readonly DeclaredTool[] = [
   },
   {
     name: "diagram", class: "write", readOnly: false, stability: "stable",
-    description: "Draw a diagram offline: Mermaid source (flowchart, sequence, state, class, ER) or a structured recipe (mindmap, org chart, fishbone, architecture), as a self-contained SVG plus a Unicode ASCII outline for the terminal. Nodes, edges, groups and fishbone categories are themed and measured with the bundled fonts, so no label clips and nothing is fetched. Use it for process flows, cause-and-effect analysis, org structure and architecture sketches; give either dsl or kind, never both.",
+    description: "Commit a diagram planned by tools.charts.plan_diagram with { planId }; writes exactly the previewed files and refuses changed targets. It does not accept dsl, kind or nodes directly.",
     input: z.strictObject({
       dsl: z.string().min(1).max(20000).optional().describe("Mermaid source: graph TD, flowchart LR, sequenceDiagram, stateDiagram-v2, classDiagram or erDiagram."),
       kind: z.enum(["mindmap", "org_chart", "fishbone", "architecture"]).optional().describe("A structured recipe this engine lays out itself."),
@@ -399,7 +399,7 @@ const DECLARED: readonly DeclaredTool[] = [
   },
   {
     name: "recommend", class: "read", readOnly: true, stability: "experimental",
-    description: "Which chart fits this question, this data and this medium: a ranked shortlist of chart types with a reason each, the encoding to use, a ready tools.charts.render call you can adapt, and for the 14 recipe types a tools.charts.quick document on your own columns (with medium as its layout target). Reads the data's shape (types, cardinality, nulls, time) when you pass it, and abstains with a reason when nothing fits. It never renders; tools.charts.render draws.",
+    description: "Rank chart types for a request and optional data, medium, engine, limit or detail; returns reasons and draft calls, never renders. Use before choosing a type; use tools.charts.catalogue for examples and tools.charts.render to draw.",
     input: z.strictObject({
       request: z.string().min(3).max(2000).describe("The question, verbatim: \"how is revenue trending by channel?\"."),
       data: dataSchema.optional().describe("The rows or workspace file the chart is for. Without it, the choice uses the request and the medium only."),
@@ -411,12 +411,12 @@ const DECLARED: readonly DeclaredTool[] = [
   },
   {
     name: "capabilities", class: "read", readOnly: true, stability: "stable",
-    description: "Exactly what this build can do, computed rather than promised: engines and the chart families each draws, the output formats that work here, themes and their palette sizes, bundled fonts and the scripts they cover, data formats, locales, atlases, limits, the chart catalogue's size, every tool with its class, and what is known not to work. Call it before relying on an output, a font or a non-Latin label.",
+    description: "Report this build's engines, chart families, output formats, themes, fonts, locales, atlases, limits, tools and known limits. No input; use before relying on a format, font or non-Latin label.",
     input: z.strictObject({}),
   },
   {
     name: "catalogue", class: "read", readOnly: true, stability: "stable",
-    description: "List every chart type this plugin draws, by family, with when to use it and its engine; with an id, the full working example (spec and data) to adapt. The 14 types that are also typed recipes (marked recipe) come with their bindings, options, interactions and layout, and exact tools.charts.quick document calls.",
+    description: "List every chart type with family, engine and when to use it (optional family), or with id return its working call; recipe types add bindings, options and quick document examples. Use to choose a type; draw with tools.charts.plan_quick or tools.charts.plan_render.",
     input: z.strictObject({
       id: z.string().max(64).optional().describe("One chart type, with its full example spec and data."),
       family: z.enum(["comparison", "trend", "distribution", "part-to-whole", "relationship", "flow", "hierarchy", "map", "text", "table", "diagram"]).optional(),
@@ -424,7 +424,7 @@ const DECLARED: readonly DeclaredTool[] = [
   },
   {
     name: "themes", class: "read", readOnly: true, stability: "stable",
-    description: "List the built-in and saved themes; with a name, that theme's full tokens (colours, fonts, sizes) to copy into a custom theme; with a seed ({background, foreground, accent, ...}), preview the synthesised OKLCH/CVD tokens and paired light/dark variants without writing a file.",
+    description: "List built-in and saved themes, show one theme's full tokens by name, or preview synthesised OKLCH and CVD tokens plus paired light and dark variants from a seed; writes nothing. Use theme_save to persist a custom theme.",
     input: z.strictObject({
       name: z.string().max(64).optional().describe("Show one theme's full tokens (to copy into a custom theme)."),
       seed: row.optional().describe("Synthesise and preview a full theme (and its paired light/dark tokens) from UI host seed colours: {background, foreground, accent, surface?, muted?, border?, series?, font?, mono?, radius?}."),
@@ -432,7 +432,7 @@ const DECLARED: readonly DeclaredTool[] = [
   },
   {
     name: "theme_save", class: "write", readOnly: false, stability: "stable",
-    description: `Save a custom theme (a brand) by name in the workspace (${THEME_DIR}/<name>.json), so every chart can use it with theme: "<name>". Checks the tokens and their contrast first.`,
+    description: `Commit a theme save planned by tools.charts.plan_theme_save with { planId }; writes ${THEME_DIR}/<name>.json, refuses changed targets and reports the resolved theme. It does not accept name or theme directly.`,
     input: z.strictObject({
       // The name rule is declared here and checked again by the handler (store.ts), so a bad name is refused before any path is built either way.
       name: z.string().min(1).max(48).regex(THEME_NAME).describe("Lowercase letters, digits and dashes, starting with a letter or digit, at most 48 characters (^[a-z0-9][a-z0-9-]{0,47}$), such as acme-brand."),
@@ -479,15 +479,15 @@ const PLAN_INPUTS: Readonly<Record<PlanName, z.ZodType>> = {
 }
 
 const PLAN_DESCRIPTIONS: Readonly<Record<PlanName, string>> = {
-  plan_render: "Plan a render: preview the files it would write and answer a planId; nothing is written. Commit it with tools.charts.render({ planId }). Use it to confirm a chart before any file is written.",
-  plan_quick: "Plan a standard chart: preview the files it would write and answer a planId; nothing is written. Commit it with tools.charts.quick({ planId }). Use it to confirm a chart before any file is written.",
-  plan_update: "Plan an update: check the saved artifact and the patch, preview the new generation and answer a planId; nothing is written. Commit it with tools.charts.update({ planId }).",
-  plan_board: "Plan a dashboard: preview the poster, page and board document it would write and answer a planId; nothing is written. Commit it with tools.charts.board({ planId }).",
-  plan_table: "Plan a data-graphic table: preview the files it would write and answer a planId; nothing is written. Commit it with tools.charts.table({ planId }).",
-  plan_diagram: "Plan a diagram: preview the files it would write and answer a planId; nothing is written. Commit it with tools.charts.diagram({ planId }).",
-  plan_theme_save: "Plan a theme save: check the tokens and preview the theme file and resolved theme with a planId; nothing is written. Commit it with tools.charts.theme_save({ planId }).",
-  plan_theme_sync: "Plan a theme sync: resolve the theme and preview the session change with a planId; it does not apply it. Commit it with tools.charts.theme_sync({ planId }).",
-  plan_theme_clear: "Plan clearing this session's synced theme with a planId; it does not clear it. Commit it with tools.charts.theme_clear({ planId }).",
+  plan_render: "Plan a chart render from spec, document or documentPath (one), data and delivery fields; checks it, writes nothing and returns planId, files, targets and changes. Commit with tools.charts.render({ planId }). Use artifacts to publish or share a page.",
+  plan_quick: "Plan a standard chart from a recipe document or type and field names plus delivery fields; validates, writes nothing and returns planId, files, targets and changes. Commit with tools.charts.quick({ planId }).",
+  plan_update: "Plan a presentation update for a saved .chart.json: check documentPath and expectedRevision, apply patch and preview the new generation; nothing is written. Commit with tools.charts.update({ planId }).",
+  plan_board: "Plan a dashboard from a board document plus theme, locale, currency, scales and delivery fields; writes nothing and previews files, targets, panels and changes with a planId. Commit with tools.charts.board({ planId }).",
+  plan_table: "Plan a publication table from data and columns, with sorting, grouping, summary and delivery fields; writes nothing and previews files, targets and changes with a planId. Commit with tools.charts.table({ planId }).",
+  plan_diagram: "Plan a diagram from Mermaid dsl or structured kind (never both), with nodes, edges, groups or categories plus delivery fields; writes nothing and previews files, targets and changes with a planId. Commit with tools.charts.diagram({ planId }).",
+  plan_theme_save: "Plan saving a named theme to .charts/themes/<name>.json: validate name, tokens and contrast, prepare the file and return planId and changes; writes nothing. Commit with tools.charts.theme_save({ planId }).",
+  plan_theme_sync: "Plan syncing a theme to this session's renders: resolve theme and mode and return a planId with the change; it does not apply the theme. Commit with tools.charts.theme_sync({ planId }).",
+  plan_theme_clear: "Plan clearing the theme synced for this session's renders: return a planId with the change; it does not clear the theme. Commit with tools.charts.theme_clear({ planId }).",
 }
 
 /** The planning tools: the same input as the write they preview, class read, and no operation a write would assert. */

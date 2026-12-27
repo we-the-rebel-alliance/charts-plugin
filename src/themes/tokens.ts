@@ -130,12 +130,12 @@ export const BUILTIN_THEMES: Readonly<Record<string, ThemeTokens>> = {
     ...common,
   },
   dark: {
-    name: "dark", description: "For dark surfaces; Okabe–Ito palette ordered for contrast on a dark ground.", mode: "dark",
+    name: "dark", description: "For dark surfaces; Okabe and Ito palette ordered for contrast on a dark ground.", mode: "dark",
     colors: { background: "#16181D", text: "#E6E8EB", muted: "#A3AAB3", grid: "#2A2F37", axis: "#596170", categorical: OKABE_ITO_DARK, sequential: BLUES_DARK, diverging: RDBU_DARK, positive: "#3DBE8B", negative: "#F2707A", neutral: "#7D8590", highlight: "#F0E442" },
     ...common,
   },
   "high-contrast": {
-    name: "high-contrast", description: "Black on white, heavier lines and the Okabe–Ito palette, for low vision and projectors.", mode: "light",
+    name: "high-contrast", description: "Black on white, heavier lines and the Okabe and Ito palette, for low vision and projectors.", mode: "light",
     colors: { background: "#FFFFFF", text: "#000000", muted: "#1A1A1A", grid: "#BDBDBD", axis: "#000000", categorical: OKABE_ITO, sequential: VIRIDIS, diverging: RDBU, positive: "#007A4D", negative: "#B5121B", neutral: "#555555", highlight: "#D55E00" },
     ...common,
     font: { ...common.font, size: 13, labelSize: 12, titleSize: 18, titleWeight: 600 },

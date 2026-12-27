@@ -8,6 +8,7 @@ import { PATCH_FIELDS } from "./document/patch.js"
 import type { FittedRecipe } from "./layout/fit.js"
 import { parseBoardDocument } from "./board/schema.js"
 import { renderBoard } from "./board/render-board.js"
+import { confine } from "./paths.js"
 import { renderChart, type Environment, type RenderRequest, type RenderResult } from "./pipeline.js"
 import { quickSpec } from "./quick.js"
 import { figureJson } from "./figure.js"
@@ -41,7 +42,7 @@ interface Shape {
 }
 
 async function run(env: ToolEnvironment, request: RenderRequest, write: boolean, inspect: boolean | undefined, extra: Json = {}, shape: Shape = {}): Promise<ToolOutput> {
-  if (request.data?.path) await env.assertFiles("read", [request.data.path])
+  if (request.data?.path) await env.assertFiles("read", [confine(env.workspace, request.data.path, "read").relative])
   const map = shape.mapIssue ?? ((issue: Issue) => issue)
   try {
     if (write) await env.assertFiles("edit", [`${request.outDir ?? env.defaults.outDir}/*`])
@@ -177,7 +178,7 @@ async function runBoard(env: ToolEnvironment, input: Record<string, unknown>): P
     ...(input.currency !== undefined ? { currency: input.currency } : {}),
   })
   const paths = Object.values(board.datasets).map(dataset => dataset.path).filter((path): path is string => typeof path === "string")
-  if (paths.length) await env.assertFiles("read", paths)
+  if (paths.length) await env.assertFiles("read", paths.map(path => confine(env.workspace, path, "read").relative))
   const outDir = String(input.outDir ?? env.defaults.outDir)
   if (env.plan === undefined) await env.assertFiles("edit", [`${outDir}/*`])
   const requested = Array.isArray(input.scales) ? input.scales as number[] : []
@@ -250,7 +251,7 @@ export async function runChart(env: ToolEnvironment, name: "render" | "quick" | 
     case "render": return run(env, { spec: input.spec as Json, ...(input.engine ? { engine: input.engine as RenderRequest["engine"] } : {}), ...(input.data ? { data: input.data } : {}), ...pickOutputs(input) }, true, input.inspect as boolean | undefined)
     case "validate": return run(env, { spec: input.spec as Json, ...(input.engine ? { engine: input.engine as RenderRequest["engine"] } : {}), ...(input.data ? { data: input.data } : {}), ...pickOutputs(input) }, false, (input.inspect as boolean | undefined) ?? true)
     case "quick": {
-      if (input.data?.path) await env.assertFiles("read", [input.data.path])
+      if (input.data?.path) await env.assertFiles("read", [confine(env.workspace, input.data.path, "read").relative])
       const loaded = await loadData(env.workspace, input.data!)
       const spec = quickSpec(input as never, loaded.rows)
       return run(env, { spec, data: { rows: loaded.rows }, ...pickOutputs(input) }, true, input.inspect as boolean | undefined, { spec })

@@ -36,13 +36,13 @@ Every method, source, action and bus event the manifest declares.
 
 ### Sources
 
-| Source | Kind | Reads or output | Method | Cost |
-|---|---|---|---|---|
-| `charts.state` | snapshot | `list` | `state` | free |
+| Source | Kind | Reads or output | Method | Category | Private | Operations | Cost |
+|---|---|---|---|---|---|---|---|
+| `charts.state` | snapshot | `list` | `state` | file | true | `file.read` | free |
 
 ### Actions
 
-| Action | Effect | Preview | Commit |
+| Action | Effects | Preview | Commit |
 |---|---|---|---|
 | `charts.render` | local | `plan_render` | `render` |
 | `charts.quick` | local | `plan_quick` | `quick` |
@@ -83,9 +83,8 @@ Every method is a tool in Code Mode and an RPC method under the one id `charts`;
 ## Classes
 
 The contract's `export` class means data that leaves the provider. Charts has no provider and writes only local files,
-so its nine writes are `write`; the 4a registry called them `export`, and the manifest is the authority now. Every write
-has a `plan_<write>` read that previews it and a commit that takes the plan's id. The three theme writes set
-`effect: "ask"` even under `all`.
+so its nine writes are `write`. Every write has a `plan_<write>` read that previews it and a commit that takes the
+plan's id. The three theme writes set `effect: "ask"` even under `all`.
 
 ## Operations
 
@@ -97,18 +96,26 @@ that describe them; a JSON Schema operation cannot be a path glob.
 ## Sources, actions and bus events
 
 Charts declares one snapshot source, `charts.state`: the output files, the saved themes and the session's synced theme.
-Every write emits `changed` for that capability, so an app re-reads it; there is no events source and no cursor.
+It is classified as a personal `file` source because output paths and theme names are local workspace data that may be
+private; the declaration permits no shared destination. It has no scope keys, so consent covers the whole source, and
+there is no feed, cursor or read-time parameter. Every write emits `changed` for that capability, so an app re-reads the
+snapshot rather than relying on a push payload.
 
 It declares nine local actions, one for each write, each previewing through its `plan_<write>` method and committing
-through the write. Every action's input is a JSON Schema whose properties have titles, so an app can show the fields a
-person is about to change and commit the exact plan under a host-signed grant. Writing files is visible to the host
-directly.
+through the write. Every action carries a title, a description, `reversible: false` (no separate undo action exists)
+and the exclusive `effects: ["local"]` consequence, and its input is a JSON Schema whose properties have titles. The
+previews write nothing and report exact flat or theme targets with observed existing bytes. A commit revalidates those
+observations and never destructively replaces a differing file: identical bytes are reused, and a conflicting or
+changed target is refused before writing. Generation folders stay immutable and refuse collisions.
 
 ## Plan and commit
 
 Each of the nine writes is a pair. The planning method (`plan_render`, `plan_quick`, `plan_update`, `plan_board`,
 `plan_table`, `plan_diagram`, `plan_theme_save`, `plan_theme_sync`, `plan_theme_clear`) has the write's input, is class
-`read`, and answers the preview fields `output` and `changes` without writing. Its commit (`render`, `quick`, `update`,
+`read`, and answers the preview fields `output` and `changes` without writing; flat and theme previews also list each
+target with the observed old bytes (`existing`, or `null` when absent). Its commit (`render`, `quick`, `update`,
 `board`, `table`, `diagram`, `theme_save`, `theme_sync`, `theme_clear`) takes exactly `{ planId }` and applies what the
-preview showed. A plan commits once, for fifteen minutes, only through the method it names; a stale or reused id is
-`PLAN_INVALID` or `PLAN_USED`. `validate` is a read-only dry run with no plan id.
+preview showed. A plan is valid for fifteen minutes and only through the method it names. A completed commit replayed
+with the same `planId` returns its first result without running the handler again; an unknown, expired or wrong-method
+id is `PLAN_INVALID`, and an in-flight or failed-after-start id is `PLAN_USED`. Make a new plan only after confirming
+the earlier write did not happen. `validate` is a read-only dry run with no plan id.

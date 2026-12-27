@@ -20,7 +20,7 @@ const EMPTY = { type: "object", properties: {}, additionalProperties: false } as
  */
 export function statusHandler(parts: StatusParts): MethodHandler {
   return {
-    description: "Read Charts' state, its host range and its (empty) account list.",
+    description: "Read Charts status: version, host range and tested list, empty account list, unguarded agents and next step. No input; reads no files and writes nothing. Use capabilities for build details.",
     input: EMPTY,
     output: STATUS_SCHEMA,
     async run(_env, _input, call) {

@@ -34,6 +34,8 @@ const CONTRACT = ["For", "Not for", "Publishes", "Consumes", "Run by"]
 /** The organisation's reusable workflows, and the commit reviewed for this repository. */
 const REUSABLE = "we-the-rebel-alliance/.github/.github/workflows"
 const RELEASE_COMMIT = "df619fa03ec7fcd69cf0c415170edc204c6418b9"
+/** The release tag a package version names: `v<version>`. */
+const betaTag = (value: string) => `v${value}`
 
 const prose = (text: string) => text.replace(/```[\s\S]*?```/g, "").replace(/`[^`\n]*`/g, "")
 
@@ -75,11 +77,11 @@ describe("the docs set", () => {
     const lock = JSON.parse(read("package-lock.json")) as { packages: Record<string, { resolved?: string }> }
     const pinned = lock.packages["node_modules/@we-the-rebel-alliance/plugin-contract"]?.resolved?.split("#")[1]
     expect(pinned).toMatch(/^[0-9a-f]{40}$/)
-    expect(page).toContain(`v${version}`)
+    expect(page).toContain(betaTag(version))
     expect(page).toContain(manifest.plugin.host.opencode)
     expect(page).toContain(pinned!)
     for (const artefact of ["conformance.json", "SHA256SUMS"]) expect(page).toContain(artefact)
-    // The hosted pin is the old release until it moves to this repository's 0.0.0 line (app#8745).
+    // The hosted pin is the old release until it moves to this repository's 0.0.0 line.
     const runBy = read("README.md").match(/^- \*\*Run by:\*\* (.+)$/m)?.[1] ?? ""
     for (const document of [page, runBy]) {
       expect(document).toContain("`deploy` pins")
@@ -87,7 +89,6 @@ describe("the docs set", () => {
     }
     expect(page).toContain("envs/prod.yaml")
     expect(page).toContain("envs/staging.yaml")
-    expect(page).toContain("app#8745")
   })
 
   test("every relative link in the README resolves", () => {
@@ -131,7 +132,7 @@ describe("the docs set", () => {
     // so the calling job is `plugin` and the required `ci` is a top-level job of this workflow.
     const plugin = workflow.jobs.plugin!
     expect(plugin.uses).toBe(`${REUSABLE}/reusable-plugin-ci.yml@master`)
-    expect(plugin.with).toEqual({ runner: "boxd-public", install: true, "opencode-version": "2.6.4" })
+    expect(plugin.with).toEqual({ runner: "boxd-public", install: true, "opencode-version": "2.6.7" })
     const repoCheck = workflow.jobs["repo-check"]!
     expect(repoCheck.uses).toBe(`${REUSABLE}/reusable-repository-check.yml@master`)
     expect(repoCheck.with).toEqual({ runner: "boxd-public", kind: "plugin" })
@@ -262,7 +263,8 @@ describe("the docs set", () => {
 
   test("README installs from a release tag, never from an untagged branch", () => {
     const readme = read("README.md")
-    expect(readme).toContain(`github:we-the-rebel-alliance/charts-plugin#v${version}`)
+    expect(readme).toContain(`github:we-the-rebel-alliance/charts-plugin#${betaTag(version)}`)
+    expect(readme).not.toContain(`github:we-the-rebel-alliance/charts-plugin#beta-v0.0.0`)
     expect(readme).not.toMatch(/plugin add github:we-the-rebel-alliance\/charts-plugin\s*$/m)
     expect(readme).not.toContain("#master")
     expect(readme).toContain("Nothing to sign in to")
@@ -302,27 +304,20 @@ describe("the docs set", () => {
   })
 })
 
-describe("the tested hosts", () => {
-  test("every \"tested on\" list is TESTED_HOSTS, which is 2.6.4 alone", () => {
-    expect([...TESTED_HOSTS]).toEqual(["2.6.4"])
-    expect(TESTED_HOST).toBe(TESTED_HOSTS[0]!)
+describe("the supported and tested hosts", () => {
+  test("the host is exact 2.6.7 and tested stays empty until stock verification", () => {
+    expect([...TESTED_HOSTS]).toEqual([])
+    expect(TESTED_HOST).toBe("2.6.7")
+    expect(HOST_RANGE).toBe("2.6.7")
     expect(HOST_RANGE).toBe(manifest.plugin.host.opencode)
-    const expected = TESTED_HOSTS.join(", ")
-    let found = 0
-    for (const document of ["README.md", "AGENTS.md", "docs/configuration.md", "docs/getting-started/installation.md", "CHANGELOG.md"]) {
-      const text = read(document).replace(/\s+/g, " ")
-      for (let at = text.indexOf("tested on "); at !== -1; at = text.indexOf("tested on ", at + 1)) {
-        found += 1
-        expect({ document, after: text.slice(at + "tested on ".length, at + "tested on ".length + expected.length) }).toEqual({ document, after: expected })
-      }
+    for (const version of ["2.5.1", "2.6.4", "2.6.5", "2.6.6", "2.7.0"]) expect(hostInRange(version)).toBe(false)
+    expect(hostInRange("2.6.7")).toBe(true)
+    // The current documents must not claim a tested stock binary before one ran.
+    for (const document of ["README.md", "AGENTS.md", "docs/configuration.md", "docs/getting-started/installation.md", "docs/reference/contract.md"]) {
+      expect({ document, claimsTested: /tested on\s+\d/.test(read(document)) }).toEqual({ document, claimsTested: false })
     }
-    expect(found).toBeGreaterThan(0)
-    // Inside the range but untested, and outside it.
-    expect(hostInRange("2.5.1")).toBe(true)
-    expect(hostInRange("2.5.0")).toBe(false)
-    expect(hostInRange("2.4.5")).toBe(false)
-    expect(hostInRange("2.7.0")).toBe(false)
-    expect(TESTED_HOSTS).not.toContain("2.5.1")
+    expect(read("docs/getting-started/installation.md")).toContain("tested")
+    expect(read("README.md")).toContain("tested")
   })
 })
 

@@ -1,6 +1,7 @@
-import { existsSync, readdirSync } from "node:fs"
+import { existsSync, lstatSync, readdirSync, type Dirent } from "node:fs"
 import { join } from "node:path"
 import type { Json } from "../engines/common.js"
+import { confine } from "../paths.js"
 import type { HostThemeStore } from "../themes/host.js"
 import { savedThemeNames, THEME_DIR } from "../themes/store.js"
 import type { MethodHandler } from "./types.js"
@@ -36,17 +37,32 @@ const STATE_OUTPUT = {
 
 const cut = (value: string, max: number) => (value.length <= max ? value : value.slice(0, max))
 
-/** Every file under the output folder, relative to the workspace, at most 50. */
+/** Every regular file under the confined output folder, relative to the workspace, at most 50; links are never followed. */
 function outputFiles(outDir: string, directory: string): string[] {
   if (!existsSync(directory)) return []
   const found: string[] = []
+  const shown = (relative: string) => (outDir === "" ? relative : `${outDir}/${relative}`)
   const walk = (at: string, prefix: string): void => {
     if (found.length >= 50) return
-    for (const entry of readdirSync(at, { withFileTypes: true })) {
+    let entries: Dirent[]
+    try {
+      entries = readdirSync(at, { withFileTypes: true })
+    } catch {
+      return
+    }
+    for (const entry of entries) {
       if (found.length >= 50) return
       const relative = prefix === "" ? entry.name : `${prefix}/${entry.name}`
-      if (entry.isDirectory()) walk(join(at, entry.name), relative)
-      else if (entry.isFile()) found.push(`${outDir}/${relative}`)
+      const path = join(at, entry.name)
+      let info: ReturnType<typeof lstatSync>
+      try {
+        info = lstatSync(path)
+      } catch {
+        continue
+      }
+      if (info.isSymbolicLink()) continue
+      if (info.isDirectory()) walk(path, relative)
+      else if (info.isFile()) found.push(shown(relative))
     }
   }
   walk(directory, "")
@@ -57,18 +73,22 @@ function outputFiles(outDir: string, directory: string): string[] {
  * charts.state: the snapshot source `charts.state` reads. It lists the files a render wrote (the output folder), the
  * saved themes and the theme synced for this session. Every write emits `changed` for this capability, so an app
  * re-reads here and remains pull-first.
+ *
+ * The output folder is confined to the workspace as a real path before it is read: `..`, an absolute path elsewhere or
+ * a symbolic link that leads out is refused with PATH_OUTSIDE_WORKSPACE, and links inside the folder are skipped.
  */
 export function stateHandler(store: HostThemeStore): MethodHandler {
   return {
-    description: "List the chart output files, the saved themes and this session's synced theme.",
+    description: "List up to 50 output files under the configured outDir, saved theme names and this session's synced theme. No input; reads only the declared workspace folders and writes nothing. The charts.state snapshot source.",
     input: { type: "object", properties: {}, additionalProperties: false },
     output: STATE_OUTPUT,
     async run(env, _input, call) {
-      const outDir = env.defaults.outDir
-      const directory = join(env.workspace.directory, outDir)
-      // Both lists are directory reads: assert before listing, not after the entries are in hand.
-      await env.assertFiles("read", [`${outDir}/*`])
-      const files = outputFiles(outDir, directory)
+      const outDir = confine(env.workspace, env.defaults.outDir, "write")
+      const folder = outDir.relative === "." ? "" : outDir.relative
+      const resource = folder === "" ? "*" : `${folder}/*`
+      // The output folder is a directory read: assert before listing, not after the entries are in hand.
+      await env.assertFiles("read", [resource])
+      const files = outputFiles(folder, outDir.absolute)
       await env.assertFiles("read", [`${THEME_DIR}/*`])
       const themes = savedThemeNames({ workspace: env.workspace, configured: env.configuredThemes })
       const items: { id: string; text: string }[] = files.map((file) => ({ id: cut(file, 128), text: cut(file, 200) }))
