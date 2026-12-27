@@ -19,10 +19,10 @@ or MCP server.
 
 ## Publishes
 
-A release is the GitHub Release `v0.0.0-beta.1`, created by `.github/workflows/release.yml` from a beta tag on `master`
+A release is the GitHub Release `v0.0.0-beta.2`, created by `.github/workflows/release.yml` from a beta tag on `master`
 whose `v<version>` tag matches the version in `package.json`. It carries three files:
 
-- `we-the-rebel-alliance-charts-plugin-0.0.0-beta.1.tgz`: the packed `@we-the-rebel-alliance/charts-plugin` 0.0.0-beta.1
+- `we-the-rebel-alliance-charts-plugin-0.0.0-beta.2.tgz`: the packed `@we-the-rebel-alliance/charts-plugin` 0.0.0-beta.2
   package from `npm pack`. Its `capabilities` manifest is schema version 2, and its host API supports OpenCode `2.6.7`;
   the `tested` list stays empty until a stock 2.6.7 binary passes.
 - `conformance.json`: the `plugin-kit check --json` report for that manifest.
@@ -33,7 +33,7 @@ Nothing is published to npm. The documentation site is built from `docs/` and pu
 
 ## Consumes
 
-Charts takes `@we-the-rebel-alliance/plugin-contract` v0.0.0-beta.2, at commit `e6eb2d0715665d27fbe5f921171c5de224d2c3bd`
+Charts takes `@we-the-rebel-alliance/plugin-contract` v0.0.0-beta.3, at commit `adf52f959f68bab604d8a28c457f7d60a1517986`
 as a development dependency: its manifest, register and conformance kit. Its code is bundled into `dist/` at build time.
 
 The OpenCode host API is `2.6.7`, `@opencode/plugin` and `@opencode/sdk`, at exact versions and with their lockfile
@@ -47,5 +47,4 @@ server, and nothing is fetched at runtime.
 ## Run by
 
 Charts reaches people two ways. A person installs it in their own OpenCode from a release tag. The managed host runs
-it at the release `deploy` pins: `v0.0.8`, in `envs/prod.yaml` and `envs/staging.yaml`, through the product's curated
-pin. The pin stays on `v0.0.8` until it moves to this repository's 0.0.x line.
+it at its curated release pin (`v0.0.8`). The pin stays on `v0.0.8` until it moves to this repository's 0.0.x line.
