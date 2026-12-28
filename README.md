@@ -58,15 +58,15 @@ network.
 
 - **For:** OpenCode agents and the people who work with them, drawing publication-grade charts, maps, tables, diagrams and dashboards from a spec, a chart document or workspace files, as deterministic SVG, PNG, GIF or offline HTML.
 - **Not for:** publishing, hosting or sharing what it draws, or the plugin contract itself. `artifacts` publishes and shares a page, dashboard or app, and `plugin-contract` holds the manifest, permissions and conformance kit Charts implements. Charts reads no network service and holds no account.
-- **Publishes:** the GitHub Release `v0.0.0-beta.2`, with the packed `@we-the-rebel-alliance/charts-plugin` 0.0.0-beta.2 tarball whose `capabilities` manifest is schema version 2 and targets OpenCode `2.6.7` as the supported beta host (`tested` stays empty; other versions start and report untested status, refusing only when a required API is missing), `conformance.json` from `plugin-kit check --json`, and `SHA256SUMS` over the other two. Nothing is published to npm.
-- **Consumes:** `@we-the-rebel-alliance/plugin-contract` v0.0.0-beta.3, at commit `adf52f959f68bab604d8a28c457f7d60a1517986` (`package-lock.json` resolves the same commit) as a development dependency; the OpenCode host API 2.6.7 (`@opencode/plugin` and `@opencode/sdk`, exact and locked); and its chart engines at the exact versions in `package.json`, bundled into `dist/` and recorded in `NOTICE`. It reaches no vendor API or MCP server, and downloads nothing at runtime.
+- **Publishes:** the GitHub Release `v0.0.0-beta.3`, with the packed `@we-the-rebel-alliance/charts-plugin` 0.0.0-beta.3 tarball whose `capabilities` manifest is schema version 2 and targets OpenCode `2.6.7` as the supported beta host (`tested` stays empty; other versions start and report untested status, refusing only when a required API is missing), `conformance.json` from `plugin-kit check --json`, and `SHA256SUMS` over the other two. Nothing is published to npm.
+- **Consumes:** `@we-the-rebel-alliance/plugin-contract` v0.0.0-beta.6, at commit `c8fbd1b6d9af4bdb8459ef82f6979051c16aed23` (`package-lock.json` resolves the same commit) as a development dependency; the OpenCode host API 2.6.7 (`@opencode/plugin` and `@opencode/sdk`, exact and locked); and its chart engines at the exact versions in `package.json`, bundled into `dist/` and recorded in `NOTICE`. It reaches no vendor API or MCP server, and downloads nothing at runtime.
 - **Run by:** a person's own OpenCode, from a release tag; and the managed host, at its curated release pin (`v0.0.8`), until the pin moves to this repository's 0.0.x line.
 
 ### Connection display
 
 Hosts can load `./package.json` and `./presentation.v1.json` from the installed package without starting the plugin.
 Use `./icon.svg`, `./icon-128.png` or `./icon-256.png` for the plugin. Supply your own product name, logo and theme through
-[the presentation API](https://github.com/we-the-rebel-alliance/plugin-contract/blob/v0.0.0-beta.3/docs/reference/presentation.md).
+[the presentation API](https://github.com/we-the-rebel-alliance/plugin-contract/blob/c8fbd1b6d9af4bdb8459ef82f6979051c16aed23/docs/reference/presentation.md).
 This plugin declares no separate account flow. Check service and local prerequisites before showing it as ready.
 
 ## Highlights
@@ -91,10 +91,10 @@ This plugin declares no separate account flow. Check service and local prerequis
 
 ```sh
 # 1. Install from the release tag.
-opencode plugin add github:we-the-rebel-alliance/charts-plugin#v0.0.0-beta.2
+opencode plugin add github:we-the-rebel-alliance/charts-plugin#v0.0.0-beta.3
 
 # 2. Optional: set the theme and output folder in opencode.json.
-#    ["github:we-the-rebel-alliance/charts-plugin#v0.0.0-beta.2", { "theme": "light", "outDir": "outputs/charts" }]
+#    ["github:we-the-rebel-alliance/charts-plugin#v0.0.0-beta.3", { "theme": "light", "outDir": "outputs/charts" }]
 
 # 3. In a session, ask:
 #    Draw a line chart of data/revenue.csv: month against revenue_eur, coloured by region.
