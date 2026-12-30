@@ -19,10 +19,10 @@ or MCP server.
 
 ## Publishes
 
-A release is the GitHub Release `v0.0.14`, created by `.github/workflows/release.yml` from a release tag on `master`
+A release is the GitHub Release `v0.0.15`, created by `.github/workflows/release.yml` from a release tag on `master`
 whose `v<version>` tag matches the version in `package.json`. It carries three files:
 
-- `we-the-rebel-alliance-charts-plugin-0.0.14.tgz`: the packed `@we-the-rebel-alliance/charts-plugin` 0.0.14
+- `we-the-rebel-alliance-charts-plugin-0.0.15.tgz`: the packed `@we-the-rebel-alliance/charts-plugin` 0.0.15
   package from `npm pack`. Its `capabilities` manifest is schema version 2, and its host API supports OpenCode `2.6.7`;
   the `tested` list stays empty until a stock 2.6.7 binary passes.
 - `conformance.json`: the `plugin-kit check --json` report for that manifest.

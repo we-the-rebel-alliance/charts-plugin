@@ -56,7 +56,7 @@ A theme can also come from the plugin's options, in `opencode.json(c)`:
 ```json
 {
   "plugins": [
-    ["github:we-the-rebel-alliance/charts-plugin#v0.0.14", { "themes": { "acme": { "extends": "light", "colors": { "highlight": "#0B5FFF" } } } }]
+    ["github:we-the-rebel-alliance/charts-plugin#v0.0.15", { "themes": { "acme": { "extends": "light", "colors": { "highlight": "#0B5FFF" } } } }]
   ]
 }
 ```

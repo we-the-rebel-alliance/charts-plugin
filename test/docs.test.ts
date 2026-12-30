@@ -26,7 +26,7 @@ const DOCS = [
 ]
 
 /** The repository style's README sections, in their order. The contract is always present. */
-const SECTIONS = ["What it does", "Contract", "Highlights", "30-second start", "Documentation", "Development", "Release", "Licence"]
+const SECTIONS = ["What it does", "Contract", "Highlights", "30-second start", "Documentation", "Capabilities", "Errors", "Development", "Release", "Licence"]
 
 /** The five lines of the contract, in their order. */
 const CONTRACT = ["For", "Not for", "Publishes", "Consumes", "Run by"]
