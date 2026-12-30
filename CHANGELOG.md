@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.0.15] - 2026-12-30
+
+- **Documentation:** README has the canonical ten-section layout with top-level Capabilities and Errors sections, and install pins name `v0.0.15`.
+- **Skills:** the charts skill names the four snapshot sources and all nine actions, with the allow-by-default access rules of `plugin-contract` v0.8.3.
+- **Release:** plain `0.0.15` version and `v0.0.15` tag; documentation, conformance fixture and bundle updated for the release.
+
 ## [0.0.14] - 2026-12-30
 
 - **Contract:** moves to `plugin-contract` v0.8.3, commit `cccf84a31421717b335bde9f7d06bf86e5a863ec`.

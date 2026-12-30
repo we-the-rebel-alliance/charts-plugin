@@ -94,11 +94,26 @@ Interactions are `tooltip: "auto"` or `"off"`, `legend: "static"` or `"highlight
    "expectedRevision": "sha256:…", "patch": {…}}`, then committing with `tools.charts.update({ planId })`. A stale
    revision is `DOCUMENT_REVISION_MISMATCH` before anything is drawn; a change of data or meaning is a new document.
 
+## Sources and actions
+
+Charts declares four snapshot sources. `charts.state` is the `state` snapshot: the output files, the saved themes and
+this session's synced theme. `charts.themes` is the `themes_snapshot` list of built-in and named themes.
+`charts.catalogue` is the `catalogue_snapshot` table of the 79 chart types. `charts.capabilities` is the
+`capabilities_snapshot` record of this build's formats, engines, themes, fonts, limits, documents and recipes. All four
+are free, bounded snapshot reads, and every write emits `changed` for `charts.state`.
+
+The nine local actions each preview through their plan and commit through their write: `charts.render`
+(`plan_render` then `render`), `charts.quick` (`plan_quick` then `quick`), `charts.update` (`plan_update` then
+`update`), `charts.board` (`plan_board` then `board`), `charts.table` (`plan_table` then `table`), `charts.diagram`
+(`plan_diagram` then `diagram`), `charts.theme-save` (`plan_theme_save` then `theme_save`), `charts.theme-sync`
+(`plan_theme_sync` then `theme_sync`) and `charts.theme-clear` (`plan_theme_clear` then `theme_clear`).
+
 ## Access levels
 
-`all` (default) allows every method unless a user OpenCode rule asks or denies; `ask-changes` asks before every
-mutating method; `read-only` denies mutating methods. Plans and other reads always run. A method with
-`effect: "deny"` stays off, and user rules always apply.
+`all` (default) allows every method unless a user OpenCode rule asks or denies it or the method sets
+`effect: "deny"`. Under `ask-changes`, reads and plans run and every mutating method asks first. Under `read-only`,
+reads and plans run and mutating methods are denied. A method with `effect: "deny"` stays off, and user rules always
+apply.
 
 ## Errors
 

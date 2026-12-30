@@ -1,11 +1,11 @@
 # Release
 
 A release is an annotated tag `v<version>` on a green commit of `master`, matching the plain `X.Y.Z` version in
-`package.json`. Pushing the tag starts `release.yml`. `v0.0.14` is a release for OpenCode 2.6.7.
+`package.json`. Pushing the tag starts `release.yml`. `v0.0.15` is a release for OpenCode 2.6.7.
 
 ## The tag
 
-`package.json`'s `version` and the tag must agree, such as `0.0.14` with `v0.0.14`. A tag that does not name the
+`package.json`'s `version` and the tag must agree, such as `0.0.15` with `v0.0.15`. A tag that does not name the
 package's version fails the release before anything is published. The tag must be on a `master` commit, and a release
 tag is never moved or reused.
 
@@ -23,7 +23,7 @@ GitHub Release with exactly three files:
 A consumer installs from the tag:
 
 ```sh
-opencode plugin add github:we-the-rebel-alliance/charts-plugin#v0.0.14
+opencode plugin add github:we-the-rebel-alliance/charts-plugin#v0.0.15
 ```
 
 The repository commits `dist/`, so a Git install needs no build and no lifecycle script. Releases are not published to
