@@ -56,12 +56,12 @@ A theme can also come from the plugin's options, in `opencode.json(c)`:
 ```json
 {
   "plugins": [
-    ["github:we-the-rebel-alliance/charts-plugin#v0.0.0-beta.3", { "themes": { "acme": { "extends": "light", "colors": { "highlight": "#0B5FFF" } } } }]
+    ["github:we-the-rebel-alliance/charts-plugin#v0.0.14", { "themes": { "acme": { "extends": "light", "colors": { "highlight": "#0B5FFF" } } } }]
   ]
 }
 ```
 
-`theme_save` is a write with `effect: "ask"`, so it prompts even under `access: "all"`.
+`theme_save` is a write: it runs under `access: "all"` by default, asks under `ask-changes`, and is denied under `read-only`; a user rule or `effect: "deny"` still applies.
 
 ## Semantic colours
 
@@ -78,7 +78,7 @@ A host that has its own theme can pass it to the session:
 - `tools.charts.theme_get` answers the theme this session resolves, if a host synced one.
 - `tools.charts.theme_clear` removes it.
 
-`theme_sync` and `theme_clear` are writes with `effect: "ask"`; `theme_get` is a read. A render that names its own theme ignores the synced one.
+`theme_sync` and `theme_clear` are writes, and `theme_get` is a read. A render that names its own theme ignores the synced one.
 
 ## Contrast
 

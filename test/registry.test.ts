@@ -108,8 +108,8 @@ describe("the registry", () => {
     const pkgFull = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as { capabilities: typeof installed }
     expect(installed).toEqual(pkgFull.capabilities)
     expect(installed.version).toBe(2)
-    // The beta release line is 0.0.N-beta, then 0.0.N-beta.1 and so on, so the version is checked as a shape.
-    expect(pkg.version).toMatch(/^0\.0\.\d+-beta(?:\.\d+)?$/)
+    // Releases are plain X.Y.Z versions, with no beta suffix.
+    expect(pkg.version).toMatch(/^0\.0\.\d+$/)
   })
 })
 

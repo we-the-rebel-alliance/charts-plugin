@@ -179,8 +179,8 @@ async function execute(plugin: FakePlugin, name: string, input: unknown): Promis
 }
 
 describe("the v2 package, manifest and presentation", () => {
-  test("the package and its exact host pins, lockfile entries and exports are the beta shape", () => {
-    expect(pkg.version).toBe("0.0.0-beta.3")
+  test("the package and its exact host pins, lockfile entries and exports are the release shape", () => {
+    expect(pkg.version).toBe("0.0.14")
     expect(pkg.private).toBe(true)
     expect(pkg.capabilities.version).toBe(2)
     expect(pkg.capabilities.accounts).toBeUndefined()
@@ -190,8 +190,8 @@ describe("the v2 package, manifest and presentation", () => {
     expect(pkg.devDependencies["@opencode/plugin"]).toBe("2.6.7")
     expect(pkg.devDependencies["@opencode/sdk"]).toBe("2.6.7")
     for (const method of Object.values(pkg.capabilities.methods) as Record<string, unknown>[]) expect(method.accounts).toBe("none")
-    expect(Object.values(pkg.capabilities.methods)).toHaveLength(26)
-    expect(pkg.capabilities.sources).toHaveLength(1)
+    expect(Object.values(pkg.capabilities.methods)).toHaveLength(29)
+    expect(pkg.capabilities.sources).toHaveLength(4)
     expect(pkg.capabilities.actions).toHaveLength(9)
     expect(Object.keys(pkg.capabilities.events)).toEqual(["changed"])
 
@@ -199,8 +199,8 @@ describe("the v2 package, manifest and presentation", () => {
       version: string
       packages: Record<string, { version?: string; resolved?: string; integrity?: string; devDependencies?: Record<string, string> }>
     }
-    expect(lock.version).toBe("0.0.0-beta.3")
-    expect(lock.packages[""]?.version).toBe("0.0.0-beta.3")
+    expect(lock.version).toBe("0.0.14")
+    expect(lock.packages[""]?.version).toBe("0.0.14")
     expect(lock.packages[""]?.devDependencies?.["@opencode/plugin"]).toBe("2.6.7")
     expect(lock.packages[""]?.devDependencies?.["@opencode/sdk"]).toBe("2.6.7")
     for (const name of ["@opencode/plugin", "@opencode/sdk"]) {
@@ -224,7 +224,7 @@ describe("the v2 package, manifest and presentation", () => {
     const installed = readInstalledManifest(ROOT, { version: pkg.version })
     expect(installed.ok).toBe(true)
     if (!installed.ok) return
-    expect(installed.value.version).toBe("0.0.0-beta.3")
+    expect(installed.value.version).toBe("0.0.14")
     expect(installed.value.manifest).toEqual(manifest)
     expect(installed.value.hash).toMatch(/^sha256:[0-9a-f]{64}$/)
   })
@@ -269,6 +269,56 @@ describe("the charts.state personal whole-source snapshot", () => {
     expect(manifest).not.toHaveProperty("egress")
     expect(manifest.methods.state).toEqual({ class: "read", accounts: "none", operations: ["file.read"] })
     expect(manifest.events.changed).toEqual({})
+  })
+
+  test("declares the themes, catalogue and capabilities snapshots with truthful classifications", () => {
+    expect(manifest.sources.slice(1)).toEqual([
+      {
+        id: "charts.themes",
+        kind: "snapshot",
+        category: "file",
+        private: true,
+        operations: ["file.read"],
+        input: {},
+        service: { id: "charts.themes", label: "Charts themes" },
+        signals: ["bus"],
+        cost: { class: "free" },
+        maxBytes: 65536,
+        output: "list",
+        method: "themes_snapshot",
+      },
+      {
+        id: "charts.catalogue",
+        kind: "snapshot",
+        category: "work",
+        private: false,
+        operations: ["charts.catalogue_snapshot"],
+        input: {},
+        service: { id: "charts.catalogue", label: "Charts catalogue" },
+        cost: { class: "free" },
+        maxBytes: 65536,
+        output: "table",
+        method: "catalogue_snapshot",
+      },
+      {
+        id: "charts.capabilities",
+        kind: "snapshot",
+        category: "work",
+        private: true,
+        operations: ["file.read"],
+        input: {},
+        service: { id: "charts.capabilities", label: "Charts capabilities" },
+        signals: ["bus"],
+        cost: { class: "free" },
+        maxBytes: 65536,
+        output: "record",
+        method: "capabilities_snapshot",
+      },
+    ])
+    expect(manifest.methods.themes_snapshot).toEqual({ class: "read", accounts: "none", operations: ["file.read"] })
+    expect(manifest.methods.catalogue_snapshot).toEqual({ class: "read", accounts: "none", operations: ["charts.catalogue_snapshot"] })
+    expect(manifest.methods.capabilities_snapshot).toEqual({ class: "read", accounts: "none", operations: ["charts.capabilities_snapshot", "file.read"] })
+    for (const source of manifest.sources) expect(source).not.toHaveProperty("scope")
   })
 
   test("the snapshot is bounded, untrusted, personal local state that reads only its declared folders", async () => {
@@ -555,13 +605,13 @@ describe("account-free setup and the supported host", () => {
       const status = await execute(plugin, "status", {})
       expect(status).toMatchObject({
         name: "charts",
-        version: "0.0.0-beta.3",
+        version: "0.0.14",
         host: { version: "2.6.7", range: "2.6.7", tested: [] },
         state: "ready",
         accounts: [],
         nextStep: null,
       })
-      expect(status.unguardedAgents).toEqual(["build"])
+      expect(status.unguardedAgents).toEqual([])
       expect(plugin.tools.has("status")).toBe(true)
       expect([...plugin.tools.keys()].some(name => /sign|login|connect|probe/i.test(name))).toBe(false)
     } finally {

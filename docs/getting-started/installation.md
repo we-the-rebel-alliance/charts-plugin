@@ -12,7 +12,7 @@ Charts is an OpenCode plugin. It has no provider, no account and no credentials,
 Install from a release tag:
 
 ```sh
-opencode plugin add github:we-the-rebel-alliance/charts-plugin#v0.0.0-beta.3
+opencode plugin add github:we-the-rebel-alliance/charts-plugin#v0.0.14
 ```
 
 The package is `@we-the-rebel-alliance/charts-plugin`. It exports the server entry and the terminal UI, and it has no
@@ -25,7 +25,7 @@ Options are read from the plugin's entry in `opencode.json(c)`:
 ```json
 {
   "plugins": [
-    ["github:we-the-rebel-alliance/charts-plugin#v0.0.0-beta.3", { "theme": "light", "outDir": "outputs/charts" }]
+    ["github:we-the-rebel-alliance/charts-plugin#v0.0.14", { "theme": "light", "outDir": "outputs/charts" }]
   ]
 }
 ```
@@ -50,12 +50,14 @@ chart types, each with a working example.
 | `ask-changes` | run | ask first |
 | `read-only` | run | are off |
 
-A read is `validate`, `recommend`, `capabilities`, `catalogue`, `themes`, `status`, `state`, `theme_get` and the nine
-`plan_*` methods. The nine commits (`render`, `quick`, `update`, `board`, `table`, `diagram`, `theme_save`,
-`theme_sync`, `theme_clear`) are writes. Every commit takes only the `planId` its plan answered. The three theme
-commits ask even under `all`, because they change what every later render in the session uses.
+A read is `validate`, `recommend`, `capabilities`, `catalogue`, `themes`, `status`, `state`, `theme_get`,
+`themes_snapshot`, `catalogue_snapshot`, `capabilities_snapshot` and the nine `plan_*` methods. The nine commits
+(`render`, `quick`, `update`, `board`, `table`, `diagram`, `theme_save`, `theme_sync`, `theme_clear`) are writes.
+Every commit takes only the `planId` its plan answered.
 
-An agent's own rules still narrow the plugin's level, and a per-tool rule wins for that one tool for that account.
+Under `all` every method is allowed by default unless a user OpenCode rule asks or denies it or the method sets
+`effect: "deny"`. `ask-changes` asks before every mutating method; `read-only` denies mutating methods. An agent's
+own rules and a per-tool rule still apply: a rule wins for that one tool for that account.
 
 ## Update
 

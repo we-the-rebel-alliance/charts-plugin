@@ -270,7 +270,7 @@ describe("the docs set", () => {
   })
 
   test("the changelog opens with the package version", () => {
-    const headings = [...read("CHANGELOG.md").matchAll(/^##\s+(\S+)/gm)].map(match => match[1]!)
+    const headings = [...read("CHANGELOG.md").matchAll(/^##\s+\[?([^\]\s]+)\]?/gm)].map(match => match[1]!)
     expect(headings[0]).toBe(version)
   })
 
@@ -323,9 +323,11 @@ describe("the model-facing text", () => {
   test("no skill or doc says a tool asks under the default, and every write is named as a write", () => {
     const reads = Object.entries(manifest.methods).filter(([, item]) => item.class === "read").map(([name]) => name)
     const plans = ["render", "quick", "update", "board", "table", "diagram", "theme_save", "theme_sync", "theme_clear"].map(name => `plan_${name}`)
-    expect(reads.sort()).toEqual(["capabilities", "catalogue", "recommend", "state", "status", "theme_get", "themes", "validate", ...plans].sort())
+    expect(reads.sort()).toEqual(["capabilities", "capabilities_snapshot", "catalogue", "catalogue_snapshot", "recommend", "state", "status", "theme_get", "themes", "themes_snapshot", "validate", ...plans].sort())
     const text = [read("README.md"), read("skills/charts/SKILL.md"), read("docs/capabilities.md")].join("\n")
     expect(text).not.toContain("the writers ask by default")
-    for (const name of ["theme_save", "theme_sync", "theme_clear"]) expect(manifest.methods[name]!.effect).toBe("ask")
+    expect(text).not.toContain("asks even under")
+    expect(text).not.toContain('effect: "ask"')
+    for (const name of ["theme_save", "theme_sync", "theme_clear"]) expect(manifest.methods[name]!.effect).toBeUndefined()
   })
 })

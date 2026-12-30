@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.0.14] - 2026-12-30
+
+- **Contract:** moves to `plugin-contract` v0.8.3, commit `cccf84a31421717b335bde9f7d06bf86e5a863ec`.
+- **Permissions:** allow-by-default under `access: "all"`; `ask-changes` asks for mutating methods, `read-only` denies them, and `effect: "deny"` and user OpenCode rules still apply. The theme writes no longer set `effect: "ask"`.
+- **Snapshot sources:** adds `charts.themes` (`list`, `themes_snapshot`), `charts.catalogue` (`table`, `catalogue_snapshot`) and `charts.capabilities` (`record`, `capabilities_snapshot`) beside `charts.state`; all four are free, bounded, private/local as classified and recorded in the conformance fixture.
+- **Release:** plain `0.0.14` version and `v0.0.14` tag; documentation, skills, conformance fixture, bundle and licence notices updated for the release.
+
 ## 0.0.0-beta.3 (2026-12-28)
 
 - **Contract:** moves to `plugin-contract` v0.0.0-beta.6, commit `c8fbd1b6d9af4bdb8459ef82f6979051c16aed23`.

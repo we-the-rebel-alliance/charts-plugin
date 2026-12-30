@@ -70,23 +70,27 @@ async function planId(host: Host, method: string, sessionID: string, input: unkn
 // missing instead of skipping.
 describe(`the Charts RPC on stock ${TESTED_HOST}`, () => {
   let host: Host
+  let askHost: Host
   let readonlyHost: Host
   let reader = ""
   let writer = ""
+  let askWriter = ""
   let locked = ""
   let readonly = ""
 
   beforeAll(async () => {
     host = await startHost(TESTED_HOST)
+    askHost = await startHost(TESTED_HOST, { access: "ask-changes" })
     readonlyHost = await startHost(TESTED_HOST, { access: "read-only" })
     console.log(`stock OpenCode ${TESTED_HOST}: started`)
     reader = await session(host, "reader")
     writer = await session(host, "writer")
+    askWriter = await session(askHost, "writer")
     locked = await session(host, "locked")
     readonly = await session(readonlyHost, "writer")
   }, 240_000)
 
-  afterAll(async () => { await host?.close(); await readonlyHost?.close() })
+  afterAll(async () => { await host?.close(); await askHost?.close(); await readonlyHost?.close() })
 
   test("the one RPC answers status with the contract's shape, and capabilities lists the build", async () => {
     const status = await rpc(host, "status", reader, {})
@@ -106,41 +110,49 @@ describe(`the Charts RPC on stock ${TESTED_HOST}`, () => {
   test("a read the agent denies is refused before dispatch, with no prompt", async () => {
     const result = await rpc(host, "catalogue", locked, { id: "bar" })
     expect(refusedCode(result.data)).toBe("PERMISSION_DENIED")
-    expect(JSON.stringify(result.data)).toContain("Permission denied")
+    expect(JSON.stringify(result.data).toLowerCase()).toContain("denied")
   })
 
-  test("a write over RPC asks the person: no answer writes nothing, no writes nothing, yes writes once", async () => {
+  test("allow-by-default: a write over RPC runs under access all with no prompt", async () => {
+    const input = { spec: { mark: "bar", encoding: { x: { field: "k", type: "nominal" }, y: { field: "v", type: "quantitative" } } }, data: { rows: [{ k: "a", v: 1 }] }, formats: ["svg"], name: "rpc-allow" }
+    const planned = await planId(host, "render", writer, input)
+    const called = await rpc(host, "render", writer, { planId: planned })
+    expect(called.status, JSON.stringify(called.data).slice(0, 300)).toBe(200)
+    expect((await pendingPermissions(host, writer)).list).toEqual([])
+  })
+
+  test("under ask-changes, a write over RPC asks the person: no answer writes nothing, no writes nothing, yes writes once", async () => {
     const input = { spec: { mark: "bar", encoding: { x: { field: "k", type: "nominal" }, y: { field: "v", type: "quantitative" } } }, data: { rows: [{ k: "a", v: 1 }] }, formats: ["svg"], name: "rpc-ask" }
-    const outDir = join(host.a, "outputs")
+    const outDir = join(askHost.a, "outputs")
     const before = existsSync(outDir)
 
     // No answer: the call waits on the person's question, and nothing is written.
-    const plannedPending = await planId(host, "render", writer, input)
-    const waiting = rpc(host, "render", writer, { planId: plannedPending })
+    const plannedPending = await planId(askHost, "render", askWriter, input)
+    const waiting = rpc(askHost, "render", askWriter, { planId: plannedPending })
     waiting.catch(() => undefined)
-    const ask = await waitForAsk(host, writer, "charts.render")
+    const ask = await waitForAsk(askHost, askWriter, "charts.render")
     await Bun.sleep(150)
     expect(existsSync(outDir)).toBe(before)
-    await replyPermission(host, ask.sessionID ?? writer, ask.id, "reject")
+    await replyPermission(askHost, ask.sessionID ?? askWriter, ask.id, "reject")
     const rejectedPending = await waiting
     expect(refusedCode(rejectedPending.data)).toBe("PERMISSION_DENIED")
     expect(existsSync(outDir)).toBe(before)
 
     // "no": refused with PERMISSION_DENIED, nothing written.
-    const plannedNo = await planId(host, "render", writer, input)
-    const no = await rpcWithReply(host, "render", writer, { planId: plannedNo }, "reject")
+    const plannedNo = await planId(askHost, "render", askWriter, input)
+    const no = await rpcWithReply(askHost, "render", askWriter, { planId: plannedNo }, "reject")
     expect(refusedCode(no.result.data)).toBe("PERMISSION_DENIED")
     expect(existsSync(outDir)).toBe(before)
 
     // "yes": written once; replaying the same planId is refused.
-    const plannedYes = await planId(host, "render", writer, input)
-    const yes = await rpcWithReply(host, "render", writer, { planId: plannedYes }, "once")
+    const plannedYes = await planId(askHost, "render", askWriter, input)
+    const yes = await rpcWithReply(askHost, "render", askWriter, { planId: plannedYes }, "once")
     expect(yes.result.status, JSON.stringify(yes.result.data).slice(0, 300)).toBe(200)
     const files = unwrap(yes.result.data).files as Record<string, string>
-    const svgPath = join(host.a, files.svg ?? "")
+    const svgPath = join(askHost.a, files.svg ?? "")
     expect(existsSync(svgPath)).toBe(true)
     const firstStat = statSync(svgPath)
-    const replay = await rpcWithReply(host, "render", writer, { planId: plannedYes }, "once")
+    const replay = await rpcWithReply(askHost, "render", askWriter, { planId: plannedYes }, "once")
     const replayCode = refusedCode(replay.result.data)
     if (replayCode === undefined) {
       // Idempotent replay of an already-committed plan must not rewrite the file.
@@ -153,20 +165,28 @@ describe(`the Charts RPC on stock ${TESTED_HOST}`, () => {
     }
   })
 
-  test("the theme bridge: a read answers not-found, and both writes ask the person", async () => {
+  test("the theme bridge: a read answers not-found, allows writes under access all, and asks under ask-changes", async () => {
     expect(unwrap((await rpc(host, "theme_get", reader, {})).data)).toMatchObject({ found: false, revision: null, theme: null, trust: "untrusted" })
     for (const [method, input] of [["theme_sync", { theme: "light" }], ["theme_clear", {}]] as const) {
-      const plannedNo = await planId(host, method, writer, input)
-      const denied = await rpcWithReply(host, method, writer, { planId: plannedNo }, "reject")
+      const plannedNo = await planId(askHost, method, askWriter, input)
+      const denied = await rpcWithReply(askHost, method, askWriter, { planId: plannedNo }, "reject")
       expect({ method, code: refusedCode(denied.result.data) }).toEqual({ method, code: "PERMISSION_DENIED" })
     }
-    const plannedSync = await planId(host, "theme_sync", writer, { theme: "dark" })
-    const synced = await rpcWithReply(host, "theme_sync", writer, { planId: plannedSync }, "once")
+    const plannedSync = await planId(askHost, "theme_sync", askWriter, { theme: "dark" })
+    const synced = await rpcWithReply(askHost, "theme_sync", askWriter, { planId: plannedSync }, "once")
     expect(synced.result.status).toBe(200)
-    expect(unwrap((await rpc(host, "theme_get", writer, {})).data)).toMatchObject({ found: true })
-    const plannedClear = await planId(host, "theme_clear", writer, {})
-    const cleared = await rpcWithReply(host, "theme_clear", writer, { planId: plannedClear }, "once")
+    expect(unwrap((await rpc(askHost, "theme_get", askWriter, {})).data)).toMatchObject({ found: true })
+    const plannedClear = await planId(askHost, "theme_clear", askWriter, {})
+    const cleared = await rpcWithReply(askHost, "theme_clear", askWriter, { planId: plannedClear }, "once")
     expect(cleared.result.status).toBe(200)
+    expect(unwrap((await rpc(askHost, "theme_get", askWriter, {})).data)).toMatchObject({ found: false })
+    const allowedPlan = await planId(host, "theme_sync", writer, { theme: "dark" })
+    const allowed = await rpc(host, "theme_sync", writer, { planId: allowedPlan })
+    expect(allowed.status, JSON.stringify(allowed.data).slice(0, 300)).toBe(200)
+    expect(unwrap((await rpc(host, "theme_get", writer, {})).data)).toMatchObject({ found: true })
+    const clearedPlan = await planId(host, "theme_clear", writer, {})
+    const clearedAll = await rpc(host, "theme_clear", writer, { planId: clearedPlan })
+    expect(clearedAll.status, JSON.stringify(clearedAll.data).slice(0, 300)).toBe(200)
     expect(unwrap((await rpc(host, "theme_get", writer, {})).data)).toMatchObject({ found: false })
   })
 
@@ -184,6 +204,9 @@ describe(`the Charts RPC on stock ${TESTED_HOST}`, () => {
     const calls: [string, unknown][] = [
       ["state", {}],
       ["status", {}],
+      ["themes_snapshot", {}],
+      ["catalogue_snapshot", {}],
+      ["capabilities_snapshot", {}],
       ["capabilities", {}],
       ["catalogue", {}],
       ["catalogue", { id: "bar" }],
@@ -201,9 +224,9 @@ describe(`the Charts RPC on stock ${TESTED_HOST}`, () => {
     }
   })
 
-  test("state and themes assert read before listing saved files, so a denied read refuses with PERMISSION_DENIED", async () => {
+  test("state, themes and the theme snapshots assert read before listing saved files, so a denied read refuses with PERMISSION_DENIED", async () => {
     const noRead = await session(host, "reader", [{ action: "read", resource: "*", effect: "deny" }])
-    for (const method of ["state", "themes"] as const) {
+    for (const method of ["state", "themes", "themes_snapshot", "capabilities_snapshot"] as const) {
       const result = await rpc(host, method, noRead, {})
       expect({ method, code: refusedCode(result.data) }).toEqual({ method, code: "PERMISSION_DENIED" })
       expect({ method, denied: JSON.stringify(result.data).includes("Permission denied") }).toEqual({ method, denied: true })

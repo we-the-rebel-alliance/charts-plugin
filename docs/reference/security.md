@@ -24,20 +24,24 @@ in-process. None of them evaluates caller-supplied JavaScript.
 
 ## Permissions
 
-`register` generates one rule per method, after each agent's base allow. `all` allows every method except the three
-theme writes, which ask; `ask-changes` asks for every write; `read-only` denies every write. Each call passes one
+`register` generates one rule per method, after each agent's base allow. `all` allows every method by default;
+`ask-changes` asks for every mutating method; `read-only` denies every mutating method. A method's `effect: "deny"`
+turns it off at every level, and a person's or agent's own OpenCode rules always apply. Each call passes one
 permission gate on its action `<name>.<method>`, and the file rules (`read` for an input, `edit` for an output folder)
-are asserted separately through the host. A saved "Always allow" from a tool door never confirms an RPC write: a
-non-read method over RPC needs a fresh permission ask or a host-signed action grant.
+are asserted separately through the host. An RPC write follows the same rules as a tool call: under `all` it runs when
+the session's rules allow the action, under `ask-changes` it needs a fresh permission ask and a saved "Always allow"
+does not settle it, and under `read-only` it is denied. A host-signed action grant can authorise it, and a deny rule is
+absolute.
 
 Every write is a plan and a commit. The `plan_*` methods are reads: they resolve inputs, assert the `read` rules the
 inputs need, and answer the files and changes the commit will apply without writing; the capture is held in memory, not
 in the workspace. A commit takes only the `planId` its plan answered, asserts `edit` on the planned paths, and publishes
 exactly those bytes. A plan expires after fifteen minutes; an unknown, expired or wrong-method id is `PLAN_INVALID`, and
 an in-flight or failed-after-start id is `PLAN_USED`. A completed commit replayed with the same `planId` returns its
-first result without running the handler or writing again. `theme_save`, `theme_sync` and `theme_clear` are writes and
-set `effect: "ask"`. Over RPC they therefore prompt; a host without a way to ask leaves the server on its configured
-theme. Nothing is written before a call is allowed.
+first result without running the handler or writing again. Every write is a mutating method: under `ask-changes` it
+prompts, over RPC as well, unless a host-signed action grant authorises it; under `all` it runs when the session's rules
+allow it. A host without a way to ask leaves the server on its configured theme when an ask is required. Nothing is
+written before a call is allowed.
 
 `register` keeps each preview and its result in `opencode/plugin-data/charts/execution.sqlite` in the person's data
 folder (`$XDG_DATA_HOME`, otherwise `~/.local/share`), readable only by that person's account. It holds the whole
