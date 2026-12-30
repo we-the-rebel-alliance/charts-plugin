@@ -9,6 +9,9 @@ Every method, source, action and bus event the manifest declares.
 |---|---|---|---|
 | `status` | read | none | `charts.status` |
 | `state` | read | none | `file.read` |
+| `themes_snapshot` | read | none | `file.read` |
+| `catalogue_snapshot` | read | none | `charts.catalogue_snapshot` |
+| `capabilities_snapshot` | read | none | `charts.capabilities_snapshot`, `file.read` |
 | `plan_render` | read | none | `charts.plan_render`, `charts.render`, `file.read` |
 | `render` | write | none | `charts.render`, `file.read`, `file.write` |
 | `plan_quick` | read | none | `charts.plan_quick`, `charts.quick`, `file.read` |
@@ -39,6 +42,9 @@ Every method, source, action and bus event the manifest declares.
 | Source | Kind | Reads or output | Method | Category | Private | Operations | Cost |
 |---|---|---|---|---|---|---|---|
 | `charts.state` | snapshot | `list` | `state` | file | true | `file.read` | free |
+| `charts.themes` | snapshot | `list` | `themes_snapshot` | file | true | `file.read` | free |
+| `charts.catalogue` | snapshot | `table` | `catalogue_snapshot` | work | false | `charts.catalogue_snapshot` | free |
+| `charts.capabilities` | snapshot | `record` | `capabilities_snapshot` | work | true | `file.read` | free |
 
 ### Actions
 
@@ -74,6 +80,9 @@ Every method, source, action and bus event the manifest declares.
 - **`theme_save`** writes a named theme to `.charts/themes/<name>.json`.
 - **`status`** is the contract's status answer for this plugin.
 - **`state`** is the `charts.state` snapshot: the output files, the saved themes and this session's synced theme.
+- **`themes_snapshot`**, **`catalogue_snapshot`** and **`capabilities_snapshot`** are the other snapshot reads: the
+  built-in and named themes as a contract list, the 79 chart types as a contract table, and this build's capabilities
+  as a contract record.
 - **`theme_sync`**, **`theme_get`** and **`theme_clear`** are the host theme bridge: the theme a host shows, applied to
   this session's renders.
 
@@ -84,7 +93,8 @@ Every method is a tool in Code Mode and an RPC method under the one id `charts`;
 
 The contract's `export` class means data that leaves the provider. Charts has no provider and writes only local files,
 so its nine writes are `write`. Every write has a `plan_<write>` read that previews it and a commit that takes the
-plan's id. The three theme writes set `effect: "ask"` even under `all`.
+plan's id. Under `access: "all"` every method is allowed by default; `ask-changes` asks for mutating methods and
+`read-only` denies them. A method's `effect: "deny"` and user OpenCode rules always apply.
 
 ## Operations
 
@@ -95,11 +105,18 @@ that describe them; a JSON Schema operation cannot be a path glob.
 
 ## Sources, actions and bus events
 
-Charts declares one snapshot source, `charts.state`: the output files, the saved themes and the session's synced theme.
-It is classified as a personal `file` source because output paths and theme names are local workspace data that may be
-private; the declaration permits no shared destination. It has no scope keys, so consent covers the whole source, and
-there is no feed, cursor or read-time parameter. Every write emits `changed` for that capability, so an app re-reads the
-snapshot rather than relying on a push payload.
+Charts declares four snapshot sources. `charts.state` lists the output files, the saved themes and the session's
+synced theme as a contract `list`. `charts.themes` lists the built-in and saved or configured themes as a contract
+`list`. `charts.catalogue` lists every chart type with its family, engine, recipe flag, when to use and avoid as a
+contract `table`. `charts.capabilities` reports the build's formats, engines, themes, fonts, limits, documents and
+recipes as a contract `record`.
+
+The state, themes and capabilities snapshots are classified as personal sources because their output can include local
+workspace paths or theme names; the catalogue is non-personal metadata. Each declares no scope keys, so consent covers
+the whole source, and each has no feed, cursor or read-time parameter. Every write emits `changed` for `charts.state`,
+and the theme writes also change the themes and capabilities snapshots, so an app re-reads a snapshot rather than relying
+on a push payload. Each read asserts only the file rules it needs: `file.read` for the theme folder where a snapshot
+lists saved themes, and none for the catalogue.
 
 It declares nine local actions, one for each write, each previewing through its `plan_<write>` method and committing
 through the write. Every action carries a title, a description, `reversible: false` (no separate undo action exists)

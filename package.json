@@ -1,6 +1,6 @@
 {
   "name": "@we-the-rebel-alliance/charts-plugin",
-  "version": "0.0.0-beta.3",
+  "version": "0.0.14",
   "private": true,
   "description": "Publication-grade charts, tables, diagrams and dashboards: deterministic SVG, PNG, GIF and offline HTML",
   "keywords": [
@@ -93,7 +93,7 @@
         "allowUntestedHost": {
           "type": "boolean",
           "default": false,
-          "description": "Ignored. The beta targets OpenCode 2.6.7; untested releases start and report untested status."
+          "description": "Ignored. The plugin targets OpenCode 2.6.7; untested releases start and report untested status."
         },
         "theme": {
           "type": "string",
@@ -134,6 +134,28 @@
         "class": "read",
         "accounts": "none",
         "operations": [
+          "file.read"
+        ]
+      },
+      "themes_snapshot": {
+        "class": "read",
+        "accounts": "none",
+        "operations": [
+          "file.read"
+        ]
+      },
+      "catalogue_snapshot": {
+        "class": "read",
+        "accounts": "none",
+        "operations": [
+          "charts.catalogue_snapshot"
+        ]
+      },
+      "capabilities_snapshot": {
+        "class": "read",
+        "accounts": "none",
+        "operations": [
+          "charts.capabilities_snapshot",
           "file.read"
         ]
       },
@@ -271,7 +293,6 @@
         "class": "write",
         "commits": "plan_theme_save",
         "accounts": "none",
-        "effect": "ask",
         "operations": [
           "charts.theme_save",
           "file.read",
@@ -292,7 +313,6 @@
         "class": "write",
         "commits": "plan_theme_sync",
         "accounts": "none",
-        "effect": "ask",
         "operations": [
           "charts.theme_sync",
           "file.read"
@@ -311,7 +331,6 @@
         "class": "write",
         "commits": "plan_theme_clear",
         "accounts": "none",
-        "effect": "ask",
         "operations": [
           "charts.theme_clear"
         ]
@@ -385,6 +404,72 @@
         "maxBytes": 65536,
         "output": "list",
         "method": "state"
+      },
+      {
+        "id": "charts.themes",
+        "kind": "snapshot",
+        "category": "file",
+        "private": true,
+        "operations": [
+          "file.read"
+        ],
+        "input": {},
+        "service": {
+          "id": "charts.themes",
+          "label": "Charts themes"
+        },
+        "signals": [
+          "bus"
+        ],
+        "cost": {
+          "class": "free"
+        },
+        "maxBytes": 65536,
+        "output": "list",
+        "method": "themes_snapshot"
+      },
+      {
+        "id": "charts.catalogue",
+        "kind": "snapshot",
+        "category": "work",
+        "private": false,
+        "operations": [
+          "charts.catalogue_snapshot"
+        ],
+        "input": {},
+        "service": {
+          "id": "charts.catalogue",
+          "label": "Charts catalogue"
+        },
+        "cost": {
+          "class": "free"
+        },
+        "maxBytes": 65536,
+        "output": "table",
+        "method": "catalogue_snapshot"
+      },
+      {
+        "id": "charts.capabilities",
+        "kind": "snapshot",
+        "category": "work",
+        "private": true,
+        "operations": [
+          "file.read"
+        ],
+        "input": {},
+        "service": {
+          "id": "charts.capabilities",
+          "label": "Charts capabilities"
+        },
+        "signals": [
+          "bus"
+        ],
+        "cost": {
+          "class": "free"
+        },
+        "maxBytes": 65536,
+        "output": "record",
+        "method": "capabilities_snapshot"
       }
     ],
     "actions": [
@@ -1783,7 +1868,7 @@
     "@types/topojson-client": "3.1.5",
     "@ui-sdk/core": "0.1.0-beta.1",
     "@ui-sdk/web": "0.1.0-beta.1",
-    "@we-the-rebel-alliance/plugin-contract": "git+https://github.com/we-the-rebel-alliance/plugin-contract.git#v0.0.0-beta.6",
+    "@we-the-rebel-alliance/plugin-contract": "git+https://github.com/we-the-rebel-alliance/plugin-contract.git#v0.8.3",
     "beautiful-mermaid": "1.1.3",
     "d3-format": "3.1.0",
     "d3-geo": "3.1.2",

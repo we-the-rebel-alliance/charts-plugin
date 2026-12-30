@@ -55,8 +55,9 @@ test/               unit, browser, host, pack
 2. **One handler per method**, in `src/handlers/`, with a plain JSON Schema input and output. The heavy work belongs in
    `src/` and loads with the renderer.
 3. **Classify every method truthfully.** A planning method is class `read` with `plans: true`; its commit is `write`
-   with `commits`. A method that overwrites or changes what later renders use sets `effect: "ask"`. `export` in the
-   contract means data that leaves the provider, and nothing here does.
+   with `commits`. A method that must stay off sets `effect: "deny"`; permissions are allow-by-default under `all`,
+   `ask-changes` asks for mutating methods, and `read-only` denies them. `export` in the contract means data that
+   leaves the provider, and nothing here does.
 4. **Reads write nothing.** `validate`, `recommend` and every `plan_*` method never create or change a file.
 5. **Errors** read `CODE: What happened. Next step: What to do.` A chart failure keeps its own code in the sentence and
    is mapped to the contract's nearest code by `src/handlers/errors.ts`.

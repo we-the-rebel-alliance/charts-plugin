@@ -69,10 +69,10 @@ describe("the handler table", () => {
     }
   })
 
-  test("classifies all 26 methods: 17 reads (eight reads and nine plans) and 9 writes, none pinned, none an account method", () => {
+  test("classifies all 29 methods: 20 reads (eleven reads and nine plans) and 9 writes, none pinned, none an account method", () => {
     const methods = Object.entries(manifest.methods)
-    expect(methods).toHaveLength(26)
-    const reads = ["capabilities", "catalogue", "recommend", "state", "status", "theme_get", "themes", "validate"]
+    expect(methods).toHaveLength(29)
+    const reads = ["capabilities", "capabilities_snapshot", "catalogue", "catalogue_snapshot", "recommend", "state", "status", "theme_get", "themes", "themes_snapshot", "validate"]
     for (const write of ["render", "quick", "update", "board", "table", "diagram", "theme_save", "theme_sync", "theme_clear"]) reads.push(`plan_${write}`)
     expect(methods.filter(([, item]) => item.class === "read").map(([name]) => name).sort()).toEqual(reads.sort())
     expect(methods.filter(([, item]) => item.class === "write")).toHaveLength(9)
@@ -87,23 +87,25 @@ describe("the handler table", () => {
 describe("the access rules", () => {
   const rule = (level: "all" | "ask-changes" | "read-only", action: string) => rulesFor(manifest, level).find((entry) => entry.action === action)!
 
-  test("every method runs under all except the three that ask, and a read always runs", () => {
-    const asking = new Set(["theme_save", "theme_sync", "theme_clear"])
+  test("allow-by-default under all: every method is allowed, including the theme writes", () => {
     for (const name of Object.keys(manifest.methods)) {
-      const effect = asking.has(name) ? "ask" : "allow"
-      expect({ name, rule: rule("all", `charts.${name}`) }).toEqual({ name, rule: { action: `charts.${name}`, resource: "*", effect } })
+      expect({ name, rule: rule("all", `charts.${name}`) }).toEqual({ name, rule: { action: `charts.${name}`, resource: "*", effect: "allow" } })
+    }
+  })
+
+  test("ask-changes asks for every mutating method and lets every read run", () => {
+    for (const [name, method] of Object.entries(manifest.methods)) {
+      const mutating = method.class !== "read" || method.commits !== undefined
+      expect({ name, effect: rule("ask-changes", `charts.${name}`)?.effect }).toEqual({ name, effect: mutating ? "ask" : "allow" })
+    }
+  })
+
+  test("read-only denies every mutating method and lets every read run", () => {
+    for (const [name, method] of Object.entries(manifest.methods)) {
+      const mutating = method.class !== "read" || method.commits !== undefined
+      expect({ name, effect: rule("read-only", `charts.${name}`)?.effect }).toEqual({ name, effect: mutating ? "deny" : "allow" })
     }
     expect(rule("read-only", "charts.validate")?.effect).toBe("allow")
-  })
-
-  test("ask-changes asks for the writers, and read-only denies them", () => {
-    expect(rule("ask-changes", "charts.render")?.effect).toBe("ask")
-    expect(rule("read-only", "charts.render")?.effect).toBe("deny")
-  })
-
-  test("theme_save, theme_sync and theme_clear ask even under all: each overwrites what a later render uses", () => {
-    for (const name of ["charts.theme_save", "charts.theme_sync", "charts.theme_clear"]) expect({ name, effect: rule("all", name)?.effect }).toEqual({ name, effect: "ask" })
-    expect(rule("read-only", "charts.theme_save")?.effect).toBe("deny")
   })
 })
 

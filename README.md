@@ -58,15 +58,15 @@ network.
 
 - **For:** OpenCode agents and the people who work with them, drawing publication-grade charts, maps, tables, diagrams and dashboards from a spec, a chart document or workspace files, as deterministic SVG, PNG, GIF or offline HTML.
 - **Not for:** publishing, hosting or sharing what it draws, or the plugin contract itself. `artifacts` publishes and shares a page, dashboard or app, and `plugin-contract` holds the manifest, permissions and conformance kit Charts implements. Charts reads no network service and holds no account.
-- **Publishes:** the GitHub Release `v0.0.0-beta.3`, with the packed `@we-the-rebel-alliance/charts-plugin` 0.0.0-beta.3 tarball whose `capabilities` manifest is schema version 2 and targets OpenCode `2.6.7` as the supported beta host (`tested` stays empty; other versions start and report untested status, refusing only when a required API is missing), `conformance.json` from `plugin-kit check --json`, and `SHA256SUMS` over the other two. Nothing is published to npm.
-- **Consumes:** `@we-the-rebel-alliance/plugin-contract` v0.0.0-beta.6, at commit `c8fbd1b6d9af4bdb8459ef82f6979051c16aed23` (`package-lock.json` resolves the same commit) as a development dependency; the OpenCode host API 2.6.7 (`@opencode/plugin` and `@opencode/sdk`, exact and locked); and its chart engines at the exact versions in `package.json`, bundled into `dist/` and recorded in `NOTICE`. It reaches no vendor API or MCP server, and downloads nothing at runtime.
+- **Publishes:** the GitHub Release `v0.0.14`, with the packed `@we-the-rebel-alliance/charts-plugin` 0.0.14 tarball whose `capabilities` manifest is schema version 2 and targets OpenCode `2.6.7` as the supported host (`tested` stays empty; other versions start and report untested status, refusing only when a required API is missing), `conformance.json` from `plugin-kit check --json`, and `SHA256SUMS` over the other two. Nothing is published to npm.
+- **Consumes:** `@we-the-rebel-alliance/plugin-contract` v0.8.3, at commit `cccf84a31421717b335bde9f7d06bf86e5a863ec` (`package-lock.json` resolves the same commit) as a development dependency; the OpenCode host API 2.6.7 (`@opencode/plugin` and `@opencode/sdk`, exact and locked); and its chart engines at the exact versions in `package.json`, bundled into `dist/` and recorded in `NOTICE`. It reaches no vendor API or MCP server, and downloads nothing at runtime.
 - **Run by:** a person's own OpenCode, from a release tag; and the managed host, at its curated release pin (`v0.0.8`), until the pin moves to this repository's 0.0.x line.
 
 ### Connection display
 
 Hosts can load `./package.json` and `./presentation.v1.json` from the installed package without starting the plugin.
 Use `./icon.svg`, `./icon-128.png` or `./icon-256.png` for the plugin. Supply your own product name, logo and theme through
-[the presentation API](https://github.com/we-the-rebel-alliance/plugin-contract/blob/c8fbd1b6d9af4bdb8459ef82f6979051c16aed23/docs/reference/presentation.md).
+[the presentation API](https://github.com/we-the-rebel-alliance/plugin-contract/blob/cccf84a31421717b335bde9f7d06bf86e5a863ec/docs/reference/presentation.md).
 This plugin declares no separate account flow. Check service and local prerequisites before showing it as ready.
 
 ## Highlights
@@ -91,17 +91,17 @@ This plugin declares no separate account flow. Check service and local prerequis
 
 ```sh
 # 1. Install from the release tag.
-opencode plugin add github:we-the-rebel-alliance/charts-plugin#v0.0.0-beta.3
+opencode plugin add github:we-the-rebel-alliance/charts-plugin#v0.0.14
 
 # 2. Optional: set the theme and output folder in opencode.json.
-#    ["github:we-the-rebel-alliance/charts-plugin#v0.0.0-beta.3", { "theme": "light", "outDir": "outputs/charts" }]
+#    ["github:we-the-rebel-alliance/charts-plugin#v0.0.14", { "theme": "light", "outDir": "outputs/charts" }]
 
 # 3. In a session, ask:
 #    Draw a line chart of data/revenue.csv: month against revenue_eur, coloured by region.
 ```
 
-Nothing to sign in to. `access` is `all` by default; set it to `ask-changes` or `read-only` to make every write ask
-first or to turn writes off.
+Nothing to sign in to. `access` is `all` by default; set it to `ask-changes` to ask before every mutating method or
+`read-only` to deny mutating methods. User OpenCode rules and a method's `effect: "deny"` still apply.
 
 ## Documentation
 
@@ -128,6 +128,9 @@ Every method, its class and its operations come from the installed manifest.
 |---|---|---|---|
 | `status` | read | none | `charts.status` |
 | `state` | read | none | `file.read` |
+| `themes_snapshot` | read | none | `file.read` |
+| `catalogue_snapshot` | read | none | `charts.catalogue_snapshot` |
+| `capabilities_snapshot` | read | none | `charts.capabilities_snapshot`, `file.read` |
 | `plan_render` | read | none | `charts.plan_render`, `charts.render`, `file.read` |
 | `render` | write | none | `charts.render`, `file.read`, `file.write` |
 | `plan_quick` | read | none | `charts.plan_quick`, `charts.quick`, `file.read` |
@@ -158,6 +161,9 @@ Every method, its class and its operations come from the installed manifest.
 | Source | Kind | Reads or output | Method | Category | Private | Operations | Cost |
 |---|---|---|---|---|---|---|---|
 | `charts.state` | snapshot | `list` | `state` | file | true | `file.read` | free |
+| `charts.themes` | snapshot | `list` | `themes_snapshot` | file | true | `file.read` | free |
+| `charts.catalogue` | snapshot | `table` | `catalogue_snapshot` | work | false | `charts.catalogue_snapshot` | free |
+| `charts.capabilities` | snapshot | `record` | `capabilities_snapshot` | work | true | `file.read` | free |
 
 ### Actions
 
@@ -196,6 +202,7 @@ Every method, its class and its operations come from the installed manifest.
 | `TOO_LARGE` | the answer is larger than the source's maxBytes |
 | `INPUT_INVALID` | the input does not match the method's schema |
 | `SOURCE_UNKNOWN` | the plugin declares no such source |
+| `NOT_FOUND` | the requested item does not exist |
 | `SCHEMA_VIOLATION` | an answer does not keep the contract's shape |
 | `PERMISSION_DENIED` | the person's grant does not cover the call, or the person declined the change |
 | `PLAN_INVALID` | the plan is missing, or belongs to another method |
@@ -214,8 +221,8 @@ at and one next step. [Errors](docs/reference/errors.md) lists them.
 - **`status` reports `error`, or its `nextStep` names the agent list.** An agent's rules could not be read; check the
   OpenCode server log and reload the plugin.
 - **A call is refused with `PERMISSION_DENIED`.** The person's `access` level or an agent rule denies it. Reads always
-  run; `ask-changes` asks for the writes, and `read-only` turns them off. `theme_save`, `theme_sync` and `theme_clear`
-  ask even under `all`.
+  run; `ask-changes` asks for mutating methods, and `read-only` denies them. Under `all` every method is allowed unless
+  a user rule asks or denies it or the method sets `effect: "deny"`.
 - **No files appear.** A render writes under `outputs/charts/` (or the configured `outDir`) in the session's workspace.
   Charts refuses an output folder outside the workspace; keep `outDir` inside it.
 - **A PNG or HTML file is missing.** The PNG rasteriser and the browser runtimes ship in `dist/`; reinstall the release
@@ -244,7 +251,7 @@ an unused local and an unused parameter. [CONTRIBUTING.md](CONTRIBUTING.md) desc
 
 ## Release
 
-A beta release is the tag `v<version>` on a `master` commit whose check passed: `v0.0.N-beta`, then `v0.0.N-beta.1` and so on, matching the version in `package.json`.
+A release is the tag `v<version>` on a `master` commit whose check passed, matching the plain `X.Y.Z` version in `package.json`.
 The release workflow runs the contract gate on the tagged commit, then publishes the GitHub Release with the packed
 tarball, `conformance.json` and `SHA256SUMS`. Consumers install from the tag; the repository commits `dist/`, so a Git
 install needs no build. Releases are not published to npm. [Release](docs/development/release.md) has the detail.

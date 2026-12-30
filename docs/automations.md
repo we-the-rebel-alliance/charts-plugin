@@ -1,7 +1,6 @@
 # Automations
 
-Charts declares one snapshot source (`charts.state`) and no events source, so it has no cursor and no generated timer recipe. An automation refreshes a chart by
-calling one of the plugin's methods; the automation owns the cadence and Charts owns the drawing.
+Charts declares four snapshot sources (`charts.state`, `charts.themes`, `charts.catalogue` and `charts.capabilities`) and no events source, so it has no cursor and no generated timer recipe. An automation refreshes a state read or a chart by calling one of the plugin's methods; the automation owns the cadence and Charts owns the drawing.
 
 A nightly rerender from a workspace file, published in a new generation folder for each data revision:
 

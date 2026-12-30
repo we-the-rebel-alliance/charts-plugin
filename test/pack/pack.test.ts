@@ -139,8 +139,8 @@ describe("the packed tarball", () => {
       update: { from: string; to: string; files: Record<string, string>; generation: { directory: string; reused: boolean } }
       v2: { table: Record<string, string>; diagram: { files: Record<string, string>; ascii: string }; board: { files: Record<string, string>; panels: number; warnings: unknown[] }; seed: string; seeded: Record<string, string> }
     }
-    // Every declared method is a tool, including status and the three theme methods.
-    expect(out.tools).toEqual(["board", "capabilities", "catalogue", "diagram", "plan_board", "plan_diagram", "plan_quick", "plan_render", "plan_table", "plan_theme_clear", "plan_theme_save", "plan_theme_sync", "plan_update", "quick", "recommend", "render", "state", "status", "table", "theme_clear", "theme_get", "theme_save", "theme_sync", "themes", "update", "validate"])
+    // Every declared method is a tool, including status, the snapshot reads and the theme methods.
+    expect(out.tools).toEqual(["board", "capabilities", "capabilities_snapshot", "catalogue", "catalogue_snapshot", "diagram", "plan_board", "plan_diagram", "plan_quick", "plan_render", "plan_table", "plan_theme_clear", "plan_theme_save", "plan_theme_sync", "plan_update", "quick", "recommend", "render", "state", "status", "table", "theme_clear", "theme_get", "theme_save", "theme_sync", "themes", "themes_snapshot", "update", "validate"])
     // The contract gate asserts each method's own action, then the handler asserts the host's file rules.
     for (const action of ["charts.render", "charts.quick", "charts.update", "charts.table", "charts.diagram", "charts.board", "charts.theme_save", "read", "edit"]) expect(out.asserts).toContain(action)
     // The status answer is the contract's shape, with no account.

@@ -9,7 +9,9 @@ import { createHostThemeStore, effectiveThemeInput } from "../themes/host.js"
 import type { ThemeOverrides } from "../themes/tokens.js"
 import { board } from "./board.js"
 import { capabilities } from "./capabilities.js"
+import { capabilitiesSnapshotHandler } from "./capabilities_snapshot.js"
 import { catalogue } from "./catalogue.js"
+import { catalogueSnapshotHandler } from "./catalogue_snapshot.js"
 import { contractFailure } from "./errors.js"
 import { diagram } from "./diagram.js"
 import { parseInput } from "./input.js"
@@ -27,6 +29,7 @@ import { themeGetHandler } from "./theme_get.js"
 import { themeSave } from "./theme_save.js"
 import { themeSyncHandler } from "./theme_sync.js"
 import { themes } from "./themes.js"
+import { themesSnapshotHandler } from "./themes_snapshot.js"
 import type { HandlerCall, MethodHandler } from "./types.js"
 import { update } from "./update.js"
 import { validate } from "./validate.js"
@@ -83,6 +86,9 @@ export function createHandlers(parts: HandlerParts): Record<string, DeclaredHand
     themes,
     status: statusHandler({ manifest: parts.manifest, version: parts.version, hostVersion: parts.hostVersion }),
     state: stateHandler(store),
+    themes_snapshot: themesSnapshotHandler,
+    catalogue_snapshot: catalogueSnapshotHandler,
+    capabilities_snapshot: capabilitiesSnapshotHandler,
     theme_get: themeGetHandler(store),
   }
   // Every write commits a plan made by its own read method: the two in-memory theme writes check without applying,

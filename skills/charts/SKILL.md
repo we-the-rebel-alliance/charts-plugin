@@ -7,7 +7,8 @@ description: Publication-grade charts, maps, tables, diagrams, GIFs and dashboar
 
 Tool names: `tools.charts.validate`, `tools.charts.recommend`, `tools.charts.capabilities`,
 `tools.charts.catalogue`, `tools.charts.themes`, `tools.charts.theme_get`, `tools.charts.status`,
-`tools.charts.state`; the nine plans `tools.charts.plan_render`, `tools.charts.plan_quick`,
+`tools.charts.state`, `tools.charts.themes_snapshot`, `tools.charts.catalogue_snapshot`,
+`tools.charts.capabilities_snapshot`; the nine plans `tools.charts.plan_render`, `tools.charts.plan_quick`,
 `tools.charts.plan_update`, `tools.charts.plan_board`, `tools.charts.plan_table`, `tools.charts.plan_diagram`,
 `tools.charts.plan_theme_save`, `tools.charts.plan_theme_sync`, `tools.charts.plan_theme_clear`; and their nine
 commits `tools.charts.render`, `tools.charts.quick`, `tools.charts.update`, `tools.charts.board`,
@@ -95,8 +96,9 @@ Interactions are `tooltip: "auto"` or `"off"`, `legend: "static"` or `"highlight
 
 ## Access levels
 
-`all` (default) runs every method; `ask-changes` asks before a commit; `read-only` turns commits off. Plans and other
-reads always run. `theme_save`, `theme_sync` and `theme_clear` ask even under `all`.
+`all` (default) allows every method unless a user OpenCode rule asks or denies; `ask-changes` asks before every
+mutating method; `read-only` denies mutating methods. Plans and other reads always run. A method with
+`effect: "deny"` stays off, and user rules always apply.
 
 ## Errors
 

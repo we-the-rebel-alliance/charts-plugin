@@ -53,7 +53,7 @@ describe("shipped plugin skills", () => {
     }
   })
 
-  test("skills/charts/SKILL.md names all 26 methods and documents the exact interaction enums", () => {
+  test("skills/charts/SKILL.md names all 29 methods and documents the exact interaction enums", () => {
     for (const name of Object.keys(manifest.methods)) expect(charts.body).toContain(`tools.charts.${name}`)
     for (const value of ['"auto"', '"off"', '"static"', '"highlight"', '"none"', '"x"', '"interval"']) {
       expect(charts.body).toContain(value)

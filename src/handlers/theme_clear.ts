@@ -3,10 +3,10 @@ import type { HostThemeStore } from "../themes/host.js"
 import { THEME_CLEAR_INPUT, THEME_CLEAR_OUTPUT } from "./theme-schemas.js"
 import type { MethodHandler } from "./types.js"
 
-/** charts.theme_clear: forget the theme this session's renders resolve. A write; it asks for the contract's confirmation over RPC. */
+/** charts.theme_clear: forget the theme this session's renders resolve. A write, allowed under `access: all` unless a rule asks or denies. */
 export function themeClearHandler(store: HostThemeStore): MethodHandler {
   return {
-    description: "Commit clearing this session's synced theme, planned by tools.charts.plan_theme_clear with { planId }; asks for permission and leaves saved themes untouched. It accepts only planId.",
+    description: "Commit clearing this session's synced theme, planned by tools.charts.plan_theme_clear with { planId }; leaves saved themes untouched. It accepts only planId.",
     input: THEME_CLEAR_INPUT,
     output: THEME_CLEAR_OUTPUT,
     async run(_env, _input, call) {
