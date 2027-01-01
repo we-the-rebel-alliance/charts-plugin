@@ -60,8 +60,9 @@ disposable copy adds only a test-only export of that copy's own `serializeSynthe
 adapters and empty MCP tool list behind that module's WeakMap, checks adapter function identities against the original
 references and exercises the returned callbacks. The caller-side combined test proves a substituted fetch, ask callback
 or MCP tool declaration fails the observation boundary while the original spec stays intact. Opt-in newer-kit
-`options` and `mcpStatus` controls are passed through only when supplied; malformed asks including `charts.constructor`
-and `charts.toString` are refused, and the network adapter fails closed with zero state or effect.
+`options` and `mcpStatus` controls are passed through only when supplied; malformed asks including inherited object
+property names such as constructor and toString are refused, and the network adapter fails closed with zero state or
+effect.
 
 `test/synthetic-conformance.test.ts` loads a byte-checked copy of the packed package through `@opencode/plugin/host` and
 wires its public `createPlugin` to the repository's trusted host registration with a disposable SQLite journal and
