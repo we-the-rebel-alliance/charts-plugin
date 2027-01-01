@@ -38,6 +38,49 @@ function deepFreeze<T>(value: T, seen = new WeakSet<object>()): T {
   return value
 }
 
+function invalidFixture(what: string): never {
+  throw new Error(`SYNTHETIC_FIXTURE_INVALID: ${what}. Next step: return the exact frozen fixture data from the supplied syntheticProviderFixture factory.`)
+}
+
+function exactFrozenValue(expected: unknown, actual: unknown, where: string): void {
+  if (Array.isArray(expected)) {
+    if (!Array.isArray(actual) || !Object.isFrozen(actual)) invalidFixture(`${where} must be a frozen array`)
+    const keys = Reflect.ownKeys(actual)
+    if (keys.length !== expected.length + 1 || !keys.includes("length")) invalidFixture(`${where} has unexpected own keys`)
+    const length = Object.getOwnPropertyDescriptor(actual, "length")
+    if (length === undefined || length.writable !== false || length.enumerable !== false || length.configurable !== false) {
+      invalidFixture(`${where}.length has an unexpected descriptor`)
+    }
+    for (let index = 0; index < expected.length; index += 1) {
+      const descriptor = Object.getOwnPropertyDescriptor(actual, String(index))
+      if (descriptor === undefined || !("value" in descriptor) || descriptor.writable !== false || descriptor.enumerable !== true || descriptor.configurable !== false) {
+        invalidFixture(`${where}[${index}] has an unexpected descriptor`)
+      }
+      exactFrozenValue(expected[index], descriptor.value, `${where}[${index}]`)
+    }
+    return
+  }
+  if (plain(expected)) {
+    if (!plain(actual) || Object.getPrototypeOf(actual) !== Object.prototype || !Object.isFrozen(actual)) {
+      invalidFixture(`${where} must be a frozen plain object`)
+    }
+    const expectedKeys = Object.keys(expected)
+    const actualKeys = Reflect.ownKeys(actual)
+    if (actualKeys.length !== expectedKeys.length || actualKeys.some((key) => typeof key !== "string" || !Object.hasOwn(expected, key))) {
+      invalidFixture(`${where} has unexpected own keys`)
+    }
+    for (const key of expectedKeys) {
+      const descriptor = Object.getOwnPropertyDescriptor(actual, key)
+      if (descriptor === undefined || !("value" in descriptor) || descriptor.writable !== false || descriptor.enumerable !== true || descriptor.configurable !== false) {
+        invalidFixture(`${where}.${key} has an unexpected descriptor`)
+      }
+      exactFrozenValue(expected[key], descriptor.value, `${where}.${key}`)
+    }
+    return
+  }
+  if (!Object.is(expected, actual)) invalidFixture(`${where} does not match the independent fixture reference`)
+}
+
 const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype", "toJSON"])
 const RESERVED_OPTIONS = new Set([
   "access",
@@ -275,10 +318,11 @@ function checkControls(controls: unknown): ChartsFixtureControls {
   return controls as ChartsFixtureControls
 }
 
-/** The exact default-account resources the plugin register asserts for one method. */
+/** The exact default-account resources the plugin register asserts for one declared method. */
 export function chartsExpectedAskResources(method: string): readonly string[] | undefined {
+  if (method.startsWith("mcp:") || !Object.hasOwn(manifest.methods, method)) return undefined
   const item = manifest.methods[method]
-  if (item === undefined || method.startsWith("mcp:")) return undefined
+  if (item === undefined) return undefined
   const operations = item.operations ?? []
   return operations.length === 0 ? ["default:*"] : operations.map((operation) => `default:${operation}`)
 }
@@ -336,6 +380,17 @@ export function chartsFixtureFetch(request: SyntheticFetchRequest, context: Synt
   )
 }
 
+function baseReference(): Record<string, unknown> {
+  return {
+    kind: "synthetic-provider-fixture",
+    plugin: manifest.plugin.name,
+    accounts: [],
+    state: structuredClone(CHARTS_FIXTURE_STATE),
+    inputs: structuredClone(CHARTS_FIXTURE_INPUTS) as Record<string, Record<string, unknown>>,
+    expectedEffects: {},
+  }
+}
+
 /**
  * Build the exact fixture with any public syntheticProviderFixture factory. Passing a newer contract's factory lets a
  * separate runConformance exercise this same fixture without changing the repository's pinned dependency. Newer-kit
@@ -349,7 +404,16 @@ export function createFixture(
 ): SyntheticProviderFixture {
   const factory = typeof factoryOrControls === "function" ? factoryOrControls : syntheticProviderFixture
   const controls = checkControls(typeof factoryOrControls === "function" ? maybeControls : factoryOrControls)
-  const spec: ExtendedChartsFixtureSpec = {
+  const options = controls.options === undefined ? undefined : structuredClone(controls.options)
+  const mcpStatus = controls.mcpStatus === undefined ? undefined : structuredClone(controls.mcpStatus)
+  // Capture the independent public reference and the spec before invoking the caller's factory.
+  const base = deepFreeze(baseReference())
+  const newer = deepFreeze({
+    ...baseReference(),
+    options: options ?? {},
+    mcpStatus: mcpStatus ?? {},
+  })
+  const spec: ExtendedChartsFixtureSpec = deepFreeze({
     plugin: manifest.plugin.name,
     accounts: [],
     state: structuredClone(CHARTS_FIXTURE_STATE),
@@ -357,10 +421,38 @@ export function createFixture(
     expectedEffects: {},
     answerAsk: chartsAnswerAsk,
     fetch: chartsFixtureFetch,
-    ...(controls.options === undefined ? {} : { options: structuredClone(controls.options) }),
-    ...(controls.mcpStatus === undefined ? {} : { mcpStatus: structuredClone(controls.mcpStatus) }),
+    ...(options === undefined ? {} : { options: structuredClone(options) }),
+    ...(mcpStatus === undefined ? {} : { mcpStatus: structuredClone(mcpStatus) }),
+  })
+  const specData = () => JSON.stringify({
+    plugin: spec.plugin,
+    accounts: spec.accounts,
+    state: spec.state,
+    inputs: spec.inputs,
+    expectedEffects: spec.expectedEffects,
+    ...(Object.hasOwn(spec, "options") ? { options: spec.options } : {}),
+    ...(Object.hasOwn(spec, "mcpStatus") ? { mcpStatus: spec.mcpStatus } : {}),
+  })
+  const expectedKeys = Object.keys(spec).sort()
+  const before = specData()
+  const result = factory(spec as SyntheticProviderFixtureSpec)
+  if (spec.answerAsk !== chartsAnswerAsk || spec.fetch !== chartsFixtureFetch) invalidFixture("the factory changed the spec adapters")
+  const afterKeys = Reflect.ownKeys(spec)
+  if (afterKeys.length !== expectedKeys.length || afterKeys.some((key) => typeof key !== "string" || !expectedKeys.includes(key))) {
+    invalidFixture("the factory changed the spec fields")
   }
-  return factory(spec as SyntheticProviderFixtureSpec)
+  if (Object.hasOwn(spec, "options") !== (options !== undefined) || Object.hasOwn(spec, "mcpStatus") !== (mcpStatus !== undefined)) {
+    invalidFixture("the factory changed the spec controls")
+  }
+  if (specData() !== before) invalidFixture("the factory mutated the spec data")
+  if (!plain(result)) invalidFixture("the factory must return a trusted synthetic provider fixture object")
+  const keys = Reflect.ownKeys(result)
+  if (keys.some((key) => typeof key !== "string")) invalidFixture("the fixture has an unexpected symbol property")
+  const hasOptions = keys.includes("options")
+  const hasMcpStatus = keys.includes("mcpStatus")
+  if (hasOptions !== hasMcpStatus) invalidFixture("the fixture must carry both options and mcpStatus or neither")
+  exactFrozenValue(hasOptions ? newer : base, result, "fixture")
+  return result as SyntheticProviderFixture
 }
 
 /** The trusted programmatic fixture, consumable by the public conformance surface. */

@@ -52,24 +52,42 @@ that refuses every request without changing state or recording an effect. Commit
 mints, so they have no independent fixture input.
 
 `test/unit/synthetic-fixture.test.ts` proves the trusted fixture shape against an immutable reference captured before
-the factory runs, injected factory identity, opt-in controls, malformed input refusal, exact ask resources, rejected
-network attempts and zero state or effect changes. `test/synthetic-conformance.test.ts` loads a byte-checked copy of the
-packed package through `@opencode/plugin/host` and wires its public `createPlugin` to the repository's trusted host
-registration with a disposable SQLite journal and project workspace. It drives all 29 methods through the registered
-tool and RPC doors, all nine local actions, and all four snapshot sources: previews write nothing, a declined ask
-refuses with no dispatch or change, an approved ask writes one exact set of files and one `changed` event, replaying the
-completed planId returns the first answer with zero second edit or bus attempts, and stale targets, escaped output
-folders, wrong revisions, extra arguments, explicit nulls, wrong aliases or foreign server fields fail closed against
-the complete workspace tree, exact bytes, file modes and ordered request, permission, ask and bus trace. Persisted
-outputs, saved themes and saved chart documents survive a restart while a pre-restart planId and an in-memory session
-theme do not. Wrong-answer controls verify that a changed result, state, permission, rejection or attempt count fails
-the assertion. Both test files run in the existing unit stage.
+the factory runs, with exact own data descriptors, recursive freezing, plugin identity and complete public fields. The
+factory is called once with the spec as its sole argument and receives a frozen spec that stays intact. Public fixture
+results with wrong identity, state, inputs, accounts, uncertainty, extra or hidden fields, symbols or unfrozen values
+are refused, while an authentic separately loaded copy of the exact distribution checks its own trust identity. A second
+disposable copy adds only a test-only export of that copy's own `serializeSyntheticFixture`; it observes the real
+adapters and empty MCP tool list behind that module's WeakMap, checks adapter function identities against the original
+references and exercises the returned callbacks. The caller-side combined test proves a substituted fetch, ask callback
+or MCP tool declaration fails the observation boundary while the original spec stays intact. Opt-in newer-kit
+`options` and `mcpStatus` controls are passed through only when supplied; malformed asks including `charts.constructor`
+and `charts.toString` are refused, and the network adapter fails closed with zero state or effect.
+
+`test/synthetic-conformance.test.ts` loads a byte-checked copy of the packed package through `@opencode/plugin/host` and
+wires its public `createPlugin` to the repository's trusted host registration with a disposable SQLite journal and
+project workspace. It drives all 29 methods through both the registered tool and RPC doors, all nine local actions and
+all four snapshot sources: every read, preview and snapshot reply is compared whole against an independent committed
+reference, and every request, permission check, ask, publication attempt, session-theme store attempt and bus event is
+compared in order with fresh scoped permissions before dispatch. Each action runs in a fresh workspace against
+independent expected targets, complete trees, directories, file bytes, digests and modes: previews write nothing, a
+declined ask refuses with no dispatch or change, an approved ask writes one exact set of files and one `changed` event,
+replaying the completed planId returns the first answer with zero second edit, publication, theme-mutation or bus
+attempts, and the publication observer records real staging, link and generation rename attempts through a mocked
+`node:fs` boundary. Failed flat and generation writes, stale targets, escaped output folders, wrong revisions, extra
+arguments, explicit nulls, wrong aliases or foreign server fields fail closed against the complete workspace tree;
+read-only access refuses writes before any permission assertion and fresh file edit and read denials refuse with no
+side effect. Persisted outputs, saved themes and saved chart documents survive a restart while a pre-restart planId and
+an in-memory session theme do not. Independent wrong-answer controls verify that a changed result, state, permission,
+rejection, publication count, theme-mutation count or bus event fails the assertion. Both test files run in the existing
+unit stage.
 
 Local-only limits remain. Pinned plugin-contract v0.8.3 has no local-file effect transport and ignores the optional
 newer-kit fixture controls, so the generic conformance checks `T1.effect-plan`, `T1.effect-approved`,
 `T1.effect-replay`, `T1.replay-safe`, `T1.rpc-confirmation` and `T1.synthetic-fixture` cannot prove Charts' local file
 writes there and still require shared host support; the direct packed-entry proofs above do not claim those generic
-checks. Charts has no accounts, aliases, providers, MCP servers or cursors and its snapshot sources have no time
+checks. Public fixture data and descriptors belong to the fixture's own validation; the hidden adapters and tool list
+belong to the matching module's caller-side instrumented graph; neither side claims to observe inaccessible state from
+another module. Charts has no accounts, aliases, providers, MCP servers or cursors and its snapshot sources have no time
 filter, so account routing, sibling isolation, provider transport and cursor restart checks do not apply. No real
 account, browser, data, service, production file, model, install, workflow or release qualification is used or claimed.
 

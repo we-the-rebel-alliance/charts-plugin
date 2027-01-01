@@ -8,15 +8,88 @@
  * recorded in order before validation or decision.
  */
 import { createHash } from "node:crypto"
+import fs, * as fsNamespace from "node:fs"
 import { cpSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, relative } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import { isDeepStrictEqual } from "node:util"
+import { mock } from "bun:test"
 import { load, resolve } from "@opencode/plugin/host"
 import { evaluate } from "@we-the-rebel-alliance/plugin-contract/access"
 import { chartsAnswerAsk } from "../conformance/synthetic-fixture.js"
 import { trustedHost } from "./trusted-host.js"
+
+type FileFault = (event: { readonly op: string; readonly paths: readonly string[] }) => boolean
+let activeFileRecorder: ((event: ObservationEvent) => void) | undefined
+let activeFileFault: FileFault | undefined
+let activeMapRecorder: ((event: ObservationEvent) => void) | undefined
+let activeSessionThemeKey: string | undefined
+const fsTarget = fs as unknown as Record<string, (...args: unknown[]) => unknown>
+const FILE_MUTATIONS = new Set(["openSync", "writeFileSync", "linkSync", "renameSync", "mkdirSync", "unlinkSync", "rmSync", "rmdirSync"])
+const fsOverrides: Record<string, (...args: unknown[]) => unknown> = {}
+
+function pathArgument(value: unknown): string | undefined {
+  if (typeof value === "string") return value
+  if (Buffer.isBuffer(value)) return value.toString("utf8")
+  if (value instanceof URL) return fileURLToPath(value)
+  return undefined
+}
+
+function recordablePaths(name: string, args: readonly unknown[]): string[] {
+  const indexes = name === "linkSync" || name === "renameSync" ? [0, 1] : [0]
+  return indexes.map((index) => pathArgument(args[index])).filter((value): value is string => value !== undefined)
+}
+
+for (const name of FILE_MUTATIONS) {
+  const original = fsTarget[name]
+  if (typeof original !== "function") continue
+  fsOverrides[name] = function (this: unknown, ...args: unknown[]): unknown {
+    if (activeFileRecorder === undefined && activeFileFault === undefined) return original.apply(this, args)
+    const record: ObservationEvent = { kind: "file", op: name, paths: recordablePaths(name, args) }
+    const fault = activeFileFault?.({ op: name, paths: record.paths ?? [] }) === true
+    if (fault) record.failed = true
+    activeFileRecorder?.(record)
+    if (fault) throw Object.assign(new Error("synthetic publication fault"), { code: "ENOSPC" })
+    try {
+      return original.apply(this, args)
+    } catch (error) {
+      record.failed = true
+      throw error
+    }
+  }
+}
+// The packed entry is imported after this module, so its named node:fs imports resolve to the recording wrappers.
+mock.module("node:fs", () => ({ ...fsNamespace, default: fs, ...fsOverrides }))
+
+const originalMapSet = Map.prototype.set
+const originalMapDelete = Map.prototype.delete
+const originalMapHas = Map.prototype.has
+Map.prototype.set = function (this: Map<unknown, unknown>, key: unknown, value: unknown): Map<unknown, unknown> {
+  if (activeMapRecorder !== undefined && key === activeSessionThemeKey) {
+    let copied: unknown
+    try {
+      copied = value === undefined ? undefined : JSON.parse(JSON.stringify(value))
+    } catch {
+      copied = undefined
+    }
+    activeMapRecorder({ kind: "map", op: "set", key: String(key), value: copied })
+  }
+  return originalMapSet.call(this, key, value)
+}
+Map.prototype.delete = function (this: Map<unknown, unknown>, key: unknown): boolean {
+  if (activeMapRecorder !== undefined && key === activeSessionThemeKey) {
+    activeMapRecorder({ kind: "map", op: "delete", key: String(key), had: originalMapHas.call(this, key) })
+  }
+  return originalMapDelete.call(this, key)
+}
+
+/** Restore the mocked node:fs module and Map prototype after the direct fixture tests finish. */
+export function restoreSyntheticObservers(): void {
+  mock.restore()
+  Map.prototype.set = originalMapSet
+  Map.prototype.delete = originalMapDelete
+}
 
 export interface PermissionLike {
   readonly action: string
@@ -35,7 +108,7 @@ export interface PermissionAssertInput {
 }
 
 export interface ObservationEvent {
-  readonly kind: "request" | "permission" | "ask" | "bus"
+  readonly kind: "request" | "permission" | "ask" | "bus" | "file" | "map"
   readonly door?: "tool" | "rpc"
   readonly method?: string
   readonly input?: unknown
@@ -43,6 +116,12 @@ export interface ObservationEvent {
   decision?: "allow" | "deny" | "approve" | "refuse"
   readonly event?: string
   readonly data?: unknown
+  readonly op?: string
+  readonly paths?: readonly string[]
+  failed?: boolean
+  readonly key?: string
+  readonly value?: unknown
+  readonly had?: boolean
 }
 
 export type PermissionOverride = (input: PermissionAssertInput, attempt: number) => "allow" | "ask" | "deny" | undefined
@@ -122,6 +201,8 @@ export interface ChartsHarness {
   readonly events: ObservationEvent[]
   readonly permissionEvents: readonly ObservationEvent[]
   readonly busEvents: readonly { readonly event: string; readonly data: unknown }[]
+  readonly fileEvents: readonly ObservationEvent[]
+  readonly mapEvents: readonly ObservationEvent[]
   readonly agents: readonly { readonly id: string; permissions: PermissionLike[] }[]
   readonly toolNames: readonly string[]
   readonly rpcMethods: readonly string[]
@@ -129,6 +210,7 @@ export interface ChartsHarness {
   readonly skills: readonly string[]
   setAskProbe(probe: ChartsHarnessOptions["askProbe"]): void
   setPolicy(policy: PermissionOverride | undefined): void
+  setFileFault(fault: FileFault | undefined): void
   callTool(method: string, input: unknown): Promise<{ readonly ok: boolean; readonly output?: unknown; readonly code?: string; readonly message?: string }>
   callRpc(method: string, input: unknown): Promise<{ readonly ok: boolean; readonly output?: unknown; readonly code?: string; readonly message?: string }>
   stop(): Promise<void>
@@ -145,9 +227,12 @@ export async function startChartsHarness(options: ChartsHarnessOptions): Promise
   const events: ObservationEvent[] = []
   const permissionEvents: ObservationEvent[] = []
   const busEvents: { readonly event: string; readonly data: unknown }[] = []
+  const fileEvents: ObservationEvent[] = []
+  const mapEvents: ObservationEvent[] = []
   const sessionID = "ses_charts_fixture"
   let askProbe: ChartsHarnessOptions["askProbe"] = options.askProbe ?? "approval"
   let policy = options.policy
+  let fileFault: FileFault | undefined
   let requestCount = 0
   const agents: { id: string; permissions: PermissionLike[] }[] = [
     {
@@ -311,6 +396,32 @@ export async function startChartsHarness(options: ChartsHarnessOptions): Promise
     throw error
   }
 
+  async function observeCall<T>(run: () => Promise<T>): Promise<T> {
+    const previousFileRecorder = activeFileRecorder
+    const previousFileFault = activeFileFault
+    const previousMapRecorder = activeMapRecorder
+    const previousMapKey = activeSessionThemeKey
+    activeFileRecorder = (event) => {
+      if (event.paths === undefined || !event.paths.some((path) => path === options.workspace || path.startsWith(`${options.workspace}/`))) return
+      events.push(event)
+      fileEvents.push(event)
+    }
+    activeFileFault = fileFault
+    activeMapRecorder = (event) => {
+      events.push(event)
+      mapEvents.push(event)
+    }
+    activeSessionThemeKey = sessionID
+    try {
+      return await run()
+    } finally {
+      activeFileRecorder = previousFileRecorder
+      activeFileFault = previousFileFault
+      activeMapRecorder = previousMapRecorder
+      activeSessionThemeKey = previousMapKey
+    }
+  }
+
   async function callTool(method: string, input: unknown): Promise<{ readonly ok: boolean; readonly output?: unknown; readonly code?: string; readonly message?: string }> {
     const entry = tools.get(method)
     if (entry === undefined) throw new Error(`no registered tool ${method}`)
@@ -327,7 +438,7 @@ export async function startChartsHarness(options: ChartsHarnessOptions): Promise
       codemode: false,
     }
     try {
-      const raw = await entry.execute(input, callContext)
+      const raw = await observeCall(() => entry.execute(input, callContext))
       if (!isDeepStrictEqual(input, before)) throw new Error(`the packed ${method} tool mutated caller input`)
       const output = raw !== null && typeof raw === "object" && "output" in raw ? (raw as { output?: unknown }).output : raw
       return { ok: true, output }
@@ -350,7 +461,7 @@ export async function startChartsHarness(options: ChartsHarnessOptions): Promise
       error: (type: string, message: string, data: unknown) => ({ __rpcError: true, type, message, data }),
     }
     try {
-      const raw = await handler({ sessionID, input }, call)
+      const raw = await observeCall(() => handler({ sessionID, input }, call))
       if (!isDeepStrictEqual(input, before)) throw new Error(`the packed ${method} RPC mutated caller input`)
       if (raw !== null && typeof raw === "object" && "__rpcError" in raw) {
         const failure = raw as unknown as { type: string; message: string; data?: { code?: string } }
@@ -376,6 +487,12 @@ export async function startChartsHarness(options: ChartsHarnessOptions): Promise
     get busEvents() {
       return busEvents
     },
+    get fileEvents() {
+      return fileEvents
+    },
+    get mapEvents() {
+      return mapEvents
+    },
     get agents() {
       return agents
     },
@@ -396,6 +513,9 @@ export async function startChartsHarness(options: ChartsHarnessOptions): Promise
     },
     setPolicy(next) {
       policy = next
+    },
+    setFileFault(fault) {
+      fileFault = fault
     },
     callTool,
     callRpc,
@@ -450,13 +570,6 @@ export function treeDelta(before: Record<string, TreeEntry>, after: Record<strin
     else if (!isDeepStrictEqual(before[key], after[key])) changed.push(key)
   }
   return { added, removed, changed }
-}
-
-/** Strict observation verifier: throws when any expected field, state, permission or count is wrong. */
-export function expectStrictEqual(actual: unknown, expected: unknown, what: string): void {
-  if (!isDeepStrictEqual(actual, expected)) {
-    throw new Error(`${what} mismatch: ${JSON.stringify(actual)} != ${JSON.stringify(expected)}`)
-  }
 }
 
 export function freshWorkspace(prefix = "charts-fixture-ws-"): { readonly dir: string; cleanup(): void } {
