@@ -392,6 +392,25 @@ describe("the programmatic Charts synthetic fixture", () => {
         },
       },
       {
+        label: "sparse accounts with wrong length",
+        make: (spec) => {
+          const copy = { ...syntheticProviderFixture(spec) } as Record<string, unknown>
+          copy["accounts"] = Object.freeze(new Array(1))
+          return Object.freeze(copy) as unknown as SyntheticProviderFixture
+        },
+      },
+      {
+        label: "sparse array with matching own key count and length",
+        make: (spec) => {
+          const copy = structuredClone(syntheticProviderFixture(spec)) as unknown as Json
+          const sparse = new Array(1)
+          Object.defineProperty(sparse, "extra", { value: true, enumerable: true })
+          Object.freeze(sparse)
+          ;((copy["inputs"] as Json)["validate"] as Json)["formats"] = sparse
+          return deepFreeze(copy) as unknown as SyntheticProviderFixture
+        },
+      },
+      {
         label: "hidden uncertain",
         make: (spec) => {
           const copy = { ...syntheticProviderFixture(spec) }
@@ -507,6 +526,7 @@ describe("the programmatic Charts synthetic fixture", () => {
       { action: "charts.render", resources: ["default:charts.render"], probe: "approval" },
       { action: "charts.render", resources: ["default:charts.render", "default:file.read", "default:file.write", "default:extra"], probe: "approval" },
       { action: "charts.render", resources: "not-a-list", probe: "approval" },
+      { action: "charts.render", resources: Array(3), probe: "approval" },
       { action: "charts.render", resources: [1], probe: "approval" },
       { action: "charts.render", resources: [""], probe: "approval" },
       { action: "charts.render", resources: ["default:charts.render", "default:file.read", "default:file.write"], probe: "bogus" },

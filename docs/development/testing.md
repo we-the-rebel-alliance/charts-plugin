@@ -52,17 +52,17 @@ that refuses every request without changing state or recording an effect. Commit
 mints, so they have no independent fixture input.
 
 `test/unit/synthetic-fixture.test.ts` proves the trusted fixture shape against an immutable reference captured before
-the factory runs, with exact own data descriptors, recursive freezing, plugin identity and complete public fields. The
-factory is called once with the spec as its sole argument and receives a frozen spec that stays intact. Public fixture
-results with wrong identity, state, inputs, accounts, uncertainty, extra or hidden fields, symbols or unfrozen values
-are refused, while an authentic separately loaded copy of the exact distribution checks its own trust identity. A second
-disposable copy adds only a test-only export of that copy's own `serializeSyntheticFixture`; it observes the real
-adapters and empty MCP tool list behind that module's WeakMap, checks adapter function identities against the original
-references and exercises the returned callbacks. The caller-side combined test proves a substituted fetch, ask callback
-or MCP tool declaration fails the observation boundary while the original spec stays intact. Opt-in newer-kit
-`options` and `mcpStatus` controls are passed through only when supplied; malformed asks including inherited object
-property names such as constructor and toString are refused, and the network adapter fails closed with zero state or
-effect.
+the factory runs, with exact own data descriptors, exact array lengths and dense own indices, recursive freezing,
+plugin identity and complete public fields. The factory is called once with the spec as its sole argument and receives
+a frozen spec that stays intact. Public fixture results with wrong identity, state, inputs, accounts, uncertainty, extra
+or hidden fields, symbols, sparse arrays or unfrozen values are refused, while an authentic separately loaded copy of
+the exact distribution checks its own trust identity. A second disposable copy adds only a test-only export of that
+copy's own `serializeSyntheticFixture`; it observes the real adapters and empty MCP tool list behind that module's
+WeakMap, checks adapter function identities against the original references and exercises the returned callbacks. The
+caller-side combined test proves a substituted fetch, ask callback or MCP tool declaration fails the observation
+boundary while the original spec stays intact. Opt-in newer-kit `options` and `mcpStatus` controls are passed through
+only when supplied; malformed asks including inherited object property names such as constructor and toString or
+sparse resource arrays are refused, and the network adapter fails closed with zero state or effect.
 
 `test/synthetic-conformance.test.ts` loads a byte-checked copy of the packed package through `@opencode/plugin/host` and
 wires its public `createPlugin` to the repository's trusted host registration with a disposable SQLite journal and
@@ -73,13 +73,17 @@ compared in order with fresh scoped permissions before dispatch. Each action run
 independent expected targets, complete trees, directories, file bytes, digests and modes: previews write nothing, a
 declined ask refuses with no dispatch or change, an approved ask writes one exact set of files and one `changed` event,
 replaying the completed planId returns the first answer with zero second edit, publication, theme-mutation or bus
-attempts, and the publication observer records real staging, link and generation rename attempts through a mocked
-`node:fs` boundary. Failed flat and generation writes, stale targets, escaped output folders, wrong revisions, extra
+attempts, and the publication observer records complete ordered real attempts through a mocked `node:fs` boundary:
+directory creation, descriptor staging writes (`writeSync`), file writes (`writeFileSync`), links, generation staging
+renames, and quarantine creation (`mkdtempSync`), rename, unlink and removal. The exact sequence is compared for every
+approved action and every failed flat link or generation write, including failed operations, rollback cleanup and any
+unplanned mutation. Failed flat and generation writes, stale targets, escaped output folders, wrong revisions, extra
 arguments, explicit nulls, wrong aliases or foreign server fields fail closed against the complete workspace tree;
 read-only access refuses writes before any permission assertion and fresh file edit and read denials refuse with no
 side effect. Persisted outputs, saved themes and saved chart documents survive a restart while a pre-restart planId and
-an in-memory session theme do not. Independent wrong-answer controls verify that a changed result, state, permission,
-rejection, publication count, theme-mutation count or bus event fails the assertion. Both test files run in the existing
+an in-memory session theme do not. Independent wrong-answer controls on real harness observations verify that a changed
+result, state, permission, rejection, publication count, reversed real publication attempts, extra `writeFileSync` or
+failed mutation attempts, theme-mutation count or bus event fails the assertion. Both test files run in the existing
 unit stage.
 
 Local-only limits remain. Pinned plugin-contract v0.8.3 has no local-file effect transport and ignores the optional

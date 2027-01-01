@@ -8,7 +8,7 @@
 // refusal, and independent wrong-answer controls. It does not invoke the generic conformance worker or any model.
 import { afterAll, beforeAll, describe, expect, test } from "bun:test"
 import { cpSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
-import { basename, dirname, join, resolve } from "node:path"
+import { basename, dirname, join, relative, resolve } from "node:path"
 import { manifest } from "../src/manifest.js"
 import {
   CHARTS_FIXTURE_INPUTS,
@@ -316,44 +316,109 @@ function expectTreeAfter(initial: Record<string, TreeEntry>, workspace: string, 
   return actual
 }
 
-function expectPublication(harness: ChartsHarness, workspace: string, from: number, commit: string): void {
-  const events = harness.fileEvents.slice(from)
+interface ExpectedFileAttempt {
+  readonly kind: "file"
+  readonly op: string
+  readonly paths: readonly string[]
+  readonly failed?: true
+}
+
+function canonicalFileAttempt(workspace: string, event: ObservationEvent): ExpectedFileAttempt {
+  const paths = (event.paths ?? []).map((path) => {
+    let canonical = path.startsWith(`${workspace}/`) ? relative(workspace, path).replaceAll("\\", "/") : path
+    canonical = canonical.replace(/\.charts-quarantine-[A-Za-z0-9]+/g, ".charts-quarantine-<id>")
+    canonical = canonical.replace(/\.[0-9a-z]+-[0-9a-f]{12}\.tmp/g, ".token.tmp")
+    return canonical
+  })
+  return {
+    kind: "file",
+    op: event.op ?? "<missing>",
+    paths,
+    ...(event.failed === true ? { failed: true as const } : {}),
+  }
+}
+
+function flatFileAttempts(targets: readonly { readonly path: string }[]): ExpectedFileAttempt[] {
+  if (targets.length === 0) return []
+  const dir = dirname(targets[0]!.path)
+  const tempOf = (target: { readonly path: string }) => `${dir}/.${basename(target.path)}.token.tmp`
+  const attempts: ExpectedFileAttempt[] = [{ kind: "file", op: "mkdirSync", paths: [dir] }]
+  for (const target of targets) {
+    const temp = tempOf(target)
+    attempts.push(
+      { kind: "file", op: "openSync", paths: [temp] },
+      { kind: "file", op: "writeSync", paths: [temp] },
+    )
+  }
+  for (const target of targets) attempts.push({ kind: "file", op: "linkSync", paths: [tempOf(target), target.path] })
+  for (const target of targets) {
+    const temp = tempOf(target)
+    const quarantineDir = `${dir}/.charts-quarantine-<id>`
+    const quarantine = `${quarantineDir}/${basename(temp)}`
+    attempts.push(
+      { kind: "file", op: "mkdtempSync", paths: [`${dir}/.charts-quarantine-`] },
+      { kind: "file", op: "renameSync", paths: [temp, quarantine] },
+      { kind: "file", op: "unlinkSync", paths: [quarantine] },
+      { kind: "file", op: "rmdirSync", paths: [quarantineDir] },
+    )
+  }
+  return attempts
+}
+
+function updateFileAttempts(targets: readonly { readonly path: string }[]): ExpectedFileAttempt[] {
+  const folder = dirname(targets[0]!.path)
+  const outDir = dirname(folder)
+  const staging = `${outDir}/.${basename(folder)}.token.tmp`
+  return [
+    { kind: "file", op: "mkdirSync", paths: [outDir] },
+    { kind: "file", op: "mkdirSync", paths: [staging] },
+    ...targets.map((target): ExpectedFileAttempt => ({ kind: "file", op: "writeFileSync", paths: [`${staging}/${basename(target.path)}`] })),
+    { kind: "file", op: "renameSync", paths: [staging, folder] },
+  ]
+}
+
+function actionFileAttempts(commit: string): ExpectedFileAttempt[] {
   const targets = ACTION_TARGETS[commit]!
-  if (commit === "theme_sync" || commit === "theme_clear") {
-    expect(events, `${commit} publication`).toEqual([])
-    return
-  }
-  const absolute = (relativePath: string) => join(workspace, relativePath)
-  if (commit === "update") {
-    expect(events.every((entry) => entry.failed !== true), "update no failed publication").toBe(true)
-    const writes = events.filter((entry) => entry.op === "writeFileSync")
-    expect(writes).toHaveLength(targets.length)
-    for (const [index, target] of targets.entries()) {
-      const path = writes[index]!.paths?.[0] ?? ""
-      expect(path.startsWith(`${join(workspace, ".tmp/charts-fixture/update")}/.update-source-`)).toBe(true)
-      expect(basename(path)).toBe(basename(target.path))
-      expect(path.endsWith(".tmp/update-source.svg")).toBe(true)
-    }
-    const renames = events.filter((entry) => entry.op === "renameSync")
-    expect(renames).toHaveLength(1)
-    expect(renames[0]!.paths?.[1]).toBe(absolute(dirname(targets[0]!.path)))
-    expect(renames[0]!.paths?.[0]).toBe(dirname(writes[0]!.paths![0]!))
-    expect(events.some((entry) => entry.op === "linkSync")).toBe(false)
-    return
-  }
-  expect(events.every((entry) => entry.failed !== true), `${commit} no failed publication`).toBe(true)
-  const links = events.filter((entry) => entry.op === "linkSync")
-  expect(links.map((entry) => entry.paths?.[1])).toEqual(targets.map((target) => absolute(target.path)))
-  const opens = events.filter((entry) => entry.op === "openSync")
-  expect(opens).toHaveLength(targets.length)
-  for (const [index, target] of targets.entries()) {
-    const temp = opens[index]!.paths?.[0] ?? ""
-    const targetPath = absolute(target.path)
-    expect(dirname(temp)).toBe(dirname(targetPath))
-    expect(basename(temp).startsWith(`.${basename(target.path)}.`)).toBe(true)
-    expect(basename(temp).endsWith(".tmp")).toBe(true)
-    expect(links[index]!.paths?.[0]).toBe(temp)
-  }
+  if (commit === "theme_sync" || commit === "theme_clear") return []
+  return commit === "update" ? updateFileAttempts(targets) : flatFileAttempts(targets)
+}
+
+function failedFlatLinkAttempts(targetPath: string): ExpectedFileAttempt[] {
+  const dir = dirname(targetPath)
+  const temp = `${dir}/.${basename(targetPath)}.token.tmp`
+  const quarantineDir = `${dir}/.charts-quarantine-<id>`
+  const quarantine = `${quarantineDir}/${basename(temp)}`
+  return [
+    { kind: "file", op: "mkdirSync", paths: [dir] },
+    { kind: "file", op: "openSync", paths: [temp] },
+    { kind: "file", op: "writeSync", paths: [temp] },
+    { kind: "file", op: "linkSync", paths: [temp, targetPath], failed: true },
+    { kind: "file", op: "mkdtempSync", paths: [`${dir}/.charts-quarantine-`] },
+    { kind: "file", op: "renameSync", paths: [temp, quarantine] },
+    { kind: "file", op: "unlinkSync", paths: [quarantine] },
+    { kind: "file", op: "rmdirSync", paths: [quarantineDir] },
+  ]
+}
+
+function failedUpdateWriteAttempts(targetPath: string): ExpectedFileAttempt[] {
+  const folder = dirname(targetPath)
+  const outDir = dirname(folder)
+  const staging = `${outDir}/.${basename(folder)}.token.tmp`
+  return [
+    { kind: "file", op: "mkdirSync", paths: [outDir] },
+    { kind: "file", op: "mkdirSync", paths: [staging] },
+    { kind: "file", op: "writeFileSync", paths: [`${staging}/${basename(targetPath)}`], failed: true },
+    { kind: "file", op: "rmSync", paths: [staging] },
+  ]
+}
+
+function expectFileAttempts(harness: ChartsHarness, workspace: string, from: number, label: string, expected: readonly ExpectedFileAttempt[]): void {
+  const actual = harness.fileEvents.slice(from).map((event) => canonicalFileAttempt(workspace, event))
+  expect(actual, `${label} complete ordered file attempts`).toEqual([...expected])
+}
+
+function expectPublication(harness: ChartsHarness, workspace: string, from: number, commit: string): void {
+  expectFileAttempts(harness, workspace, from, commit, actionFileAttempts(commit))
 }
 
 function expectThemeMapEvents(harness: ChartsHarness, from: number, commit: string): void {
@@ -644,12 +709,14 @@ describe("all methods, actions, sources and permissions through both registered 
       quickInput["name"] = "charts-fixture-state"
       quickInput["formats"] = ["svg", "document"]
       delete quickInput["outDir"]
+      const quickFileFrom = first.fileEvents.length
       const quickPlan = await first.callTool("plan_quick", quickInput)
       expect(quickPlan.ok, quickPlan.message).toBe(true)
       const quickPlanOutput = quickPlan.output as Json
       expect(quickPlanOutput["output"]["targets"]).toEqual(EXPECTED_STATE_QUICK_TARGETS)
       const quickCommit = await first.callTool("quick", { planId: quickPlanOutput["planId"] })
       expect(quickCommit.ok, quickCommit.message).toBe(true)
+      expectFileAttempts(first, ws.dir, quickFileFrom, "state quick", flatFileAttempts(EXPECTED_STATE_QUICK_TARGETS))
       expect(normalizeDynamic(quickCommit.output)).toEqual(EXPECTED_STATE_QUICK_COMMIT)
       const quickOut = quickCommit.output as Json
       savedDocument = String((quickOut["files"] as Json)["document"])
@@ -660,10 +727,12 @@ describe("all methods, actions, sources and permissions through both registered 
       const quickTree = expectedTreeFor({}, EXPECTED_STATE_QUICK_DIRS, EXPECTED_STATE_QUICK_TARGETS)
       expect(tree(ws.dir)).toEqual(quickTree)
 
+      const themeFileFrom = first.fileEvents.length
       const themePlan = await first.callTool("plan_theme_save", structuredClone(CHARTS_FIXTURE_INPUTS.plan_theme_save!))
       expect(themePlan.ok, themePlan.message).toBe(true)
       const themeCommit = await first.callTool("theme_save", { planId: (themePlan.output as Json)["planId"] })
       expect(themeCommit.ok, themeCommit.message).toBe(true)
+      expectFileAttempts(first, ws.dir, themeFileFrom, "state theme_save", flatFileAttempts(ACTION_TARGETS["theme_save"]!))
       expect(normalizeDynamic(themeCommit.output)).toEqual(COMMIT_REPLIES["theme_save"]!)
       expect(tree(ws.dir)).toEqual(expectedTreeAfter(quickTree, "theme_save"))
 
@@ -768,12 +837,14 @@ describe("all methods, actions, sources and permissions through both registered 
           outDir: ".tmp/charts-fixture/restart-update",
         }
         const beforeUpdateTree = tree(ws.dir)
+        const updateFileFrom = second.fileEvents.length
         const updatePlan = await second.callTool("plan_update", updateInput)
         expect(updatePlan.ok, updatePlan.message).toBe(true)
         const updatePlanOutput = updatePlan.output as Json
         expect(updatePlanOutput["output"]["targets"]).toEqual(EXPECTED_RESTART_UPDATE_TARGETS)
         const updateCommit = await second.callTool("update", { planId: updatePlanOutput["planId"] })
         expect(updateCommit.ok, updateCommit.message).toBe(true)
+        expectFileAttempts(second, ws.dir, updateFileFrom, "restart update", updateFileAttempts(EXPECTED_RESTART_UPDATE_TARGETS))
         expect(normalizeDynamic(updateCommit.output)).toEqual(EXPECTED_RESTART_UPDATE_COMMIT)
         expect(readFileSync(join(ws.dir, savedDocument))).toEqual(savedDocumentBytes)
         const delta = treeDelta(beforeUpdateTree, tree(ws.dir))
@@ -935,13 +1006,7 @@ describe("all methods, actions, sources and permissions through both registered 
       expect(failGate).toBeGreaterThanOrEqual(0)
       expect(failGate).toBeLessThan(failEdit)
       expect(failEdit).toBeLessThan(failMutation)
-      const failEvents = harness.fileEvents.slice(failFileFrom)
-      const failedLinks = failEvents.filter((entry) => entry.op === "linkSync" && entry.paths?.[1] === failPath)
-      expect(failedLinks).toHaveLength(1)
-      expect(failedLinks[0]!.failed).toBe(true)
-      expect(failEvents.some((entry) => entry.op === "linkSync" && entry.paths?.[1] === failPath && entry.failed !== true)).toBe(false)
-      expect(failEvents.some((entry) => entry.op === "openSync")).toBe(true)
-      expect(failEvents.some((entry) => entry.paths?.some((path) => path.endsWith(".tmp")) && entry.op === "unlinkSync")).toBe(true)
+      expectFileAttempts(harness, ws.dir, failFileFrom, "failed flat publication", failedFlatLinkAttempts(failTarget))
 
       // A failed generation write records the attempt, removes staging and publishes no folder.
       const failUpdate = await harness.callTool("plan_update", structuredClone(CHARTS_FIXTURE_INPUTS.plan_update!))
@@ -965,11 +1030,7 @@ describe("all methods, actions, sources and permissions through both registered 
       })
       expect(existsSync(join(ws.dir, dirname(failUpdateTarget)))).toBe(false)
       expect(harness.busEvents.length).toBe(genBusFrom)
-      const genEvents = harness.fileEvents.slice(genFileFrom)
-      const failedWrites = genEvents.filter((entry) => entry.op === "writeFileSync" && entry.failed === true)
-      expect(failedWrites).toHaveLength(1)
-      expect(failedWrites[0]!.paths?.[0]?.endsWith("/update-source.svg")).toBe(true)
-      expect(genEvents.some((entry) => entry.op === "renameSync" && entry.paths?.[1] === join(ws.dir, dirname(failUpdateTarget)))).toBe(false)
+      expectFileAttempts(harness, ws.dir, genFileFrom, "failed generation publication", failedUpdateWriteAttempts(failUpdateTarget))
     } finally {
       await harness.stop()
       ws.cleanup()
@@ -1049,6 +1110,7 @@ describe("all methods, actions, sources and permissions through both registered 
       readonly gate: { readonly action: string; readonly resources: readonly string[] }
       readonly edits: readonly { readonly action: string; readonly resources: readonly string[] }[]
       readonly publications: readonly string[]
+      readonly fileAttempts: readonly ExpectedFileAttempt[]
       readonly failedPublications: number
       readonly mapMutations: number
       readonly busEvents: readonly { readonly event: string; readonly data: unknown }[]
@@ -1064,6 +1126,7 @@ describe("all methods, actions, sources and permissions through both registered 
       if (JSON.stringify(actual.gate) !== JSON.stringify(expected.gate)) throw new Error("permission mismatch")
       if (JSON.stringify(actual.edits) !== JSON.stringify(expected.edits)) throw new Error("permission edit mismatch")
       if (JSON.stringify(actual.publications) !== JSON.stringify(expected.publications)) throw new Error("attempt count mismatch: publications")
+      if (JSON.stringify(actual.fileAttempts) !== JSON.stringify(expected.fileAttempts)) throw new Error("file attempt mismatch")
       if (actual.failedPublications !== expected.failedPublications) throw new Error("attempt count mismatch: failed publications")
       if (actual.mapMutations !== expected.mapMutations) throw new Error("attempt count mismatch: theme mutations")
       if (JSON.stringify(actual.busEvents) !== JSON.stringify(expected.busEvents)) throw new Error("bus attempt mismatch")
@@ -1092,6 +1155,7 @@ describe("all methods, actions, sources and permissions through both registered 
         const fileEvents = harness.fileEvents.slice(fromFiles)
         const targetPaths = new Set(ACTION_TARGETS.render!.map((target) => join(ws.dir, target.path)))
         const publications = fileEvents.filter((entry) => entry.op === "linkSync" && targetPaths.has(entry.paths?.[1] ?? "")).map((entry) => entry.paths![1]!)
+        const fileAttempts = fileEvents.map((event) => canonicalFileAttempt(ws.dir, event))
         const failedPublications = fileEvents.filter((entry) => entry.failed === true).length
         return {
           result: { ok: result.ok, ...(result.code === undefined ? {} : { code: result.code }), ...(result.ok ? { output: normalizeDynamic(result.output) } : {}) },
@@ -1101,6 +1165,7 @@ describe("all methods, actions, sources and permissions through both registered 
           gate: { action: String(gateInput["action"]), resources: [...(gateInput["resources"] as string[])] },
           edits,
           publications,
+          fileAttempts,
           failedPublications,
           mapMutations: harness.mapEvents.slice(fromMaps).length,
           busEvents: clone(harness.busEvents.slice(fromBus)),
@@ -1123,6 +1188,7 @@ describe("all methods, actions, sources and permissions through both registered 
         gate: { action: "charts.render", resources: [...METHOD_RESOURCES.render!] },
         edits: [],
         publications: [],
+        fileAttempts: [],
         failedPublications: 0,
         mapMutations: 0,
         busEvents: [],
@@ -1139,6 +1205,7 @@ describe("all methods, actions, sources and permissions through both registered 
       const aMaps = harness.mapEvents.length
       const aBus = harness.busEvents.length
       const approved = await harness.callTool("render", { planId: plan2Id })
+      const approvedFileEvents = harness.fileEvents.slice(aFiles)
       const approvedObservation = observe(aEvents, aFiles, aMaps, aBus, approved, approveOrdinal)
       const expectedApproved: ActionObservation = {
         result: { ok: true, output: COMMIT_REPLIES["render"]! },
@@ -1148,11 +1215,31 @@ describe("all methods, actions, sources and permissions through both registered 
         gate: { action: "charts.render", resources: [...METHOD_RESOURCES.render!] },
         edits: [{ action: "edit", resources: [expectedEditResource("render")] }],
         publications: ACTION_TARGETS.render!.map((target) => join(ws.dir, target.path)),
+        fileAttempts: flatFileAttempts(ACTION_TARGETS.render!),
         failedPublications: 0,
         mapMutations: 0,
         busEvents: [{ event: "changed", data: { capability: "charts.state", account: "default", reason: "write" } }],
       }
       expect(() => verifyObservation(approvedObservation, expectedApproved)).not.toThrow()
+
+      const verifyRealHarnessAttempts = (events: readonly ObservationEvent[]): void => {
+        expect(events.map((event) => canonicalFileAttempt(ws.dir, event)), "real harness file attempts").toEqual([...flatFileAttempts(ACTION_TARGETS.render!)])
+      }
+      expect(() => verifyRealHarnessAttempts(approvedFileEvents)).not.toThrow()
+      expect(() => verifyRealHarnessAttempts([...approvedFileEvents].reverse())).toThrow(/real harness file attempts/)
+      const extraRawWriteFileSync: ObservationEvent = {
+        kind: "file",
+        op: "writeFileSync",
+        paths: [join(ws.dir, ".tmp/charts-fixture/render/unplanned.svg")],
+      }
+      expect(() => verifyRealHarnessAttempts([...approvedFileEvents, extraRawWriteFileSync])).toThrow(/real harness file attempts/)
+      const reversedRealRender = [...approvedObservation.fileAttempts].reverse()
+      expect(reversedRealRender).not.toEqual(approvedObservation.fileAttempts)
+      expect(() => verifyObservation({ ...approvedObservation, fileAttempts: reversedRealRender }, expectedApproved)).toThrow(/file attempt mismatch/)
+      const extraWriteFileSyncAttempt = [...approvedObservation.fileAttempts, { kind: "file", op: "writeFileSync", paths: [".tmp/charts-fixture/render/unplanned.svg"] } as const]
+      expect(() => verifyObservation({ ...approvedObservation, fileAttempts: extraWriteFileSyncAttempt }, expectedApproved)).toThrow(/file attempt mismatch/)
+      const extraFailedMutationAttempt = [...approvedObservation.fileAttempts, { kind: "file", op: "rmSync", paths: [".tmp/charts-fixture/render/unplanned"], failed: true } as const]
+      expect(() => verifyObservation({ ...approvedObservation, fileAttempts: extraFailedMutationAttempt }, expectedApproved)).toThrow(/file attempt mismatch/)
 
       expect(() => verifyObservation({ ...approvedObservation, result: { ok: true, output: { ...(approvedObservation.result.output as Json), files: {} } } }, expectedApproved)).toThrow(/result mismatch/)
       expect(() => verifyObservation({ ...approvedObservation, treeAfter: { ...approvedObservation.treeAfter, extra: { kind: "file" } } }, expectedApproved)).toThrow(/state mismatch/)

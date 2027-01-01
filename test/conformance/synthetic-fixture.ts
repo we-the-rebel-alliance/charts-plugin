@@ -51,8 +51,11 @@ function exactFrozenValue(expected: unknown, actual: unknown, where: string): vo
     if (length === undefined || length.writable !== false || length.enumerable !== false || length.configurable !== false) {
       invalidFixture(`${where}.length has an unexpected descriptor`)
     }
+    if (length.value !== expected.length) invalidFixture(`${where} has the wrong length`)
     for (let index = 0; index < expected.length; index += 1) {
-      const descriptor = Object.getOwnPropertyDescriptor(actual, String(index))
+      const key = String(index)
+      if (!Object.hasOwn(actual, key)) invalidFixture(`${where} must be dense and own every index`)
+      const descriptor = Object.getOwnPropertyDescriptor(actual, key)
       if (descriptor === undefined || !("value" in descriptor) || descriptor.writable !== false || descriptor.enumerable !== true || descriptor.configurable !== false) {
         invalidFixture(`${where}[${index}] has an unexpected descriptor`)
       }
@@ -349,13 +352,24 @@ export function chartsAnswerAsk(ask: SyntheticAsk): SyntheticAskDecision {
     throw new Error(`INPUT_INVALID: the charts fixture has no declared method ${action}. Next step: ask a declared charts method.`)
   }
   const resources = ask["resources"]
-  if (!Array.isArray(resources) || resources.some((resource) => typeof resource !== "string" || resource.trim() === "")) {
-    throw new Error(`INPUT_INVALID: a ${action} ask must list non-empty string resources. Next step: fix the permission ask.`)
-  }
-  if (resources.length !== expectedResources.length || resources.some((resource, index) => resource !== expectedResources[index])) {
+  if (!Array.isArray(resources) || resources.length !== expectedResources.length) {
     throw new Error(
       `INPUT_INVALID: the ${action} ask resources are ${JSON.stringify(resources)}, not ${JSON.stringify(expectedResources)}. Next step: use the default account and the method's declared operations.`,
     )
+  }
+  for (let index = 0; index < expectedResources.length; index += 1) {
+    if (!Object.hasOwn(resources, index)) {
+      throw new Error(`INPUT_INVALID: a ${action} ask must list every resource at its own dense index. Next step: fix the permission ask.`)
+    }
+    const resource = resources[index]
+    if (typeof resource !== "string" || resource.trim() === "") {
+      throw new Error(`INPUT_INVALID: a ${action} ask must list non-empty string resources. Next step: fix the permission ask.`)
+    }
+    if (resource !== expectedResources[index]) {
+      throw new Error(
+        `INPUT_INVALID: the ${action} ask resources are ${JSON.stringify(resources)}, not ${JSON.stringify(expectedResources)}. Next step: use the default account and the method's declared operations.`,
+      )
+    }
   }
   const probe = ask["probe"]
   if (typeof probe !== "string" || !ASK_PROBES.has(probe)) {

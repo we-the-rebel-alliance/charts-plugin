@@ -26,8 +26,9 @@ let activeFileFault: FileFault | undefined
 let activeMapRecorder: ((event: ObservationEvent) => void) | undefined
 let activeSessionThemeKey: string | undefined
 const fsTarget = fs as unknown as Record<string, (...args: unknown[]) => unknown>
-const FILE_MUTATIONS = new Set(["openSync", "writeFileSync", "linkSync", "renameSync", "mkdirSync", "unlinkSync", "rmSync", "rmdirSync"])
+const FILE_MUTATIONS = new Set(["openSync", "writeSync", "writeFileSync", "linkSync", "renameSync", "mkdirSync", "mkdtempSync", "unlinkSync", "rmSync", "rmdirSync"])
 const fsOverrides: Record<string, (...args: unknown[]) => unknown> = {}
+const openFdPaths = new Map<number, string>()
 
 function pathArgument(value: unknown): string | undefined {
   if (typeof value === "string") return value
@@ -37,25 +38,53 @@ function pathArgument(value: unknown): string | undefined {
 }
 
 function recordablePaths(name: string, args: readonly unknown[]): string[] {
+  if (name === "writeSync") {
+    const fd = args[0]
+    const path = typeof fd === "number" ? openFdPaths.get(fd) : undefined
+    return path === undefined ? [] : [path]
+  }
   const indexes = name === "linkSync" || name === "renameSync" ? [0, 1] : [0]
   return indexes.map((index) => pathArgument(args[index])).filter((value): value is string => value !== undefined)
+}
+
+function noteOpenFd(name: string, args: readonly unknown[], result: unknown): void {
+  if (name !== "openSync" || typeof result !== "number") return
+  const path = pathArgument(args[0])
+  if (path !== undefined) openFdPaths.set(result, path)
 }
 
 for (const name of FILE_MUTATIONS) {
   const original = fsTarget[name]
   if (typeof original !== "function") continue
   fsOverrides[name] = function (this: unknown, ...args: unknown[]): unknown {
-    if (activeFileRecorder === undefined && activeFileFault === undefined) return original.apply(this, args)
+    if (activeFileRecorder === undefined && activeFileFault === undefined) {
+      const result = original.apply(this, args)
+      noteOpenFd(name, args, result)
+      return result
+    }
     const record: ObservationEvent = { kind: "file", op: name, paths: recordablePaths(name, args) }
     const fault = activeFileFault?.({ op: name, paths: record.paths ?? [] }) === true
     if (fault) record.failed = true
     activeFileRecorder?.(record)
     if (fault) throw Object.assign(new Error("synthetic publication fault"), { code: "ENOSPC" })
     try {
-      return original.apply(this, args)
+      const result = original.apply(this, args)
+      noteOpenFd(name, args, result)
+      return result
     } catch (error) {
       record.failed = true
       throw error
+    }
+  }
+}
+const originalCloseSync = fsTarget["closeSync"]
+if (typeof originalCloseSync === "function") {
+  fsOverrides["closeSync"] = function (this: unknown, ...args: unknown[]): unknown {
+    try {
+      return originalCloseSync.apply(this, args)
+    } finally {
+      const fd = args[0]
+      if (typeof fd === "number") openFdPaths.delete(fd)
     }
   }
 }
