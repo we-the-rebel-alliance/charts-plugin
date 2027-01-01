@@ -38,6 +38,41 @@ is not evidence.
 packed icons and metadata and renders the neutral and branded views offline though it is not part of the default
 `npm run check` order. It can also be run alone with `node scripts/check.mjs presentation`.
 
+## Programmatic synthetic provider fixture
+
+`test/conformance/synthetic-fixture.ts` exports `createFixture(factory = syntheticProviderFixture)` with an optional
+newer-kit controls overload for `options` and `mcpStatus`. An injected matching public factory keeps that factory's own
+trust identity for a separate `runConformance`, while the repository's pinned contract still constructs and measures the
+fixture locally. Reserved authority and execution options are refused. Charts declares no accounts, no provider, no MCP
+tool and no network, so `accounts` is empty, `state` is empty and `expectedEffects` is empty: local file writes and
+in-memory session theme writes are not provider mutations and no generic provider effect is fabricated. The fixture
+supplies exact positive inputs for the eleven reads and nine previews, a deterministic answer to every declared
+`charts.<method>` permission ask with its exact default-account resources, and a fail-closed synthetic network adapter
+that refuses every request without changing state or recording an effect. Commits take only the planId the register
+mints, so they have no independent fixture input.
+
+`test/unit/synthetic-fixture.test.ts` proves the trusted fixture shape against an immutable reference captured before
+the factory runs, injected factory identity, opt-in controls, malformed input refusal, exact ask resources, rejected
+network attempts and zero state or effect changes. `test/synthetic-conformance.test.ts` loads a byte-checked copy of the
+packed package through `@opencode/plugin/host` and wires its public `createPlugin` to the repository's trusted host
+registration with a disposable SQLite journal and project workspace. It drives all 29 methods through the registered
+tool and RPC doors, all nine local actions, and all four snapshot sources: previews write nothing, a declined ask
+refuses with no dispatch or change, an approved ask writes one exact set of files and one `changed` event, replaying the
+completed planId returns the first answer with zero second edit or bus attempts, and stale targets, escaped output
+folders, wrong revisions, extra arguments, explicit nulls, wrong aliases or foreign server fields fail closed against
+the complete workspace tree, exact bytes, file modes and ordered request, permission, ask and bus trace. Persisted
+outputs, saved themes and saved chart documents survive a restart while a pre-restart planId and an in-memory session
+theme do not. Wrong-answer controls verify that a changed result, state, permission, rejection or attempt count fails
+the assertion. Both test files run in the existing unit stage.
+
+Local-only limits remain. Pinned plugin-contract v0.8.3 has no local-file effect transport and ignores the optional
+newer-kit fixture controls, so the generic conformance checks `T1.effect-plan`, `T1.effect-approved`,
+`T1.effect-replay`, `T1.replay-safe`, `T1.rpc-confirmation` and `T1.synthetic-fixture` cannot prove Charts' local file
+writes there and still require shared host support; the direct packed-entry proofs above do not claim those generic
+checks. Charts has no accounts, aliases, providers, MCP servers or cursors and its snapshot sources have no time
+filter, so account routing, sibling isolation, provider transport and cursor restart checks do not apply. No real
+account, browser, data, service, production file, model, install, workflow or release qualification is used or claimed.
+
 ## The browser and host stages
 
 The browser stage installs playwright-core's headless Chromium; the `browser` stage is the run. The host stage needs
