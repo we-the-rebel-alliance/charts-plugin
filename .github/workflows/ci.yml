@@ -129,8 +129,9 @@ jobs:
           git diff --exit-code
           test -z "$(git status --porcelain -- dist THIRD_PARTY_NOTICES.md licenses)"
 
-  # The site a reader gets carries its own faces: OpenMono for code and Inter for text, each with its licence and
-  # attribution. This job builds it and proves the bundle MkDocs copied names no font host.
+  # The reusable workflow's `docs` job proves the OpenMono faces, the code font and that no font host is named.
+  # This job is kept because `scripts/check-fonts.sh` also proves the Inter text faces, both licences, both
+  # attribution pages and `--md-text-font: "Inter"`, which the reusable `docs` job does not check.
   docs:
     name: docs
     runs-on: boxd-public
@@ -180,10 +181,13 @@ jobs:
   # and house style.
   repo-check:
     name: repo-check
-    uses: we-the-rebel-alliance/.github/.github/workflows/reusable-repository-check.yml@master
+    uses: we-the-rebel-alliance/.github/.github/workflows/reusable-repository-check-v2.yml@1d5cdcc4ce63e6419b3a53ed2f0ce13aa1f173d1
     with:
       runner: boxd-public
       kind: plugin
+      scripts_ref: 1d5cdcc4ce63e6419b3a53ed2f0ce13aa1f173d1
+      check_site_assets: true
+      check_llms: true
 
   # No product name reaches the docs, skills, source, tests, scripts or changelog (principle 4.5).
   brand:

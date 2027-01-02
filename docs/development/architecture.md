@@ -1,24 +1,23 @@
 # Architecture
 
-```mermaid
-flowchart LR
-  session[OpenCode session] --> index[src/index.ts<br/>assertHost and register]
-  index --> handlers[src/handlers<br/>one per method]
-  handlers --> renderer[src/renderer.ts<br/>loaded on first use]
-  renderer --> vegaLite[Vega-Lite]
-  renderer --> vega[Vega]
-  renderer --> echarts[ECharts]
-  renderer --> plot[Observable Plot]
-  renderer --> table[Table]
-  renderer --> diagram[Diagram]
-  renderer --> shared[document and themes]
-  vegaLite --> output[(workspace outputs/charts)]
-  vega --> output
-  echarts --> output
-  plot --> output
-  table --> output
-  diagram --> output
-```
+| From | To |
+|---|---|
+| OpenCode session | `src/index.ts` (`assertHost` and `register`) |
+| `src/index.ts` (`assertHost` and `register`) | `src/handlers` (one per method) |
+| `src/handlers` (one per method) | `src/renderer.ts` (loaded on first use) |
+| `src/renderer.ts` (loaded on first use) | Vega-Lite |
+| `src/renderer.ts` (loaded on first use) | Vega |
+| `src/renderer.ts` (loaded on first use) | ECharts |
+| `src/renderer.ts` (loaded on first use) | Observable Plot |
+| `src/renderer.ts` (loaded on first use) | Table |
+| `src/renderer.ts` (loaded on first use) | Diagram |
+| `src/renderer.ts` (loaded on first use) | document and themes |
+| Vega-Lite | workspace `outputs/charts` |
+| Vega | workspace `outputs/charts` |
+| ECharts | workspace `outputs/charts` |
+| Observable Plot | workspace `outputs/charts` |
+| Table | workspace `outputs/charts` |
+| Diagram | workspace `outputs/charts` |
 
 ## Layers
 

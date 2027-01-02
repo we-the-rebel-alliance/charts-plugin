@@ -22,7 +22,7 @@ const DOCS = [
   "docs/reference/contract.md", "docs/reference/errors.md", "docs/reference/security.md",
   "docs/development/architecture.md", "docs/development/testing.md", "docs/development/ci.md",
   "docs/development/release.md",
-  "docs/stylesheets/extra.css", "docs/javascripts/mermaid-init.js",
+  "docs/stylesheets/extra.css",
 ]
 
 /** The repository style's README sections, in their order. The contract is always present. */
@@ -132,8 +132,14 @@ describe("the docs set", () => {
     expect(plugin.uses).toBe(`${REUSABLE}/reusable-plugin-ci.yml@master`)
     expect(plugin.with).toEqual({ runner: "boxd-public", install: true, "opencode-version": "2.6.7" })
     const repoCheck = workflow.jobs["repo-check"]!
-    expect(repoCheck.uses).toBe(`${REUSABLE}/reusable-repository-check.yml@master`)
-    expect(repoCheck.with).toEqual({ runner: "boxd-public", kind: "plugin" })
+    expect(repoCheck.uses).toBe(`${REUSABLE}/reusable-repository-check-v2.yml@1d5cdcc4ce63e6419b3a53ed2f0ce13aa1f173d1`)
+    expect(repoCheck.with).toEqual({
+      runner: "boxd-public",
+      kind: "plugin",
+      scripts_ref: "1d5cdcc4ce63e6419b3a53ed2f0ce13aa1f173d1",
+      check_site_assets: true,
+      check_llms: true,
+    })
     expect(workflow.jobs.suites!["runs-on"]).toBe("boxd-public")
     expect(workflow.jobs.generated!["runs-on"]).toBe("boxd-public")
     expect(workflow.jobs.docs!["runs-on"]).toBe("boxd-public")
@@ -177,7 +183,7 @@ describe("the docs set", () => {
     expect(calls.find(call => call.uses.includes("reusable-plugin-release.yml"))!.uses)
       .toBe(`${REUSABLE}/reusable-plugin-release.yml@${RELEASE_COMMIT}`)
     expect(calls.map(call => call.uses.split("/").pop()!.split("@")[0]).sort())
-      .toEqual(["reusable-plugin-ci.yml", "reusable-plugin-release.yml", "reusable-repository-check.yml"])
+      .toEqual(["reusable-plugin-ci.yml", "reusable-plugin-release.yml", "reusable-repository-check-v2.yml"])
     for (const name of files) expect({ file: name, insteadOf: read(`.github/workflows/${name}`).includes("insteadOf") }).toEqual({ file: name, insteadOf: false })
   })
 
