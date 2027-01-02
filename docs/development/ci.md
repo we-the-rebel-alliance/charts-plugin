@@ -14,7 +14,7 @@ GitHub-hosted runner.
 | `generated` | `boxd-public` | Runs `npm run bundle` and proves `dist/`, `THIRD_PARTY_NOTICES.md` and `licenses/` are what the build writes. |
 | `docs` | `boxd-public` | Builds the site with `mkdocs build --strict` and proves it carries OpenMono and Inter and asks no font host. |
 | `actionlint` | `boxd-public` | Lints every workflow against the organisation's runner labels. |
-| `repo-check` | `boxd-public` | Calls `reusable-repository-check-v2.yml` pinned at `1d5cdcc4ce63e6419b3a53ed2f0ce13aa1f173d1` with `scripts_ref` at the same commit, `check_site_assets: true` and `check_llms: true`: the managed README header, AGENTS.md baseline, CODEOWNERS, workflow pins, built site assets, `llms.txt` and house style. |
+| `repo-check` | `boxd-public` | Calls `reusable-repository-check-v2.yml` pinned at `9574e8f84a89706c8837fd6efa4919635d5bcb3a` with `scripts_ref` at the same commit, `check_site_assets: true` and `check_llms: true`: the managed README header, AGENTS.md baseline, CODEOWNERS, workflow pins, built site assets, `llms.txt` and house style. |
 | `brand` | `boxd-public` | Runs `npm run check:brand`: no product name in the docs, skills, source, tests, scripts or changelog. |
 | `ci` | `boxd-public` | Needs every job above; it fails when any of them did not pass. |
 
@@ -23,7 +23,7 @@ every job cannot pass while a job it needs has failed. A called workflow's check
 calling job is `plugin` and not `ci`.
 
 Actions are pinned by commit. The reusable plugin workflow is called at `master`; repository check v2 and the release
-workflow are pinned to the reviewed commits `1d5cdcc4ce63e6419b3a53ed2f0ce13aa1f173d1` and
+workflow are pinned to the reviewed commits `9574e8f84a89706c8837fd6efa4919635d5bcb3a` and
 `676c58ee37ae4d3661ffca68150f37bfe84adabc`. `actionlint` checks every workflow against the organisation's runner labels.
 
 The workflow sets `NODE_EXTRA_CA_CERTS` to `/etc/ssl/certs/ca-certificates.crt`, so `actions/setup-node`, `npm ci` and
