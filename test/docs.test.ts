@@ -132,11 +132,11 @@ describe("the docs set", () => {
     expect(plugin.uses).toBe(`${REUSABLE}/reusable-plugin-ci.yml@master`)
     expect(plugin.with).toEqual({ runner: "boxd-public", install: true, "opencode-version": "2.6.7" })
     const repoCheck = workflow.jobs["repo-check"]!
-    expect(repoCheck.uses).toBe(`${REUSABLE}/reusable-repository-check-v2.yml@1d5cdcc4ce63e6419b3a53ed2f0ce13aa1f173d1`)
+    expect(repoCheck.uses).toBe(`${REUSABLE}/reusable-repository-check-v2.yml@9574e8f84a89706c8837fd6efa4919635d5bcb3a`)
     expect(repoCheck.with).toEqual({
       runner: "boxd-public",
       kind: "plugin",
-      scripts_ref: "1d5cdcc4ce63e6419b3a53ed2f0ce13aa1f173d1",
+      scripts_ref: "9574e8f84a89706c8837fd6efa4919635d5bcb3a",
       check_site_assets: true,
       check_llms: true,
     })
